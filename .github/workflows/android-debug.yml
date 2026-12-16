@@ -1,0 +1,53 @@
+name: Build test APK
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk turtlenook-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: turtlenook-debug-apk
+          path: turtlenook-debug.apk
+
+      - name: Publish "latest-debug" pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest-debug --cleanup-tag --yes || true
+          gh release create latest-debug turtlenook-debug.apk \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Latest test build (debug)" \
+            --notes "Debug APK for testing on an Android phone. Built from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}. Not for Play upload."
