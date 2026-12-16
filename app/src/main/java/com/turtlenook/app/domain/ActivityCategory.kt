@@ -20,4 +20,4 @@ enum class ActivityCategory(val label: String) {
 }
 
 /** Some built-in activities have an interactive screen; the rest are simple picture cards. */
-enum class InteractiveKind { NONE, BREATHING_BUBBLE, GLITTER_JAR, TRACE_EIGHT, SOFT_SOUND }
+enum class InteractiveKind { NONE, BREATHING_BUBBLE, GLITTER_JAR, TRACE_EIGHT, SOFT_SOUND, VIDEO }

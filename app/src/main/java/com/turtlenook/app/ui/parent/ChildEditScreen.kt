@@ -64,6 +64,8 @@ fun ChildEditScreen(
     var age by rememberSaveable { mutableStateOf("") }
     var avatar by rememberSaveable { mutableStateOf(Avatars.first()) }
     var comfort by rememberSaveable { mutableStateOf("") }
+    var snack by rememberSaveable { mutableStateOf("") }
+    var snackError by rememberSaveable { mutableStateOf<String?>(null) }
     var loaded by rememberSaveable { mutableStateOf(childId == null) }
     var nicknameError by rememberSaveable { mutableStateOf<String?>(null) }
     var ageError by rememberSaveable { mutableStateOf<String?>(null) }
@@ -81,6 +83,7 @@ fun ChildEditScreen(
                 age = c.age?.toString() ?: ""
                 avatar = c.avatarKey
                 comfort = c.comfortObject
+                snack = c.comfortSnack
             } else {
                 formError = "This profile could not be found."
             }
@@ -154,6 +157,17 @@ fun ChildEditScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             ErrorText(comfortError)
+            OutlinedTextField(
+                value = snack,
+                onValueChange = { snack = it.take(Validation.COMFORT_MAX + 5); snackError = null },
+                label = { Text("Comfort snack or drink (optional)") },
+                placeholder = { Text("e.g. apple slices, warm milk") },
+                supportingText = { Text("Shown in the Comfort snack activity, if you turn it on. Offer it as comfort, not a reward.") },
+                singleLine = true,
+                isError = snackError != null,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            ErrorText(snackError)
             ErrorText(formError)
 
             Button(
@@ -165,12 +179,13 @@ fun ChildEditScreen(
                     nicknameError = Validation.nicknameError(nickname)
                     ageError = Validation.ageError(age)
                     comfortError = Validation.comfortObjectError(comfort)
-                    if (nicknameError != null || ageError != null || comfortError != null) return@Button
+                    snackError = Validation.comfortObjectError(snack)
+                    if (nicknameError != null || ageError != null || comfortError != null || snackError != null) return@Button
                     saving = true
                     scope.launch {
                         val repo = container.childRepository
                         if (childId == null) {
-                            when (val r = repo.createChild(parentId, nickname, age, avatar, comfort)) {
+                            when (val r = repo.createChild(parentId, nickname, age, avatar, comfort, snack)) {
                                 is Outcome.Ok -> {
                                     container.session.setActiveChild(r.value)
                                     onSaved(r.value)
@@ -178,7 +193,7 @@ fun ChildEditScreen(
                                 is Outcome.Error -> formError = r.message
                             }
                         } else {
-                            when (val r = repo.updateChild(parentId, childId, nickname, age, avatar, comfort)) {
+                            when (val r = repo.updateChild(parentId, childId, nickname, age, avatar, comfort, snack)) {
                                 is Outcome.Ok -> onSaved(childId)
                                 is Outcome.Error -> formError = r.message
                             }

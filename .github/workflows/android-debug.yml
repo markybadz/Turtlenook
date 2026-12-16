@@ -39,6 +39,12 @@ jobs:
           name: turtlenook-debug-apk
           path: turtlenook-debug.apk
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-schemas
+          path: app/schemas
+          if-no-files-found: ignore
+
       - name: Publish "latest-debug" pre-release
         env:
           GH_TOKEN: ${{ github.token }}

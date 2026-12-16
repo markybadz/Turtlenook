@@ -196,7 +196,10 @@ fun TurtlenookApp(container: AppContainer) {
             val s = ready ?: return@composable
             val id = entry.arguments?.getLong("activityId") ?: return@composable
             val activity by produceState<CalmingActivityEntity?>(null, id) { value = container.activityRepository.getActivity(id) }
+            val videos by remember(s.child.id) { container.childRepository.observeVideos(s.child.id) }
+                .collectAsStateWithLifecycle(emptyList())
             ActivityScreen(
+                videos = videos,
                 activity = activity,
                 child = s.child,
                 sensory = s.sensory,

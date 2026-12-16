@@ -150,6 +150,9 @@ fun SensorySettingsScreen(
                     }
                 }
             }
+            if (!isFirstSetup) {
+                FavouriteVideosSection(container, childId, p.videoMinutes) { pref = p.copy(videoMinutes = it) }
+            }
             OutlinedTextField(
                 value = p.parentNotes,
                 onValueChange = { pref = p.copy(parentNotes = it.take(Validation.NOTE_MAX)) },

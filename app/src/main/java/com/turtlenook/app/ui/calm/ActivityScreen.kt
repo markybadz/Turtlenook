@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.turtlenook.app.data.db.CalmVideoEntity
 import com.turtlenook.app.data.db.CalmingActivityEntity
 import com.turtlenook.app.data.db.ChildProfileEntity
 import com.turtlenook.app.data.db.SensoryPreferenceEntity
@@ -70,10 +71,20 @@ fun ActivityScreen(
     sensory: SensoryPreferenceEntity,
     onDone: () -> Unit,
     onSomethingElse: () -> Unit,
+    videos: List<CalmVideoEntity> = emptyList(),
 ) {
     ImmersiveCalmWindow()
+    // "Watch a video" state lives here so the player can cover the whole screen.
+    val videoLimitMs = sensory.videoMinutes * 60_000L
+    var playing by remember { mutableStateOf<CalmVideoEntity?>(null) }
+    var videoUsedMs by remember { mutableLongStateOf(0L) }
+    var videoNotice by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(videoUsedMs >= videoLimitMs && videoLimitMs > 0) {
+        if (videoLimitMs > 0 && videoUsedMs >= videoLimitMs) playing = null
+    }
     ChildTheme(if (sensory.quietModeDefault) CalmPalette.LOW_LIGHT else CalmPalette.fromKey(sensory.palette)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+          Box(Modifier.fillMaxSize()) {
             Column(
                 Modifier
                     .fillMaxSize()
@@ -97,6 +108,10 @@ fun ActivityScreen(
                             InteractiveKind.GLITTER_JAR -> GlitterJar(sensory.reduceMotion)
                             InteractiveKind.TRACE_EIGHT -> TraceEight(sensory.reduceMotion)
                             InteractiveKind.SOFT_SOUND -> SoftSound(sensory.soundsEnabled)
+                            InteractiveKind.VIDEO -> VideoChooser(videos, videoLimitMs, videoUsedMs, videoNotice) {
+                                videoNotice = null
+                                playing = it
+                            }
                             InteractiveKind.NONE -> PictureCard(activity, child)
                         }
                     }
@@ -124,6 +139,20 @@ fun ActivityScreen(
                     ) { Text("I'm done") }
                 }
             }
+            playing?.let { v ->
+                VideoPlayerOverlay(
+                    video = v,
+                    limitMs = videoLimitMs,
+                    usedMs = videoUsedMs,
+                    onTick = { videoUsedMs += it },
+                    onClose = { playing = null },
+                    onError = {
+                        playing = null
+                        videoNotice = "That video could not play. A grown-up can check it."
+                    },
+                )
+            }
+          }
         }
     }
 }
@@ -132,6 +161,8 @@ fun ActivityScreen(
 private fun PictureCard(activity: CalmingActivityEntity, child: ChildProfileEntity) {
     val text = if (activity.seedKey == "comfort_object" && child.comfortObject.isNotBlank()) {
         "Go and get ${child.comfortObject}. Hold it close."
+    } else if (activity.seedKey == "comfort_snack" && child.comfortSnack.isNotBlank()) {
+        "You can have some ${child.comfortSnack}."
     } else activity.childText
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
         EmojiIcon(activity.emoji, size = 120)
