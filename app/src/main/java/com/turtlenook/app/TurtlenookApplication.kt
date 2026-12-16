@@ -9,6 +9,7 @@ import com.turtlenook.app.data.repository.DataEraser
 import com.turtlenook.app.data.repository.EmotionRepository
 import com.turtlenook.app.data.repository.ParentRepository
 import com.turtlenook.app.data.repository.PinLockoutStore
+import com.turtlenook.app.data.repository.RoutineRepository
 import com.turtlenook.app.data.repository.SessionStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +26,7 @@ class AppContainer(app: Application) {
     val childRepository = ChildRepository(database, activityRepository)
     val emotionRepository = EmotionRepository(database)
     val calmEventRepository = CalmEventRepository(database)
+    val routineRepository = RoutineRepository(database)
     val dataEraser = DataEraser(database, session, pinLockoutStore)
 
     /** Outlives screens, for small writes (like the Calm Mode log) that should finish after navigating away. */

@@ -210,3 +210,23 @@ data class CalmEventEntity(
     @ColumnInfo(name = "duration_ms") val durationMs: Long = 0,
     @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
 )
+
+/** One step of a child's picture bedtime routine. Parents reorder, hide or add steps. Added in v4. */
+@Entity(
+    tableName = "routine_step",
+    foreignKeys = [ForeignKey(
+        entity = ChildProfileEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["child_id"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index("child_id")],
+)
+data class RoutineStepEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "child_id") val childId: Long,
+    val title: String,
+    val emoji: String,
+    val enabled: Boolean = true,
+    @ColumnInfo(name = "sort_order") val sortOrder: Int,
+)

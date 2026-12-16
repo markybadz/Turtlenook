@@ -8,6 +8,8 @@ import com.turtlenook.app.data.db.CalmEventEntity
 import com.turtlenook.app.domain.ActivityOutcome
 import com.turtlenook.app.domain.CalmEventKind
 import com.turtlenook.app.ui.share.TherapistReportScreen
+import com.turtlenook.app.ui.child.BedtimeScreen
+import com.turtlenook.app.ui.parent.BedtimeRoutineScreen
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -68,6 +70,8 @@ object Routes {
     const val PARENT_SETTINGS = "parent_settings"
     const val SHARE = "share"
     const val REPORT = "therapist_report"
+    const val BEDTIME = "bedtime"
+    const val BEDTIME_SETUP = "bedtime_setup"
 
     fun firstSensory(childId: Long) = "first_sensory/$childId"
     fun activity(id: Long, dim: Boolean = false) = "activity/$id?dim=$dim"
@@ -175,6 +179,7 @@ fun TurtlenookApp(container: AppContainer) {
                     onMyCalmThings = { navController.navigate(Routes.MY_CALM) },
                     onParent = { navController.navigate(Routes.PIN) },
                     onMeltdownGuide = { navController.navigate(Routes.SAFETY) },
+                    onBedtime = { navController.navigate(Routes.BEDTIME) },
                 )
             }
         }
@@ -307,6 +312,7 @@ fun TurtlenookApp(container: AppContainer) {
                     onSafety = { navController.navigate(Routes.SAFETY) },
                     onShare = { navController.navigate(Routes.SHARE) },
                     onReport = { navController.navigate(Routes.REPORT) },
+                    onBedtime = { navController.navigate(Routes.BEDTIME_SETUP) },
                     onAbout = { navController.navigate(Routes.ABOUT) },
                     onSettings = { navController.navigate(Routes.PARENT_SETTINGS) },
                     // Leaving Parent Mode always locks it again: the PIN is asked for next time.
@@ -387,6 +393,14 @@ fun TurtlenookApp(container: AppContainer) {
         composable(Routes.HISTORY) {
             val s = ready ?: return@composable
             ParentTheme { FeelingsHistoryScreen(container, s.child.id, s.child.nickname, onBack = { navController.popBackStack() }) }
+        }
+        composable(Routes.BEDTIME) {
+            val s = ready ?: return@composable
+            BedtimeScreen(container, s, onExit = { navController.popBackStack() })
+        }
+        composable(Routes.BEDTIME_SETUP) {
+            val s = ready ?: return@composable
+            ParentTheme { BedtimeRoutineScreen(container, s.child.id, s.child.nickname, onBack = { navController.popBackStack() }) }
         }
         composable(Routes.REPORT) {
             val s = ready ?: return@composable
