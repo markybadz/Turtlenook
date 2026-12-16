@@ -171,7 +171,7 @@ object SeedActivities {
         ),
         Seed(
             "pillow_sandwich", "Pillow sandwich",
-            "Lie between two big pillows. A grown-up can press gently if you want.",
+            "Lie between two big pillows and squish them down on you.",
             "Lie your child between two cushions or pillows and press gently on the top one, only if they ask. " +
                 "Keep the head and face uncovered, stop the moment they say so, and let them crawl out any time.",
             "🥪", C.PRESSURE,
