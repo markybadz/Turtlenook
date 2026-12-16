@@ -54,7 +54,7 @@ object Routes {
     const val CHILD_HOME = "child_home"
     const val CALM = "calm"
     const val MY_CALM = "my_calm"
-    const val ACTIVITY = "activity/{activityId}"
+    const val ACTIVITY = "activity/{activityId}?dim={dim}"
     const val FEELINGS = "feelings?assisted={assisted}"
     const val PIN = "pin"
     const val PARENT_HOME = "parent_home"
@@ -70,7 +70,7 @@ object Routes {
     const val REPORT = "therapist_report"
 
     fun firstSensory(childId: Long) = "first_sensory/$childId"
-    fun activity(id: Long) = "activity/$id"
+    fun activity(id: Long, dim: Boolean = false) = "activity/$id?dim=$dim"
     fun feelings(assisted: Boolean) = "feelings?assisted=$assisted"
     fun childEdit(id: Long?) = "child_edit/${id ?: -1}"
     fun activityEdit(id: Long?) = "activity_edit/${id ?: -1}"
@@ -192,7 +192,7 @@ fun TurtlenookApp(container: AppContainer) {
                 container = container,
                 state = s,
                 showAll = false,
-                onActivity = { navController.navigate(Routes.activity(it)) },
+                onActivity = { id, dim -> navController.navigate(Routes.activity(id, dim)) },
                 onExit = { navController.popBackStack(Routes.CHILD_HOME, inclusive = false) },
             )
         }
@@ -202,17 +202,25 @@ fun TurtlenookApp(container: AppContainer) {
                 container = container,
                 state = s,
                 showAll = true,
-                onActivity = { navController.navigate(Routes.activity(it)) },
+                onActivity = { id, dim -> navController.navigate(Routes.activity(id, dim)) },
                 onExit = { navController.popBackStack() },
             )
         }
         composable(
             Routes.ACTIVITY,
-            arguments = listOf(navArgument("activityId") { type = NavType.LongType }),
+            arguments = listOf(
+                navArgument("activityId") { type = NavType.LongType },
+                navArgument("dim") { type = NavType.BoolType; defaultValue = false },
+            ),
         ) { entry ->
             val s = ready ?: return@composable
             val id = entry.arguments?.getLong("activityId") ?: return@composable
-            val activity by produceState<CalmingActivityEntity?>(null, id) { value = container.activityRepository.getActivity(id) }
+            val dim = entry.arguments?.getBoolean("dim") ?: false
+            var loaded by remember(id) { mutableStateOf(false) }
+            val activity by produceState<CalmingActivityEntity?>(null, id) {
+                value = container.activityRepository.getActivity(id)
+                loaded = true
+            }
             val videos by remember(s.child.id) { container.childRepository.observeVideos(s.child.id) }
                 .collectAsStateWithLifecycle(emptyList())
             val startedAt = rememberSaveable(id) { System.currentTimeMillis() }
@@ -233,6 +241,8 @@ fun TurtlenookApp(container: AppContainer) {
             }
             ActivityScreen(
                 videos = videos,
+                loading = !loaded,
+                dim = dim,
                 activity = activity,
                 child = s.child,
                 sensory = s.sensory,

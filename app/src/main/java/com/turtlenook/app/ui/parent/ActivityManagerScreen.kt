@@ -1,5 +1,7 @@
 package com.turtlenook.app.ui.parent
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -160,7 +162,10 @@ private fun ActivityRow(
         ),
     ) {
         Column(Modifier.padding(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.toggleable(value = item.enabled, role = Role.Switch, onValueChange = onToggle),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 EmojiIcon(a.emoji, size = 30)
                 Column(
                     Modifier
@@ -173,7 +178,7 @@ private fun ActivityRow(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                Switch(checked = item.enabled, onCheckedChange = onToggle)
+                Switch(checked = item.enabled, onCheckedChange = null)
             }
             Text(a.childText, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
             if (note != null) {

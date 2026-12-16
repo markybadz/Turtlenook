@@ -325,9 +325,14 @@ class CalmEventRepository(private val db: AppDatabase) {
 }
 
 /** Erases everything on this device (used by "Forgot PIN" and "Delete all data"). */
-class DataEraser(private val db: AppDatabase, private val session: SessionStore) {
+class DataEraser(
+    private val db: AppDatabase,
+    private val session: SessionStore,
+    private val lockout: PinLockoutStore? = null,
+) {
     suspend fun eraseAll(): Outcome<Unit> = safeCall("Could not erase data.") {
         withContext(Dispatchers.IO) { db.clearAllTables() }
         session.clear()
+        lockout?.clear()
     }
 }
