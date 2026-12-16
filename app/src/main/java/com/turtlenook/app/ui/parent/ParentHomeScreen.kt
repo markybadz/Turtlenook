@@ -42,6 +42,7 @@ fun ParentHomeScreen(
     onHistory: () -> Unit,
     onSafety: () -> Unit,
     onShare: () -> Unit,
+    onReport: () -> Unit,
     onAbout: () -> Unit,
     onSettings: () -> Unit,
     onExit: () -> Unit,
@@ -55,6 +56,7 @@ fun ParentHomeScreen(
         ParentMenuItem("🙂", "Check in for ${child.nickname}", "Help your child pick a feeling", onCheckInForChild),
         ParentMenuItem("📅", "Feelings history", "Daily check-ins from the last 14 days", onHistory),
         ParentMenuItem("🏫", "Share calm plan", "A PDF for ${child.nickname}'s teacher or carer", onShare),
+        ParentMenuItem("📋", "Report for therapist", "A PDF of check-ins and Calm Mode use over a period", onReport),
         ParentMenuItem("ℹ️", "About & privacy", "What this app is and is not", onAbout),
         ParentMenuItem("⚙️", "Parent settings", "Change PIN, erase data", onSettings),
     )

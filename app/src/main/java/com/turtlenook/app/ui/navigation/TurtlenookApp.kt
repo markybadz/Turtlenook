@@ -1,6 +1,14 @@
 package com.turtlenook.app.ui.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.turtlenook.app.data.db.CalmEventEntity
+import com.turtlenook.app.domain.ActivityOutcome
+import com.turtlenook.app.domain.CalmEventKind
+import com.turtlenook.app.ui.share.TherapistReportScreen
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,6 +67,7 @@ object Routes {
     const val ABOUT = "about"
     const val PARENT_SETTINGS = "parent_settings"
     const val SHARE = "share"
+    const val REPORT = "therapist_report"
 
     fun firstSensory(childId: Long) = "first_sensory/$childId"
     fun activity(id: Long) = "activity/$id"
@@ -171,6 +180,14 @@ fun TurtlenookApp(container: AppContainer) {
         }
         composable(Routes.CALM) {
             val s = ready ?: return@composable
+            // Saveable, so returning from an activity doesn't count as a new opening.
+            var logged by rememberSaveable { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                if (!logged) {
+                    logged = true
+                    container.calmEventRepository.record(CalmEventEntity(childId = s.child.id, kind = CalmEventKind.CALM_OPENED.name))
+                }
+            }
             CalmModeScreen(
                 container = container,
                 state = s,
@@ -198,16 +215,36 @@ fun TurtlenookApp(container: AppContainer) {
             val activity by produceState<CalmingActivityEntity?>(null, id) { value = container.activityRepository.getActivity(id) }
             val videos by remember(s.child.id) { container.childRepository.observeVideos(s.child.id) }
                 .collectAsStateWithLifecycle(emptyList())
+            val startedAt = rememberSaveable(id) { System.currentTimeMillis() }
+            fun logUse(outcome: ActivityOutcome) {
+                val a = activity ?: return
+                val childId = s.child.id
+                container.appScope.launch {
+                    container.calmEventRepository.record(
+                        CalmEventEntity(
+                            childId = childId,
+                            kind = CalmEventKind.ACTIVITY.name,
+                            activityTitle = a.title,
+                            outcome = outcome.name,
+                            durationMs = System.currentTimeMillis() - startedAt,
+                        )
+                    )
+                }
+            }
             ActivityScreen(
                 videos = videos,
                 activity = activity,
                 child = s.child,
                 sensory = s.sensory,
                 onDone = {
+                    logUse(ActivityOutcome.DONE)
                     // Back to wherever the child started (Calm Mode returns home; My calm things returns to its list).
                     if (!navController.popBackStack(Routes.CALM, inclusive = true)) navController.popBackStack()
                 },
-                onSomethingElse = { navController.popBackStack() },
+                onSomethingElse = {
+                    logUse(ActivityOutcome.SOMETHING_ELSE)
+                    navController.popBackStack()
+                },
             )
         }
         composable(
@@ -259,6 +296,7 @@ fun TurtlenookApp(container: AppContainer) {
                     onHistory = { navController.navigate(Routes.HISTORY) },
                     onSafety = { navController.navigate(Routes.SAFETY) },
                     onShare = { navController.navigate(Routes.SHARE) },
+                    onReport = { navController.navigate(Routes.REPORT) },
                     onAbout = { navController.navigate(Routes.ABOUT) },
                     onSettings = { navController.navigate(Routes.PARENT_SETTINGS) },
                     // Leaving Parent Mode always locks it again: the PIN is asked for next time.
@@ -339,6 +377,10 @@ fun TurtlenookApp(container: AppContainer) {
         composable(Routes.HISTORY) {
             val s = ready ?: return@composable
             ParentTheme { FeelingsHistoryScreen(container, s.child.id, s.child.nickname, onBack = { navController.popBackStack() }) }
+        }
+        composable(Routes.REPORT) {
+            val s = ready ?: return@composable
+            ParentTheme { TherapistReportScreen(container, s, onBack = { navController.popBackStack() }) }
         }
         composable(Routes.SHARE) {
             val s = ready ?: return@composable
