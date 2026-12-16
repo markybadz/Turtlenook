@@ -34,4 +34,19 @@ class PinSecurityTest {
         assertEquals(30, lock.secondsLeft(t0))
         assertFalse(lock.isLocked(t0 + 30_000))
     }
+
+    @Test fun lockoutDoublesAndSurvivesRestore() {
+        val t0 = 1_000_000L
+        val lock = PinLockout(maxAttempts = 5, lockMillis = 30_000)
+        repeat(5) { lock.recordFailure(t0) }
+        assertEquals(30, lock.secondsLeft(t0))
+        // Leaving the screen and coming back restores the same state.
+        val again = PinLockout(maxAttempts = 5, lockMillis = 30_000, initial = lock.state)
+        assertTrue(again.isLocked(t0 + 1))
+        val t1 = t0 + 31_000
+        repeat(5) { again.recordFailure(t1) }
+        assertEquals(60, again.secondsLeft(t1))
+        again.reset()
+        assertFalse(again.isLocked(t1))
+    }
 }

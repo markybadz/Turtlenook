@@ -155,6 +155,55 @@ object SeedActivities {
             "💧", C.COMFORT,
         ),
         Seed(
+            "weighted_blanket", "Weighted blanket",
+            "Lie under your heavy blanket. You can push it off any time.",
+            "Deep pressure can feel calming. Ask your child's occupational therapist (OT) about the right size " +
+                "and weight. Never over the face or head, never for sleep unless your OT says so, never for very " +
+                "young children, and your child must always be able to remove it alone.",
+            "🛏️", C.PRESSURE,
+        ),
+        Seed(
+            "blanket_burrito", "Blanket burrito",
+            "Roll up snug in a blanket like a burrito. Your head stays out.",
+            "A firm wrap gives all-over pressure. Head and face always stay out, your child decides how tight, " +
+                "and they can unroll whenever they want. Stay nearby.",
+            "🌯", C.PRESSURE,
+        ),
+        Seed(
+            "pillow_sandwich", "Pillow sandwich",
+            "Lie between two big pillows and squish them down on you.",
+            "Lie your child between two cushions or pillows and press gently on the top one, only if they ask. " +
+                "Keep the head and face uncovered, stop the moment they say so, and let them crawl out any time.",
+            "🥪", C.PRESSURE,
+        ),
+        Seed(
+            "compression_vest", "Snug vest",
+            "Put on your snug vest. It feels like a gentle hug.",
+            "A compression vest or snug top can give steady pressure. Use one your OT recommends, check it is " +
+                "not too tight (breathing must be easy), limit wear time as advised, and let your child take it off whenever they want.",
+            "🦺", C.PRESSURE,
+        ),
+        Seed(
+            "compression_socks", "Snug socks or leggings",
+            "Pull on your snug socks or leggings.",
+            "Compression socks, leggings or a lycra body sock give gentle pressure some children like. Follow your " +
+                "OT's advice on fit and time, and check skin and circulation afterwards.",
+            "🧦", C.PRESSURE,
+        ),
+        Seed(
+            "firm_hug", "Firm hug (if I want one)",
+            "If you want, ask a grown-up for a big, firm hug.",
+            "Only when your child asks or clearly says yes. Never hug a child who does not want touch, and let go " +
+                "as soon as they wriggle or say stop. Some children like a side hug or back pressure instead.",
+            "🫂", C.PRESSURE,
+        ),
+        Seed(
+            "lap_pad", "Heavy lap pad",
+            "Put your heavy lap pad on your legs.",
+            "A weighted lap pad gives pressure without covering the body, useful at a table or in the car. Ask your OT about the weight.",
+            "🧸", C.PRESSURE,
+        ),
+        Seed(
             "comfort_snack", "Comfort snack",
             "You can have your comfort snack or drink.",
             "A familiar snack or drink can be soothing for some children. Offer it as comfort, not as a " +

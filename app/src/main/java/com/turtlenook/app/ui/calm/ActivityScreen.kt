@@ -72,6 +72,10 @@ fun ActivityScreen(
     onDone: () -> Unit,
     onSomethingElse: () -> Unit,
     videos: List<CalmVideoEntity> = emptyList(),
+    /** True until the activity has been read; nothing is shown so no error text flashes. */
+    loading: Boolean = false,
+    /** Carries the child's Dimmer choice from Calm Mode, so brightness never jumps. */
+    dim: Boolean = false,
 ) {
     ImmersiveCalmWindow()
     // "Watch a video" state lives here so the player can cover the whole screen.
@@ -82,7 +86,7 @@ fun ActivityScreen(
     LaunchedEffect(videoUsedMs >= videoLimitMs && videoLimitMs > 0) {
         if (videoLimitMs > 0 && videoUsedMs >= videoLimitMs) playing = null
     }
-    ChildTheme(if (sensory.quietModeDefault) CalmPalette.LOW_LIGHT else CalmPalette.fromKey(sensory.palette)) {
+    ChildTheme(if (dim) CalmPalette.LOW_LIGHT else CalmPalette.fromKey(sensory.palette)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
           Box(Modifier.fillMaxSize()) {
             Column(
@@ -93,7 +97,12 @@ fun ActivityScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (activity == null) {
-                    Text("This activity is not available.", style = MaterialTheme.typography.titleLarge)
+                    if (loading) {
+                        Box(Modifier.weight(1f))
+                    } else {
+                        Text("This activity is not available.", style = MaterialTheme.typography.titleLarge)
+                        Box(Modifier.weight(1f))
+                    }
                 } else {
                     Text(activity.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                     Box(

@@ -1,5 +1,6 @@
 package com.turtlenook.app.ui.parent
 
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,7 +40,7 @@ import kotlinx.coroutines.launch
 /** Keeps children out of Parent Mode. Wrong guesses are rate-limited by [PinLockout]. */
 @Composable
 fun PinGateScreen(container: AppContainer, onUnlocked: () -> Unit, onBack: () -> Unit, onErased: () -> Unit) {
-    val lockout = remember { PinLockout() }
+    val lockout = remember { PinLockout(initial = container.pinLockoutStore.load()) }
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var checking by remember { mutableStateOf(false) }
@@ -62,6 +63,7 @@ fun PinGateScreen(container: AppContainer, onUnlocked: () -> Unit, onBack: () ->
             Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -70,7 +72,9 @@ fun PinGateScreen(container: AppContainer, onUnlocked: () -> Unit, onBack: () ->
             Text("Enter your parent PIN", style = MaterialTheme.typography.titleLarge)
             PinPad(value = pin, maxLength = Validation.PIN_MAX, enabled = !locked && !checking, onChange = { pin = it; error = null })
             if (locked) {
-                Text("Too many tries. Please wait ${lockout.secondsLeft(now)} seconds.", color = MaterialTheme.colorScheme.error)
+                val secs = lockout.secondsLeft(now)
+                val wait = if (secs >= 120) "${(secs + 59) / 60} minutes" else "$secs seconds"
+                Text("Too many tries. Please wait $wait.", color = MaterialTheme.colorScheme.error)
             }
             ErrorText(error)
             Button(
@@ -85,9 +89,11 @@ fun PinGateScreen(container: AppContainer, onUnlocked: () -> Unit, onBack: () ->
                         val t = System.currentTimeMillis()
                         if (ok) {
                             lockout.reset()
+                            container.pinLockoutStore.save(lockout.state)
                             onUnlocked()
                         } else {
                             val nowLocked = lockout.recordFailure(t)
+                            container.pinLockoutStore.save(lockout.state)
                             error = if (nowLocked) null else "That PIN is not right. ${lockout.attemptsLeft()} tries left."
                             now = t
                         }

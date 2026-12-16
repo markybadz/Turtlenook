@@ -67,14 +67,28 @@ fun ImmersiveCalmWindow() {
     DisposableEffect(view) {
         val window = (view.context as? Activity)?.window
         val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        ImmersiveCounter.users++
         controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller?.hide(WindowInsetsCompat.Type.systemBars())
         view.keepScreenOn = true
         onDispose {
-            controller?.show(WindowInsetsCompat.Type.systemBars())
-            view.keepScreenOn = false
+            ImmersiveCounter.users--
+            // During a screen change the old screen is disposed after the new one starts, so only
+            // restore once nobody needs the calm window any more, and only after the change settles.
+            view.post {
+                if (ImmersiveCounter.users <= 0) {
+                    ImmersiveCounter.users = 0
+                    controller?.show(WindowInsetsCompat.Type.systemBars())
+                    view.keepScreenOn = false
+                }
+            }
         }
     }
+}
+
+/** How many on-screen calm screens currently want bars hidden and the screen kept on (main thread only). */
+private object ImmersiveCounter {
+    var users = 0
 }
 
 /** Activities this child can see right now, after applying sensory settings. */
@@ -93,7 +107,7 @@ fun CalmModeScreen(
     container: AppContainer,
     state: AppState.Ready,
     showAll: Boolean,
-    onActivity: (Long) -> Unit,
+    onActivity: (activityId: Long, dim: Boolean) -> Unit,
     onExit: () -> Unit,
 ) {
     val sensory = state.sensory
@@ -189,7 +203,7 @@ fun CalmModeScreen(
                         }
                     }
                     items(shown, key = { it.id }) { a ->
-                        BigTile(label = a.title, onClick = { onActivity(a.id) }) { EmojiIcon(a.emoji, size = 48) }
+                        BigTile(label = a.title, onClick = { onActivity(a.id, dim) }) { EmojiIcon(a.emoji, size = 48) }
                     }
                     if (!expanded && activities.size > limit) {
                         item(span = { GridItemSpan(2) }) {
