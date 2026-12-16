@@ -75,6 +75,10 @@ data class SensoryPreferenceEntity(
     @ColumnInfo(name = "parent_notes") val parentNotes: String = "",
     /** Time limit for "Watch a favourite video", in minutes. 0 means no limit. Added in v2. */
     @ColumnInfo(name = "video_minutes", defaultValue = "0") val videoMinutes: Int = 0,
+    /** Shows a "Read to me" button that speaks activity text with the phone's own voice. Added in v5. */
+    @ColumnInfo(name = "read_aloud", defaultValue = "0") val readAloud: Boolean = false,
+    /** "I need" buttons speak their phrase aloud. Off means visual-only. Added in v5. */
+    @ColumnInfo(name = "need_voice", defaultValue = "1") val needVoice: Boolean = true,
 )
 
 @Entity(
@@ -227,6 +231,31 @@ data class RoutineStepEntity(
     @ColumnInfo(name = "child_id") val childId: Long,
     val title: String,
     val emoji: String,
+    val enabled: Boolean = true,
+    @ColumnInfo(name = "sort_order") val sortOrder: Int,
+)
+
+/**
+ * One "I need..." button: a picture plus a phrase the phone can say for a child who doesn't
+ * (or can't right now) use words. [photoUri] is an optional picture the parent picked. Added in v5.
+ */
+@Entity(
+    tableName = "need_button",
+    foreignKeys = [ForeignKey(
+        entity = ChildProfileEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["child_id"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index("child_id")],
+)
+data class NeedButtonEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "child_id") val childId: Long,
+    val label: String,
+    val phrase: String,
+    val emoji: String,
+    @ColumnInfo(name = "photo_uri") val photoUri: String? = null,
     val enabled: Boolean = true,
     @ColumnInfo(name = "sort_order") val sortOrder: Int,
 )

@@ -76,6 +76,8 @@ fun ActivityScreen(
     loading: Boolean = false,
     /** Carries the child's Dimmer choice from Calm Mode, so brightness never jumps. */
     dim: Boolean = false,
+    /** Set when read-aloud is on: speaks the given text with the phone's voice. */
+    onSpeak: ((String) -> Unit)? = null,
 ) {
     ImmersiveCalmWindow()
     // "Watch a video" state lives here so the player can cover the whole screen.
@@ -127,6 +129,14 @@ fun ActivityScreen(
                     if (activity.interactiveKind != InteractiveKind.NONE.name) {
                         Text(activity.childText, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
                     }
+                    if (onSpeak != null) {
+                        OutlinedButton(
+                            onClick = { onSpeak(childTextFor(activity, child)) },
+                            modifier = Modifier
+                                .padding(top = 8.dp)
+                                .heightIn(min = 56.dp),
+                        ) { Text("🔊  Read to me") }
+                    }
                 }
                 Row(
                     Modifier
@@ -166,13 +176,17 @@ fun ActivityScreen(
     }
 }
 
-@Composable
-private fun PictureCard(activity: CalmingActivityEntity, child: ChildProfileEntity) {
-    val text = if (activity.seedKey == "comfort_object" && child.comfortObject.isNotBlank()) {
+/** The child-facing words for an activity, personalised where the profile allows. */
+internal fun childTextFor(activity: CalmingActivityEntity, child: ChildProfileEntity): String =
+    if (activity.seedKey == "comfort_object" && child.comfortObject.isNotBlank()) {
         "Go and get ${child.comfortObject}. Hold it close."
     } else if (activity.seedKey == "comfort_snack" && child.comfortSnack.isNotBlank()) {
         "You can have some ${child.comfortSnack}."
     } else activity.childText
+
+@Composable
+private fun PictureCard(activity: CalmingActivityEntity, child: ChildProfileEntity) {
+    val text = childTextFor(activity, child)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
         EmojiIcon(activity.emoji, size = 120)
         Text(text, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)

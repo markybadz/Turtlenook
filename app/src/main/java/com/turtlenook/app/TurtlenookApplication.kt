@@ -10,6 +10,8 @@ import com.turtlenook.app.data.repository.EmotionRepository
 import com.turtlenook.app.data.repository.ParentRepository
 import com.turtlenook.app.data.repository.PinLockoutStore
 import com.turtlenook.app.data.repository.RoutineRepository
+import com.turtlenook.app.data.repository.NeedRepository
+import com.turtlenook.app.ui.components.Speaker
 import com.turtlenook.app.data.repository.SessionStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +29,13 @@ class AppContainer(app: Application) {
     val emotionRepository = EmotionRepository(database)
     val calmEventRepository = CalmEventRepository(database)
     val routineRepository = RoutineRepository(database)
+    val needRepository = NeedRepository(database)
+
+    /** Created on first use, so the voice engine only starts if a feature needs it. */
+    val speaker by lazy { Speaker(app) }
+
+    /** Set when the app is opened from the "Calm now" shortcut; the nav host consumes it. */
+    val openCalmRequest = kotlinx.coroutines.flow.MutableStateFlow(false)
     val dataEraser = DataEraser(database, session, pinLockoutStore)
 
     /** Outlives screens, for small writes (like the Calm Mode log) that should finish after navigating away. */

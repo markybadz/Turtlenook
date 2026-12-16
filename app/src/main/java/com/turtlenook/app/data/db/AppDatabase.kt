@@ -18,8 +18,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CalmVideoEntity::class,
         CalmEventEntity::class,
         RoutineStepEntity::class,
+        NeedButtonEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -31,6 +32,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun videoDao(): VideoDao
     abstract fun calmEventDao(): CalmEventDao
     abstract fun routineDao(): RoutineDao
+    abstract fun needDao(): NeedDao
 
     companion object {
         const val NAME = "turtlenook.db"
@@ -38,7 +40,7 @@ abstract class AppDatabase : RoomDatabase() {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME)
                 // Always add a real Migration when the schema changes, so families never lose data on update.
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
 
         /** v2: comfort snack, video time limit, and the parent's chosen on-device videos. */
@@ -82,6 +84,22 @@ abstract class AppDatabase : RoomDatabase() {
                         "FOREIGN KEY(`child_id`) REFERENCES `child_profile`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_routine_step_child_id` ON `routine_step` (`child_id`)")
+            }
+        }
+
+        /** v5: read-aloud and "I need" voice settings, and the "I need" buttons. */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `sensory_preference` ADD COLUMN `read_aloud` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `sensory_preference` ADD COLUMN `need_voice` INTEGER NOT NULL DEFAULT 1")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `need_button` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `child_id` INTEGER NOT NULL, " +
+                        "`label` TEXT NOT NULL, `phrase` TEXT NOT NULL, `emoji` TEXT NOT NULL, `photo_uri` TEXT, " +
+                        "`enabled` INTEGER NOT NULL, `sort_order` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`child_id`) REFERENCES `child_profile`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_need_button_child_id` ON `need_button` (`child_id`)")
             }
         }
     }

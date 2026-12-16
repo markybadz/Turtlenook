@@ -131,6 +131,14 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
                             .heightIn(min = 64.dp),
                     ) { Text("Done: ${steps[current].title}", maxLines = 1) }
                 }
+                if (state.sensory.readAloud) {
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = { container.speaker.speak(steps[current].title) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp),
+                    ) { Text("🔊  Read to me") }
+                }
             }
         }
     }

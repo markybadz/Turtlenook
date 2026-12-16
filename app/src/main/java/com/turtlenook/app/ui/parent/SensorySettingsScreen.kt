@@ -154,6 +154,25 @@ fun SensorySettingsScreen(
                     }
                 }
             }
+            SectionCard {
+                Column {
+                    Text("Voice", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Uses this phone's own text-to-speech voice. Nothing is recorded or sent anywhere.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    ToggleRow(
+                        "Read to me",
+                        "Shows a button on activity and bedtime cards that reads the words aloud.",
+                        p.readAloud,
+                    ) { pref = p.copy(readAloud = it) }
+                    ToggleRow(
+                        "\"I need\" buttons talk",
+                        "Each button says its phrase aloud. Turn off for pictures and words only.",
+                        p.needVoice,
+                    ) { pref = p.copy(needVoice = it) }
+                }
+            }
             if (!isFirstSetup) {
                 FavouriteVideosSection(container, childId, p.videoMinutes) { pref = p.copy(videoMinutes = it) }
             }
