@@ -75,6 +75,10 @@ data class SensoryPreferenceEntity(
     @ColumnInfo(name = "parent_notes") val parentNotes: String = "",
     /** Time limit for "Watch a favourite video", in minutes. 0 means no limit. Added in v2. */
     @ColumnInfo(name = "video_minutes", defaultValue = "0") val videoMinutes: Int = 0,
+    /** Shows a "Read to me" button that speaks activity text with the phone's own voice. Added in v5. */
+    @ColumnInfo(name = "read_aloud", defaultValue = "0") val readAloud: Boolean = false,
+    /** "I need" buttons speak their phrase aloud. Off means visual-only. Added in v5. */
+    @ColumnInfo(name = "need_voice", defaultValue = "1") val needVoice: Boolean = true,
 )
 
 @Entity(
@@ -182,4 +186,76 @@ data class CalmVideoEntity(
     val uri: String,
     val title: String,
     @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+)
+
+/**
+ * A light, on-device log of Calm Mode use, so a parent can share patterns with a therapist.
+ * Kept for the same 90 days as check-ins. Stores the activity's title as it was, so the log still
+ * reads correctly if a custom activity is later renamed or deleted. Added in v3.
+ */
+@Entity(
+    tableName = "calm_event",
+    foreignKeys = [ForeignKey(
+        entity = ChildProfileEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["child_id"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index(value = ["child_id", "created_at"])],
+)
+data class CalmEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "child_id") val childId: Long,
+    /** [com.turtlenook.app.domain.CalmEventKind] name. */
+    val kind: String,
+    @ColumnInfo(name = "activity_title") val activityTitle: String = "",
+    /** [com.turtlenook.app.domain.ActivityOutcome] name, or "" for Calm Mode opens. */
+    val outcome: String = "",
+    @ColumnInfo(name = "duration_ms") val durationMs: Long = 0,
+    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+)
+
+/** One step of a child's picture bedtime routine. Parents reorder, hide or add steps. Added in v4. */
+@Entity(
+    tableName = "routine_step",
+    foreignKeys = [ForeignKey(
+        entity = ChildProfileEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["child_id"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index("child_id")],
+)
+data class RoutineStepEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "child_id") val childId: Long,
+    val title: String,
+    val emoji: String,
+    val enabled: Boolean = true,
+    @ColumnInfo(name = "sort_order") val sortOrder: Int,
+)
+
+/**
+ * One "I need..." button: a picture plus a phrase the phone can say for a child who doesn't
+ * (or can't right now) use words. [photoUri] is an optional picture the parent picked. Added in v5.
+ */
+@Entity(
+    tableName = "need_button",
+    foreignKeys = [ForeignKey(
+        entity = ChildProfileEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["child_id"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index("child_id")],
+)
+data class NeedButtonEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "child_id") val childId: Long,
+    val label: String,
+    val phrase: String,
+    val emoji: String,
+    @ColumnInfo(name = "photo_uri") val photoUri: String? = null,
+    val enabled: Boolean = true,
+    @ColumnInfo(name = "sort_order") val sortOrder: Int,
 )

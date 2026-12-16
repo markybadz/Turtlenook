@@ -1,5 +1,8 @@
 package com.turtlenook.app.ui.child
 
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -171,7 +174,14 @@ private fun ParentDetails(
     onSave: () -> Unit,
     onChange: () -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(top = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             FeelingFace(emotion, Modifier.size(64.dp))
             Text(emotion.label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 12.dp))

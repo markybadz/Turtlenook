@@ -3,6 +3,7 @@ package com.turtlenook.app.data.repository
 import androidx.room.withTransaction
 import com.turtlenook.app.data.db.AppDatabase
 import com.turtlenook.app.data.db.CalmingActivityEntity
+import com.turtlenook.app.data.db.CalmEventEntity
 import com.turtlenook.app.data.db.CalmVideoEntity
 import com.turtlenook.app.data.db.CalmingPlanItemEntity
 import com.turtlenook.app.data.db.ChildProfileEntity
@@ -194,6 +195,8 @@ class EmotionRepository(private val db: AppDatabase) {
         }
     }
 
+    suspend fun between(childId: Long, from: Long, to: Long): List<EmotionEntryEntity> = dao.between(childId, from, to)
+
     fun observeLastDays(childId: Long, days: Int): Flow<List<EmotionEntryEntity>> =
         dao.observeSince(childId, System.currentTimeMillis() - TimeUnit.DAYS.toMillis(days.toLong()))
 
@@ -306,10 +309,30 @@ class ActivityRepository(private val db: AppDatabase) {
     }
 }
 
+/** Records Calm Mode use on the device only. Failures are logged and ignored: they must never disturb the child. */
+class CalmEventRepository(private val db: AppDatabase) {
+    private val dao = db.calmEventDao()
+
+    suspend fun record(event: CalmEventEntity) {
+        safeCall("Could not record Calm Mode use.") { dao.insert(event) }
+    }
+
+    suspend fun between(childId: Long, from: Long, to: Long): List<CalmEventEntity> = dao.between(childId, from, to)
+
+    suspend fun applyRetention() = safeCall("Retention cleanup failed.") {
+        dao.deleteOlderThan(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(EmotionRepository.RETENTION_DAYS))
+    }
+}
+
 /** Erases everything on this device (used by "Forgot PIN" and "Delete all data"). */
-class DataEraser(private val db: AppDatabase, private val session: SessionStore) {
+class DataEraser(
+    private val db: AppDatabase,
+    private val session: SessionStore,
+    private val lockout: PinLockoutStore? = null,
+) {
     suspend fun eraseAll(): Outcome<Unit> = safeCall("Could not erase data.") {
         withContext(Dispatchers.IO) { db.clearAllTables() }
         session.clear()
+        lockout?.clear()
     }
 }

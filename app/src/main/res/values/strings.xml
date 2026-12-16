@@ -3,4 +3,6 @@
     <string name="app_name">Turtlenook</string>
     <string name="promise">The calm plan built around your child.</string>
     <string name="tagline">Big Feelings. Small Steps. Better Days.</string>
+    <string name="shortcut_calm_short">Calm now</string>
+    <string name="shortcut_calm_long">Open Calm Mode now</string>
 </resources>

@@ -23,7 +23,13 @@ object CalmPlanPdf {
     private const val PAGE_H = 842
     private const val MARGIN = 48f
 
-    fun create(context: Context, childName: String, sections: List<PlanSection>): File {
+    fun create(context: Context, childName: String, sections: List<PlanSection>): File =
+        create(context, "$childName's calm plan", sections, CalmPlanContent.FOOTER, "${fileSafe(childName)}_calm_plan.pdf")
+
+    fun fileSafe(name: String) = name.replace(Regex("[^A-Za-z0-9]+"), "_").trim('_').ifBlank { "child" }
+
+    /** Shared renderer for the calm plan and the therapist report. */
+    fun create(context: Context, docTitle: String, sections: List<PlanSection>, footer: String, fileName: String): File {
         val appName = context.getString(R.string.app_name)
         val promise = context.getString(R.string.promise)
         val doc = PdfDocument()
@@ -59,35 +65,37 @@ object CalmPlanPdf {
             y += l.height + after
         }
 
-        draw("$childName's calm plan", title, after = 4f)
+        draw(docTitle, title, after = 4f)
         draw(promise, sub, after = 18f)
         sections.forEach { s ->
             draw(s.heading, heading, after = 6f)
             s.lines.forEach { draw("•  $it", body, indent = 8, after = 4f) }
             y += 10f
         }
-        draw(CalmPlanContent.FOOTER, sub, after = 2f)
+        draw(footer, sub, after = 2f)
         draw("Made with $appName", sub)
         doc.finishPage(page)
 
         val dir = File(context.cacheDir, "shared").apply { mkdirs() }
         // Old exports are removed each time so child data doesn't pile up in the cache.
         dir.listFiles()?.forEach { it.delete() }
-        val safeName = childName.replace(Regex("[^A-Za-z0-9]+"), "_").trim('_').ifBlank { "child" }
-        val file = File(dir, "${safeName}_calm_plan.pdf")
+        val file = File(dir, fileName)
         file.outputStream().use { doc.writeTo(it) }
         doc.close()
         return file
     }
 
-    fun share(context: Context, file: File, childName: String) {
+    fun share(context: Context, file: File, childName: String) =
+        share(context, file, "$childName's calm plan", "Share calm plan")
+
+    fun share(context: Context, file: File, subject: String, chooserTitle: String) {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "application/pdf"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, "$childName's calm plan")
+            putExtra(Intent.EXTRA_SUBJECT, subject)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(send, "Share calm plan").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent.createChooser(send, chooserTitle).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }

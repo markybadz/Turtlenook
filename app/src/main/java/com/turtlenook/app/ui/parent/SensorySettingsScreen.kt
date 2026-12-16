@@ -1,5 +1,8 @@
 package com.turtlenook.app.ui.parent
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -65,6 +68,7 @@ fun SensorySettingsScreen(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -150,6 +154,25 @@ fun SensorySettingsScreen(
                     }
                 }
             }
+            SectionCard {
+                Column {
+                    Text("Voice", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Uses this phone's own text-to-speech voice. Nothing is recorded or sent anywhere.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    ToggleRow(
+                        "Read to me",
+                        "Shows a button on activity and bedtime cards that reads the words aloud.",
+                        p.readAloud,
+                    ) { pref = p.copy(readAloud = it) }
+                    ToggleRow(
+                        "\"I need\" buttons talk",
+                        "Each button says its phrase aloud. Turn off for pictures and words only.",
+                        p.needVoice,
+                    ) { pref = p.copy(needVoice = it) }
+                }
+            }
             if (!isFirstSetup) {
                 FavouriteVideosSection(container, childId, p.videoMinutes) { pref = p.copy(videoMinutes = it) }
             }
@@ -188,6 +211,7 @@ fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChange: (Bool
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -195,6 +219,6 @@ fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChange: (Bool
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }

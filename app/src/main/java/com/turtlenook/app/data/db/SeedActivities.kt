@@ -155,6 +155,217 @@ object SeedActivities {
             "💧", C.COMFORT,
         ),
         Seed(
+            "weighted_blanket", "Weighted blanket",
+            "Lie under your heavy blanket. You can push it off any time.",
+            "Deep pressure can feel calming. Ask your child's occupational therapist (OT) about the right size " +
+                "and weight. Never over the face or head, never for sleep unless your OT says so, never for very " +
+                "young children, and your child must always be able to remove it alone.",
+            "🛏️", C.PRESSURE,
+        ),
+        Seed(
+            "blanket_burrito", "Blanket burrito",
+            "Roll up snug in a blanket like a burrito. Your head stays out.",
+            "A firm wrap gives all-over pressure. Head and face always stay out, your child decides how tight, " +
+                "and they can unroll whenever they want. Stay nearby.",
+            "🌯", C.PRESSURE,
+        ),
+        Seed(
+            "pillow_sandwich", "Pillow sandwich",
+            "Lie between two big pillows and squish them down on you.",
+            "Lie your child between two cushions or pillows and press gently on the top one, only if they ask. " +
+                "Keep the head and face uncovered, stop the moment they say so, and let them crawl out any time.",
+            "🥪", C.PRESSURE,
+        ),
+        Seed(
+            "compression_vest", "Snug vest",
+            "Put on your snug vest. It feels like a gentle hug.",
+            "A compression vest or snug top can give steady pressure. Use one your OT recommends, check it is " +
+                "not too tight (breathing must be easy), limit wear time as advised, and let your child take it off whenever they want.",
+            "🦺", C.PRESSURE,
+        ),
+        Seed(
+            "compression_socks", "Snug socks or leggings",
+            "Pull on your snug socks or leggings.",
+            "Compression socks, leggings or a lycra body sock give gentle pressure some children like. Follow your " +
+                "OT's advice on fit and time, and check skin and circulation afterwards.",
+            "🧦", C.PRESSURE,
+        ),
+        Seed(
+            "firm_hug", "Firm hug (if I want one)",
+            "If you want, ask a grown-up for a big, firm hug.",
+            "Only when your child asks or clearly says yes. Never hug a child who does not want touch, and let go " +
+                "as soon as they wriggle or say stop. Some children like a side hug or back pressure instead.",
+            "🫂", C.PRESSURE,
+        ),
+        Seed(
+            "lap_pad", "Heavy lap pad",
+            "Put your heavy lap pad on your legs.",
+            "A weighted lap pad gives pressure without covering the body, useful at a table or in the car. Ask your OT about the weight.",
+            "🧸", C.PRESSURE,
+        ),
+        Seed(
+            "rainbow_breathing", "Rainbow breathing",
+            "Slide your finger along the rainbow. Breathe if you want to.",
+            "Trace a rainbow shape with a finger, up one side and down the other. Breathing along is optional, and there is no holding.",
+            "🌈", C.BREATHING,
+        ),
+        Seed(
+            "star_breathing", "Star breathing",
+            "Trace the points of a star with your finger. Rest a moment at each point if you like.",
+            "Gives the eyes and a finger a simple path. Skip any breath holding; resting is optional.",
+            "⭐", C.BREATHING,
+        ),
+        Seed(
+            "flower_candle", "Smell the flower, blow the candle",
+            "Pretend to smell a flower, then blow out a candle.",
+            "Pretend play gives a slow breath with no counting. Practise on calm days first.",
+            "🌸", C.BREATHING,
+        ),
+        Seed(
+            "squeeze_let_go", "Squeeze and let go",
+            "Squeeze your hands into fists, then let them go floppy.",
+            "A gentle form of muscle relaxation: tense, then relax. Your child can repeat it as often as they like.",
+            "✊", C.PRESSURE,
+        ),
+        Seed(
+            "calming_sequence", "Calming squeezes",
+            "Squeeze your hands together. Rub your arms. Rub your legs.",
+            "Self-applied pressure steps a child can repeat. No grown-up touch needed.",
+            "🙌", C.PRESSURE,
+        ),
+        Seed(
+            "punch_pillow", "Punch a pillow",
+            "Punch a big pillow as hard as you like.",
+            "A safe outlet for angry energy. Use a big cushion on a soft surface with space around it.",
+            "🥊", C.PRESSURE,
+        ),
+        Seed(
+            "lotion_hands", "Lotion hands",
+            "Rub lotion on your hands and press firmly.",
+            "Self-applied firm touch. Let your child do it themselves; check for skin sensitivities.",
+            "🧴", C.PRESSURE,
+        ),
+        Seed(
+            "body_sock_tunnel", "Tunnel or body sock",
+            "Crawl through your tunnel, or stretch in your body sock.",
+            "Equipment some families own. Gives all-over pressure and a cosy, enclosed feeling. Head stays free in a body sock.",
+            "🕳️", C.PRESSURE,
+        ),
+        Seed(
+            "chair_pushups", "Chair push-ups",
+            "Put your hands on your chair and push yourself up.",
+            "Heavy work you can do sitting down, so it also works at school.",
+            "💺", C.MOVEMENT,
+        ),
+        Seed(
+            "backpack_walk", "Heavy backpack walk",
+            "Carry your backpack around the room or garden.",
+            "Carrying weight gives strong muscle input. Keep the load light enough to be safe for your child.",
+            "🎒", C.MOVEMENT,
+        ),
+        Seed(
+            "star_jumps", "Star jumps",
+            "Do 10 big star jumps.",
+            "A short burst of hard exercise can help with worried or wound-up feelings.",
+            "🤸", C.MOVEMENT,
+        ),
+        Seed(
+            "frog_bear", "Frog jumps and bear crawls",
+            "Hop like a frog. Crawl like a bear.",
+            "Adds to the animal walk. Make sure there is space and nothing to trip on.",
+            "🐸", C.MOVEMENT,
+        ),
+        Seed(
+            "dance", "Dance it out",
+            "Put on a song and dance any way you like.",
+            "Free movement to a favourite song. There is no wrong way to dance.",
+            "💃", C.MOVEMENT,
+        ),
+        Seed(
+            "go_walk", "Go for a walk",
+            "Take a walk with a grown-up.",
+            "Simple and works almost anywhere. Walking side by side can feel easier than talking face to face.",
+            "🚶", C.MOVEMENT,
+        ),
+        Seed(
+            "swing_spin", "Swing or spin",
+            "Swing slowly, or spin a little.",
+            "Movement through space. Some children seek it, others find it too much, so only turn this on if it suits your child.",
+            "🛝", C.MOVEMENT,
+        ),
+        Seed(
+            "straw_sip", "Sip through a straw",
+            "Sip something thick, like yoghurt or a smoothie, through a straw.",
+            "Sucking hard through a straw gives calming mouth input. Choose a safe, familiar drink.",
+            "🥤", C.COMFORT,
+        ),
+        Seed(
+            "chew", "Chew something",
+            "Chew your chewy necklace or something crunchy.",
+            "Chewing calms some children. Chew necklaces are made for this; supervise for choking risk.",
+            "🦷", C.COMFORT,
+        ),
+        Seed(
+            "special_interest", "My favourite thing",
+            "Spend some time with your favourite thing.",
+            "A special interest is a real calming tool, not a distraction to be limited during distress.",
+            "🦕", C.COMFORT,
+        ),
+        Seed(
+            "bath_time", "Warm bath",
+            "Have a warm, bubbly bath.",
+            "Calming for some children and stimulating for others. Supervise, and check the water temperature.",
+            "🛁", C.COMFORT,
+        ),
+        Seed(
+            "calm_colouring", "Calm colouring",
+            "Colour a picture slowly.",
+            "Colouring gives the hands and eyes one gentle job. Keep a few colouring sheets in the calm-down box.",
+            "🖍️", C.VISUAL,
+        ),
+        Seed(
+            "find_sort", "Find and sort",
+            "Find something brown, something round and something soft.",
+            "A noticing game that gives the mind a small job. Best when a little upset, not at the peak.",
+            "🔎", C.VISUAL,
+        ),
+        Seed(
+            "five_senses", "5 things I notice",
+            "Find 5 things you see, 4 you can touch, 3 you hear, 2 you smell and 1 you taste. Skip any you like.",
+            "A longer version of Look around, for older children when mildly upset. Any step can be skipped.",
+            "🖐", C.VISUAL,
+        ),
+        Seed(
+            "bubbles", "Blow bubbles",
+            "Blow bubbles and watch them float.",
+            "Real bubbles slow the breath without asking for it, and are fun to watch.",
+            "🫧", C.VISUAL,
+        ),
+        Seed(
+            "happy_place", "My happy place",
+            "Close your eyes, or don't, and think of a place you love.",
+            "Picturing a favourite place, like the beach or grandma's house, can be soothing. Eyes open is fine too.",
+            "🏖️", C.QUIET,
+        ),
+        Seed(
+            "count_turtles", "Count 10 turtles",
+            "Count 10 turtles slowly. 1 turtle, 2 turtles…",
+            "Counting gives the mind one simple job.",
+            "🐢", C.QUIET,
+        ),
+        Seed(
+            "read_book", "Look at a book",
+            "Read or look at a favourite book.",
+            "A familiar book is a quiet, predictable comfort.",
+            "📚", C.QUIET,
+        ),
+        Seed(
+            "draw", "Draw",
+            "Draw whatever you like.",
+            "Gives the hands a job. Scribbling hard is fine too.",
+            "✏️", C.FIDGET,
+        ),
+        Seed(
             "comfort_snack", "Comfort snack",
             "You can have your comfort snack or drink.",
             "A familiar snack or drink can be soothing for some children. Offer it as comfort, not as a " +
