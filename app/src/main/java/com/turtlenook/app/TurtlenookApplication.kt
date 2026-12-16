@@ -3,12 +3,14 @@ package com.turtlenook.app
 import android.app.Application
 import com.turtlenook.app.data.db.AppDatabase
 import com.turtlenook.app.data.repository.ActivityRepository
+import com.turtlenook.app.data.repository.CalmEventRepository
 import com.turtlenook.app.data.repository.ChildRepository
 import com.turtlenook.app.data.repository.DataEraser
 import com.turtlenook.app.data.repository.EmotionRepository
 import com.turtlenook.app.data.repository.ParentRepository
 import com.turtlenook.app.data.repository.SessionStore
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
@@ -20,7 +22,11 @@ class AppContainer(app: Application) {
     val parentRepository = ParentRepository(database)
     val childRepository = ChildRepository(database, activityRepository)
     val emotionRepository = EmotionRepository(database)
+    val calmEventRepository = CalmEventRepository(database)
     val dataEraser = DataEraser(database, session)
+
+    /** Outlives screens, for small writes (like the Calm Mode log) that should finish after navigating away. */
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 }
 
 class TurtlenookApplication : Application() {
@@ -35,6 +41,7 @@ class TurtlenookApplication : Application() {
         appScope.launch {
             container.activityRepository.ensureSeeded()
             container.emotionRepository.applyRetention()
+            container.calmEventRepository.applyRetention()
         }
     }
 }

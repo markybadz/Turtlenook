@@ -183,3 +183,30 @@ data class CalmVideoEntity(
     val title: String,
     @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
 )
+
+/**
+ * A light, on-device log of Calm Mode use, so a parent can share patterns with a therapist.
+ * Kept for the same 90 days as check-ins. Stores the activity's title as it was, so the log still
+ * reads correctly if a custom activity is later renamed or deleted. Added in v3.
+ */
+@Entity(
+    tableName = "calm_event",
+    foreignKeys = [ForeignKey(
+        entity = ChildProfileEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["child_id"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index(value = ["child_id", "created_at"])],
+)
+data class CalmEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "child_id") val childId: Long,
+    /** [com.turtlenook.app.domain.CalmEventKind] name. */
+    val kind: String,
+    @ColumnInfo(name = "activity_title") val activityTitle: String = "",
+    /** [com.turtlenook.app.domain.ActivityOutcome] name, or "" for Calm Mode opens. */
+    val outcome: String = "",
+    @ColumnInfo(name = "duration_ms") val durationMs: Long = 0,
+    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+)

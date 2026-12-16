@@ -73,6 +73,12 @@ interface EmotionDao {
     )
     fun observeSince(childId: Long, since: Long): Flow<List<EmotionEntryEntity>>
 
+    @Query(
+        "SELECT * FROM emotion_entry WHERE child_id = :childId AND created_at BETWEEN :from AND :to " +
+            "ORDER BY created_at"
+    )
+    suspend fun between(childId: Long, from: Long, to: Long): List<EmotionEntryEntity>
+
     @Query("DELETE FROM emotion_entry WHERE id = :entryId AND child_id = :childId")
     suspend fun delete(childId: Long, entryId: Long)
 
@@ -150,4 +156,16 @@ interface VideoDao {
 
     @Query("DELETE FROM calm_video WHERE id = :videoId AND child_id = :childId")
     suspend fun delete(childId: Long, videoId: Long): Int
+}
+
+@Dao
+interface CalmEventDao {
+    @Insert
+    suspend fun insert(event: CalmEventEntity): Long
+
+    @Query("SELECT * FROM calm_event WHERE child_id = :childId AND created_at BETWEEN :from AND :to ORDER BY created_at")
+    suspend fun between(childId: Long, from: Long, to: Long): List<CalmEventEntity>
+
+    @Query("DELETE FROM calm_event WHERE created_at < :before")
+    suspend fun deleteOlderThan(before: Long): Int
 }
