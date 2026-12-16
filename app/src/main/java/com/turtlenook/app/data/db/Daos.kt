@@ -187,3 +187,24 @@ interface RoutineDao {
     @Query("DELETE FROM routine_step WHERE id = :id AND child_id = :childId")
     suspend fun delete(childId: Long, id: Long)
 }
+
+@Dao
+interface NeedDao {
+    @Query("SELECT * FROM need_button WHERE child_id = :childId ORDER BY sort_order")
+    fun observe(childId: Long): Flow<List<NeedButtonEntity>>
+
+    @Query("SELECT * FROM need_button WHERE child_id = :childId ORDER BY sort_order")
+    suspend fun get(childId: Long): List<NeedButtonEntity>
+
+    @Query("SELECT COUNT(*) FROM need_button WHERE photo_uri = :uri")
+    suspend fun countByPhoto(uri: String): Int
+
+    @Insert
+    suspend fun insertAll(items: List<NeedButtonEntity>)
+
+    @Upsert
+    suspend fun upsertAll(items: List<NeedButtonEntity>)
+
+    @Query("DELETE FROM need_button WHERE id = :id AND child_id = :childId")
+    suspend fun delete(childId: Long, id: Long)
+}

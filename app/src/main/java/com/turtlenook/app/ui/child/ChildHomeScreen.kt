@@ -50,6 +50,8 @@ fun ChildHomeScreen(
     onParent: () -> Unit,
     onMeltdownGuide: () -> Unit,
     onBedtime: () -> Unit,
+    onNeeds: () -> Unit,
+    onWait: () -> Unit,
 ) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -120,6 +122,22 @@ fun ChildHomeScreen(
                     content = MaterialTheme.colorScheme.onTertiaryContainer,
                     onClick = onMyCalmThings,
                 ) { EmojiIcon("🧸", size = 44) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                BigTile(
+                    label = "I need…",
+                    modifier = Modifier.weight(1f),
+                    container = MaterialTheme.colorScheme.primaryContainer,
+                    content = MaterialTheme.colorScheme.onPrimaryContainer,
+                    onClick = onNeeds,
+                ) { EmojiIcon("🙋", size = 44) }
+                BigTile(
+                    label = "Wait time",
+                    modifier = Modifier.weight(1f),
+                    container = MaterialTheme.colorScheme.secondaryContainer,
+                    content = MaterialTheme.colorScheme.onSecondaryContainer,
+                    onClick = onWait,
+                ) { EmojiIcon("⏳", size = 44) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 BigTile(

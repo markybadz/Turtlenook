@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon (or drag to the home screen) for a one-tap "Calm now". -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="calm_now"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_calm_short"
+        android:shortcutLongLabel="@string/shortcut_calm_long">
+        <intent
+            android:action="com.turtlenook.app.CALM_NOW"
+            android:targetPackage="com.turtlenook.app"
+            android:targetClass="com.turtlenook.app.MainActivity" />
+    </shortcut>
+</shortcuts>

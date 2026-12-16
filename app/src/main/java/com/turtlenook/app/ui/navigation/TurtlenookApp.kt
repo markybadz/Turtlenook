@@ -9,10 +9,14 @@ import com.turtlenook.app.domain.ActivityOutcome
 import com.turtlenook.app.domain.CalmEventKind
 import com.turtlenook.app.ui.share.TherapistReportScreen
 import com.turtlenook.app.ui.child.BedtimeScreen
+import com.turtlenook.app.ui.child.WaitTimerScreen
+import com.turtlenook.app.ui.needs.NeedsBoardScreen
+import com.turtlenook.app.ui.needs.NeedsSetupScreen
 import com.turtlenook.app.ui.parent.BedtimeRoutineScreen
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -72,6 +76,9 @@ object Routes {
     const val REPORT = "therapist_report"
     const val BEDTIME = "bedtime"
     const val BEDTIME_SETUP = "bedtime_setup"
+    const val NEEDS = "needs"
+    const val NEEDS_SETUP = "needs_setup"
+    const val WAIT = "wait"
 
     fun firstSensory(childId: Long) = "first_sensory/$childId"
     fun activity(id: Long, dim: Boolean = false) = "activity/$id?dim=$dim"
@@ -102,6 +109,17 @@ fun TurtlenookApp(container: AppContainer) {
     if (start == null) {
         ParentTheme { Box(Modifier.fillMaxSize()) }
         return
+    }
+
+    // "Calm now" home-screen shortcut: go straight to Calm Mode once a child profile is ready.
+    val calmRequested by container.openCalmRequest.collectAsStateWithLifecycle()
+    LaunchedEffect(calmRequested, state) {
+        if (calmRequested && state is AppState.Ready) {
+            container.openCalmRequest.value = false
+            if (navController.currentDestination?.route != Routes.CALM) {
+                navController.navigate(Routes.CALM) { popUpTo(Routes.CHILD_HOME) { inclusive = false } }
+            }
+        }
     }
 
     // Keep navigation consistent if data changes underneath (e.g. "erase all", last child deleted).
@@ -180,6 +198,8 @@ fun TurtlenookApp(container: AppContainer) {
                     onParent = { navController.navigate(Routes.PIN) },
                     onMeltdownGuide = { navController.navigate(Routes.SAFETY) },
                     onBedtime = { navController.navigate(Routes.BEDTIME) },
+                    onNeeds = { navController.navigate(Routes.NEEDS) },
+                    onWait = { navController.navigate(Routes.WAIT) },
                 )
             }
         }
@@ -244,7 +264,9 @@ fun TurtlenookApp(container: AppContainer) {
                     )
                 }
             }
+            DisposableEffect(Unit) { onDispose { if (s.sensory.readAloud) container.speaker.stop() } }
             ActivityScreen(
+                onSpeak = if (s.sensory.readAloud) { text -> container.speaker.speak(text) } else null,
                 videos = videos,
                 loading = !loaded,
                 dim = dim,
@@ -313,6 +335,7 @@ fun TurtlenookApp(container: AppContainer) {
                     onShare = { navController.navigate(Routes.SHARE) },
                     onReport = { navController.navigate(Routes.REPORT) },
                     onBedtime = { navController.navigate(Routes.BEDTIME_SETUP) },
+                    onNeeds = { navController.navigate(Routes.NEEDS_SETUP) },
                     onAbout = { navController.navigate(Routes.ABOUT) },
                     onSettings = { navController.navigate(Routes.PARENT_SETTINGS) },
                     // Leaving Parent Mode always locks it again: the PIN is asked for next time.
@@ -393,6 +416,18 @@ fun TurtlenookApp(container: AppContainer) {
         composable(Routes.HISTORY) {
             val s = ready ?: return@composable
             ParentTheme { FeelingsHistoryScreen(container, s.child.id, s.child.nickname, onBack = { navController.popBackStack() }) }
+        }
+        composable(Routes.NEEDS) {
+            val s = ready ?: return@composable
+            NeedsBoardScreen(container, s, onExit = { navController.popBackStack() })
+        }
+        composable(Routes.NEEDS_SETUP) {
+            val s = ready ?: return@composable
+            ParentTheme { NeedsSetupScreen(container, s.child.id, s.child.nickname, onBack = { navController.popBackStack() }) }
+        }
+        composable(Routes.WAIT) {
+            val s = ready ?: return@composable
+            WaitTimerScreen(s, onExit = { navController.popBackStack() })
         }
         composable(Routes.BEDTIME) {
             val s = ready ?: return@composable
