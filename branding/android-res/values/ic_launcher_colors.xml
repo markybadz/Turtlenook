@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same value already exists in the app's colors.xml; merge rather than duplicate. -->
+<resources>
+    <color name="ic_launcher_background">#DCEBEE</color>
+</resources>

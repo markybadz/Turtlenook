@@ -1,0 +1,137 @@
+package com.turtlenook.app.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
+
+/** Animal avatars a child can pick. Stored as the emoji itself. No photos are ever collected. */
+val Avatars = listOf("🐢", "🐱", "🐶", "🦊", "🐼", "🐰", "🦉", "🐳", "🦕", "🐝", "🐧", "🦁")
+
+/** Emoji choices for parent-created activities. */
+val ActivityEmojis = listOf(
+    "⭐", "🧸", "🎧", "🛌", "🧩", "🎨", "📚", "🎵", "🚗", "🦖", "🌳", "🪀",
+    "🧃", "🛁", "🚶", "🧱", "🫧", "🌙", "🐾", "💛",
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CalmTopBar(title: String, onBack: (() -> Unit)?, actions: @Composable () -> Unit = {}) {
+    TopAppBar(
+        title = { Text(title) },
+        navigationIcon = {
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                }
+            }
+        },
+        actions = { actions() },
+    )
+}
+
+/** Big, rounded, high-touch-target tile used across Child Mode. Minimum 96dp tall. */
+@Composable
+fun BigTile(
+    label: String,
+    modifier: Modifier = Modifier,
+    container: Color = MaterialTheme.colorScheme.primaryContainer,
+    content: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+) {
+    Card(
+        modifier = modifier
+            .heightIn(min = 96.dp)
+            .semantics(mergeDescendants = true) { contentDescription = label },
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
+        onClick = onClick,
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            icon()
+            Text(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+fun EmojiIcon(emoji: String, size: Int = 44) {
+    Text(emoji, fontSize = size.sp, modifier = Modifier.clearAndSetSemantics { })
+}
+
+@Composable
+fun SectionCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Box(Modifier.padding(16.dp)) { content() }
+    }
+}
+
+/** A selectable row of options (radio-like), large enough for easy tapping. */
+@Composable
+fun <T> ChoiceRow(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        options.forEach { option ->
+            val isSel = option == selected
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable(role = Role.RadioButton) { onSelect(option) }
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.RadioButton(selected = isSel, onClick = { onSelect(option) })
+                Text(label(option), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+}
+
+@Composable
+fun ErrorText(message: String?) {
+    if (message != null) {
+        Text(
+            message,
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+    }
+}

@@ -1,0 +1,6 @@
+<resources>
+    <!-- The app name lives here only: every screen and the PDF export read it. -->
+    <string name="app_name">Turtlenook</string>
+    <string name="promise">The calm plan built around your child.</string>
+    <string name="tagline">Big Feelings. Small Steps. Better Days.</string>
+</resources>

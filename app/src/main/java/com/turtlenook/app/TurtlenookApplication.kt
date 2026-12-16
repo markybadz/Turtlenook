@@ -1,0 +1,40 @@
+package com.turtlenook.app
+
+import android.app.Application
+import com.turtlenook.app.data.db.AppDatabase
+import com.turtlenook.app.data.repository.ActivityRepository
+import com.turtlenook.app.data.repository.ChildRepository
+import com.turtlenook.app.data.repository.DataEraser
+import com.turtlenook.app.data.repository.EmotionRepository
+import com.turtlenook.app.data.repository.ParentRepository
+import com.turtlenook.app.data.repository.SessionStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+/** Simple manual dependency container: no DI framework needed for an app this size. */
+class AppContainer(app: Application) {
+    val database: AppDatabase = AppDatabase.build(app)
+    val session = SessionStore(app)
+    val activityRepository = ActivityRepository(database)
+    val parentRepository = ParentRepository(database)
+    val childRepository = ChildRepository(database, activityRepository)
+    val emotionRepository = EmotionRepository(database)
+    val dataEraser = DataEraser(database, session)
+}
+
+class TurtlenookApplication : Application() {
+    lateinit var container: AppContainer
+        private set
+
+    private val appScope = CoroutineScope(SupervisorJob())
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+        appScope.launch {
+            container.activityRepository.ensureSeeded()
+            container.emotionRepository.applyRetention()
+        }
+    }
+}

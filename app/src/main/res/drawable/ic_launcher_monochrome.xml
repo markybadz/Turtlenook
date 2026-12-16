@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed (Material You) icon: arch outline plus turtle silhouette. Only alpha is used by the launcher. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.8" android:scaleY="0.8">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4" android:strokeLineJoin="round" android:pathData="M28,80 V52 A26,26 0 0,1 80,52 V80 Z" />
+        <group android:translateX="48" android:translateY="67" android:scaleX="1.05" android:scaleY="1.05">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M-13,5.5 a3.5,3.5 0 0,1 7,0 v1 a3.5,3.5 0 0,1 -7,0 z" />
+            <path android:fillColor="#FFFFFFFF" android:pathData="M6,5.5 a3.5,3.5 0 0,1 7,0 v1 a3.5,3.5 0 0,1 -7,0 z" />
+            <path android:fillColor="#FFFFFFFF" android:pathData="M14,1 C16,-6 20,-9 24,-9 C29,-9 31,-5 31,-2 C31,2 27,4 22,4 L14,4 Z" />
+            <path android:fillColor="#FFFFFFFF" android:pathData="M-19,6 C-19,-10 -9,-17 0,-17 C9,-17 19,-10 19,6 Z" />
+            <path android:fillColor="#FFFFFFFF" android:pathData="M-18.75,3.5 h37.5 a2.25,2.25 0 0,1 0,4.5 h-37.5 a2.25,2.25 0 0,1 0,-4.5 z" />
+        </group>
+    </group>
+</vector>

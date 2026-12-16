@@ -1,0 +1,197 @@
+package com.turtlenook.app.ui.parent
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.turtlenook.app.AppContainer
+import com.turtlenook.app.data.db.SensoryPreferenceEntity
+import com.turtlenook.app.data.repository.Outcome
+import com.turtlenook.app.domain.BreathingPace
+import com.turtlenook.app.domain.CalmPalette
+import com.turtlenook.app.domain.SensitivityLevel
+import com.turtlenook.app.domain.Validation
+import com.turtlenook.app.ui.components.CalmTopBar
+import com.turtlenook.app.ui.components.ChoiceRow
+import com.turtlenook.app.ui.components.ErrorText
+import com.turtlenook.app.ui.components.SectionCard
+import kotlinx.coroutines.launch
+
+/**
+ * Sensory profile. These settings change how Child Mode looks and behaves, so each child
+ * gets a calming experience shaped around them rather than one approach for everyone.
+ */
+@Composable
+fun SensorySettingsScreen(
+    container: AppContainer,
+    childId: Long,
+    childName: String,
+    isFirstSetup: Boolean,
+    onDone: () -> Unit,
+    onBack: (() -> Unit)?,
+) {
+    var pref by remember { mutableStateOf<SensoryPreferenceEntity?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(childId) { pref = container.childRepository.getSensory(childId) }
+
+    Scaffold(topBar = { CalmTopBar("$childName's sensory settings", onBack) }) { padding ->
+        val p = pref
+        if (p == null) return@Scaffold
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (isFirstSetup) {
+                Text(
+                    "Every child is different. Tell us a little about $childName so Calm Mode fits them. " +
+                        "You can change this any time.",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+            SectionCard {
+                Column {
+                    Text("Sounds", style = MaterialTheme.typography.titleMedium)
+                    ChoiceRow(SensitivityLevel.entries, SensitivityLevel.fromKey(p.soundSensitivity), { it.label }) {
+                        pref = p.copy(
+                            soundSensitivity = it.name,
+                            // Very sound-sensitive children: switch app sounds off automatically.
+                            soundsEnabled = if (it == SensitivityLevel.HIGH) false else p.soundsEnabled,
+                        )
+                    }
+                    ToggleRow(
+                        "Allow soft sounds in Calm Mode",
+                        "Off by default. Nothing plays unless you turn this on.",
+                        p.soundsEnabled,
+                    ) { pref = p.copy(soundsEnabled = it) }
+                }
+            }
+            SectionCard {
+                Column {
+                    Text("Light & colour", style = MaterialTheme.typography.titleMedium)
+                    ChoiceRow(SensitivityLevel.entries, SensitivityLevel.fromKey(p.lightSensitivity), { it.label }) {
+                        pref = p.copy(
+                            lightSensitivity = it.name,
+                            palette = if (it == SensitivityLevel.HIGH) CalmPalette.LOW_LIGHT.name else p.palette,
+                        )
+                    }
+                    Text("Colours", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                    ChoiceRow(CalmPalette.entries, CalmPalette.fromKey(p.palette), { it.label }) {
+                        pref = p.copy(palette = it.name)
+                    }
+                }
+            }
+            SectionCard {
+                Column {
+                    Text("Touch", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Used to remind you which pressure activities may or may not suit your child.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    ChoiceRow(SensitivityLevel.entries, SensitivityLevel.fromKey(p.touchSensitivity), { it.label }) {
+                        pref = p.copy(touchSensitivity = it.name)
+                    }
+                }
+            }
+            SectionCard {
+                Column {
+                    Text("Movement & screen", style = MaterialTheme.typography.titleMedium)
+                    ToggleRow("Reduce motion", "Show still pictures instead of moving animations.", p.reduceMotion) {
+                        pref = p.copy(reduceMotion = it)
+                    }
+                    ToggleRow("Extra-quiet Calm Mode", "Opens Calm Mode dim, with fewer choices and no extra words.", p.quietModeDefault) {
+                        pref = p.copy(quietModeDefault = it)
+                    }
+                    ToggleRow("Ask 'How do you feel?' in Calm Mode", "Some children prefer not to be asked while upset.", p.showFeelingsInCalm) {
+                        pref = p.copy(showFeelingsInCalm = it)
+                    }
+                }
+            }
+            SectionCard {
+                Column {
+                    Text("Breathing", style = MaterialTheme.typography.titleMedium)
+                    ToggleRow(
+                        "Offer breathing activities",
+                        "Breathing is always optional. Turn off if it makes your child more upset.",
+                        p.breathingEnabled,
+                    ) { pref = p.copy(breathingEnabled = it) }
+                    if (p.breathingEnabled) {
+                        Text("Pace", style = MaterialTheme.typography.titleSmall)
+                        ChoiceRow(BreathingPace.entries, BreathingPace.fromKey(p.breathingPace), { it.label }) {
+                            pref = p.copy(breathingPace = it.name)
+                        }
+                    }
+                }
+            }
+            OutlinedTextField(
+                value = p.parentNotes,
+                onValueChange = { pref = p.copy(parentNotes = it.take(Validation.NOTE_MAX)) },
+                label = { Text("Notes for yourself (optional)") },
+                placeholder = { Text("e.g. loud hand dryers are hard; likes tight hugs") },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 2,
+            )
+            ErrorText(error)
+            Button(
+                enabled = !saving,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp),
+                onClick = {
+                    saving = true
+                    scope.launch {
+                        when (val r = container.childRepository.saveSensory(p)) {
+                            is Outcome.Ok -> onDone()
+                            is Outcome.Error -> error = r.message
+                        }
+                        saving = false
+                    }
+                },
+            ) { Text(if (isFirstSetup) "Finish setup" else "Save") }
+        }
+    }
+}
+
+@Composable
+fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}

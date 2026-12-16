@@ -1,0 +1,159 @@
+package com.turtlenook.app.data.db
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+/*
+ * Phase 1 tables. Enum values are stored as their String names so the schema stays
+ * readable and migration-friendly. Data minimisation: no child surname, no photo,
+ * no birthday, no location, no device identifiers.
+ */
+
+@Entity(tableName = "parent")
+data class ParentEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "display_name") val displayName: String,
+    @ColumnInfo(name = "pin_hash") val pinHash: String,
+    @ColumnInfo(name = "pin_salt") val pinSalt: String,
+    @ColumnInfo(name = "consent_accepted_at") val consentAcceptedAt: Long,
+    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+)
+
+@Entity(
+    tableName = "child_profile",
+    foreignKeys = [ForeignKey(
+        entity = ParentEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["parent_id"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index("parent_id")],
+)
+data class ChildProfileEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "parent_id") val parentId: Long,
+    val nickname: String,
+    /** Optional. Null means the parent chose not to share it. */
+    val age: Int? = null,
+    @ColumnInfo(name = "avatar_key") val avatarKey: String,
+    /** e.g. "Bunny" or "blue blanket". Shown as a gentle reminder in Calm Mode. */
+    @ColumnInfo(name = "comfort_object") val comfortObject: String = "",
+    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+)
+
+@Entity(
+    tableName = "sensory_preference",
+    foreignKeys = [ForeignKey(
+        entity = ChildProfileEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["child_id"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+)
+data class SensoryPreferenceEntity(
+    @PrimaryKey @ColumnInfo(name = "child_id") val childId: Long,
+    @ColumnInfo(name = "sound_sensitivity") val soundSensitivity: String = "MEDIUM",
+    @ColumnInfo(name = "light_sensitivity") val lightSensitivity: String = "MEDIUM",
+    @ColumnInfo(name = "touch_sensitivity") val touchSensitivity: String = "MEDIUM",
+    val palette: String = "SOFT_SKY",
+    /** Replaces moving animations with still pictures. */
+    @ColumnInfo(name = "reduce_motion") val reduceMotion: Boolean = false,
+    /** Opens Calm Mode in its dimmest, simplest form. */
+    @ColumnInfo(name = "quiet_mode_default") val quietModeDefault: Boolean = false,
+    /** Breathing is always optional; parents can hide it completely. */
+    @ColumnInfo(name = "breathing_enabled") val breathingEnabled: Boolean = true,
+    @ColumnInfo(name = "breathing_pace") val breathingPace: String = "MEDIUM",
+    /** Off by default: no sound plays unless a parent turns this on. */
+    @ColumnInfo(name = "sounds_enabled") val soundsEnabled: Boolean = false,
+    /** Show the "How do you feel?" row inside Calm Mode. */
+    @ColumnInfo(name = "show_feelings_in_calm") val showFeelingsInCalm: Boolean = true,
+    @ColumnInfo(name = "parent_notes") val parentNotes: String = "",
+)
+
+@Entity(
+    tableName = "emotion_entry",
+    foreignKeys = [ForeignKey(
+        entity = ChildProfileEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["child_id"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index(value = ["child_id", "created_at"])],
+)
+data class EmotionEntryEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "child_id") val childId: Long,
+    val emotion: String,
+    @ColumnInfo(name = "feeling_size") val feelingSize: String? = null,
+    @ColumnInfo(name = "selected_by") val selectedBy: String,
+    val note: String = "",
+    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+)
+
+@Entity(
+    tableName = "calming_activity",
+    foreignKeys = [ForeignKey(
+        entity = ParentEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["owner_parent_id"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index("owner_parent_id"), Index(value = ["seed_key"], unique = true)],
+)
+data class CalmingActivityEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** Null for built-in activities; set for activities a parent created. */
+    @ColumnInfo(name = "owner_parent_id") val ownerParentId: Long? = null,
+    /** Stable key for built-in activities so seeding is idempotent. Null for custom ones. */
+    @ColumnInfo(name = "seed_key") val seedKey: String? = null,
+    val title: String,
+    /** One short, concrete sentence for the child. */
+    @ColumnInfo(name = "child_text") val childText: String,
+    @ColumnInfo(name = "parent_tip") val parentTip: String = "",
+    val emoji: String,
+    val category: String,
+    @ColumnInfo(name = "interactive_kind") val interactiveKind: String = "NONE",
+    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+) {
+    val isBuiltIn: Boolean get() = ownerParentId == null
+}
+
+/**
+ * A child's personal calming plan: which activities are switched on, and in what order.
+ * This is the Phase 1 slice of the brief's CalmingPlan entity.
+ */
+@Entity(
+    tableName = "calming_plan_item",
+    primaryKeys = ["child_id", "activity_id"],
+    foreignKeys = [
+        ForeignKey(
+            entity = ChildProfileEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["child_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(
+            entity = CalmingActivityEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["activity_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("activity_id")],
+)
+data class CalmingPlanItemEntity(
+    @ColumnInfo(name = "child_id") val childId: Long,
+    @ColumnInfo(name = "activity_id") val activityId: Long,
+    val enabled: Boolean,
+    @ColumnInfo(name = "sort_order") val sortOrder: Int,
+)
+
+/** Join result: an activity together with this child's setting for it. */
+data class PlanActivity(
+    @androidx.room.Embedded val activity: CalmingActivityEntity,
+    val enabled: Boolean,
+    @ColumnInfo(name = "sort_order") val sortOrder: Int,
+)

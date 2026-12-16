@@ -1,0 +1,135 @@
+package com.turtlenook.app.data.db
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface ParentDao {
+    @Query("SELECT * FROM parent ORDER BY id LIMIT 1")
+    suspend fun getParent(): ParentEntity?
+
+    @Query("SELECT * FROM parent ORDER BY id LIMIT 1")
+    fun observeParent(): Flow<ParentEntity?>
+
+    @Insert
+    suspend fun insert(parent: ParentEntity): Long
+
+    @Update
+    suspend fun update(parent: ParentEntity)
+}
+
+@Dao
+interface ChildDao {
+    @Query("SELECT * FROM child_profile WHERE parent_id = :parentId ORDER BY created_at")
+    fun observeChildren(parentId: Long): Flow<List<ChildProfileEntity>>
+
+    @Query("SELECT * FROM child_profile WHERE parent_id = :parentId ORDER BY created_at")
+    suspend fun getChildren(parentId: Long): List<ChildProfileEntity>
+
+    /** Scoped by parent so a profile can only be read by the parent who owns it. */
+    @Query("SELECT * FROM child_profile WHERE id = :childId AND parent_id = :parentId")
+    fun observeChild(parentId: Long, childId: Long): Flow<ChildProfileEntity?>
+
+    @Query("SELECT * FROM child_profile WHERE id = :childId AND parent_id = :parentId")
+    suspend fun getChild(parentId: Long, childId: Long): ChildProfileEntity?
+
+    @Insert
+    suspend fun insert(child: ChildProfileEntity): Long
+
+    @Update
+    suspend fun update(child: ChildProfileEntity)
+
+    @Query("DELETE FROM child_profile WHERE id = :childId AND parent_id = :parentId")
+    suspend fun delete(parentId: Long, childId: Long): Int
+}
+
+@Dao
+interface SensoryDao {
+    @Query("SELECT * FROM sensory_preference WHERE child_id = :childId")
+    fun observe(childId: Long): Flow<SensoryPreferenceEntity?>
+
+    @Query("SELECT * FROM sensory_preference WHERE child_id = :childId")
+    suspend fun get(childId: Long): SensoryPreferenceEntity?
+
+    @Upsert
+    suspend fun upsert(pref: SensoryPreferenceEntity)
+}
+
+@Dao
+interface EmotionDao {
+    @Insert
+    suspend fun insert(entry: EmotionEntryEntity): Long
+
+    @Query(
+        "SELECT * FROM emotion_entry WHERE child_id = :childId AND created_at >= :since " +
+            "ORDER BY created_at DESC"
+    )
+    fun observeSince(childId: Long, since: Long): Flow<List<EmotionEntryEntity>>
+
+    @Query("DELETE FROM emotion_entry WHERE id = :entryId AND child_id = :childId")
+    suspend fun delete(childId: Long, entryId: Long)
+
+    /** Retention limit: old check-ins are removed automatically (data minimisation). */
+    @Query("DELETE FROM emotion_entry WHERE created_at < :before")
+    suspend fun deleteOlderThan(before: Long): Int
+}
+
+@Dao
+interface ActivityDao {
+    @Query("SELECT COUNT(*) FROM calming_activity WHERE seed_key = :seedKey")
+    suspend fun countBySeedKey(seedKey: String): Int
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAll(activities: List<CalmingActivityEntity>): List<Long>
+
+    @Insert
+    suspend fun insert(activity: CalmingActivityEntity): Long
+
+    @Update
+    suspend fun update(activity: CalmingActivityEntity)
+
+    @Delete
+    suspend fun delete(activity: CalmingActivityEntity)
+
+    @Query("SELECT * FROM calming_activity WHERE id = :id")
+    suspend fun getById(id: Long): CalmingActivityEntity?
+
+    /** Built-ins plus this parent's own activities. */
+    @Query("SELECT * FROM calming_activity WHERE owner_parent_id IS NULL OR owner_parent_id = :parentId")
+    suspend fun getVisibleTo(parentId: Long): List<CalmingActivityEntity>
+
+    @Query(
+        "SELECT a.*, p.enabled AS enabled, p.sort_order AS sort_order " +
+            "FROM calming_activity a INNER JOIN calming_plan_item p ON p.activity_id = a.id " +
+            "WHERE p.child_id = :childId ORDER BY p.sort_order"
+    )
+    fun observePlan(childId: Long): Flow<List<PlanActivity>>
+
+    @Query("SELECT * FROM calming_plan_item WHERE child_id = :childId ORDER BY sort_order")
+    suspend fun getPlanItems(childId: Long): List<CalmingPlanItemEntity>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPlanItems(items: List<CalmingPlanItemEntity>)
+
+    @Upsert
+    suspend fun upsertPlanItems(items: List<CalmingPlanItemEntity>)
+
+    @Query("UPDATE calming_plan_item SET enabled = :enabled WHERE child_id = :childId AND activity_id = :activityId")
+    suspend fun setEnabled(childId: Long, activityId: Long, enabled: Boolean)
+
+    @Transaction
+    suspend fun reorder(childId: Long, orderedActivityIds: List<Long>) {
+        val current = getPlanItems(childId).associateBy { it.activityId }
+        val updated = orderedActivityIds.mapIndexedNotNull { index, id ->
+            current[id]?.copy(sortOrder = index)
+        }
+        upsertPlanItems(updated)
+    }
+}

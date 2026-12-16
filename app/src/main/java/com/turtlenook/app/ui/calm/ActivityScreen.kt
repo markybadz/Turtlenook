@@ -1,0 +1,333 @@
+package com.turtlenook.app.ui.calm
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.turtlenook.app.data.db.CalmingActivityEntity
+import com.turtlenook.app.data.db.ChildProfileEntity
+import com.turtlenook.app.data.db.SensoryPreferenceEntity
+import com.turtlenook.app.domain.BreathingPace
+import com.turtlenook.app.domain.CalmPalette
+import com.turtlenook.app.domain.InteractiveKind
+import com.turtlenook.app.ui.components.EmojiIcon
+import com.turtlenook.app.ui.theme.ChildTheme
+import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
+
+/** Shows one calming activity. Two always-visible ways out: "I'm done" and "Something else". */
+@Composable
+fun ActivityScreen(
+    activity: CalmingActivityEntity?,
+    child: ChildProfileEntity,
+    sensory: SensoryPreferenceEntity,
+    onDone: () -> Unit,
+    onSomethingElse: () -> Unit,
+) {
+    ImmersiveCalmWindow()
+    ChildTheme(if (sensory.quietModeDefault) CalmPalette.LOW_LIGHT else CalmPalette.fromKey(sensory.palette)) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (activity == null) {
+                    Text("This activity is not available.", style = MaterialTheme.typography.titleLarge)
+                } else {
+                    Text(activity.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .padding(vertical = 16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        when (InteractiveKind.entries.firstOrNull { it.name == activity.interactiveKind } ?: InteractiveKind.NONE) {
+                            InteractiveKind.BREATHING_BUBBLE -> BreathingBubble(BreathingPace.fromKey(sensory.breathingPace), sensory.reduceMotion)
+                            InteractiveKind.GLITTER_JAR -> GlitterJar(sensory.reduceMotion)
+                            InteractiveKind.TRACE_EIGHT -> TraceEight(sensory.reduceMotion)
+                            InteractiveKind.SOFT_SOUND -> SoftSound(sensory.soundsEnabled)
+                            InteractiveKind.NONE -> PictureCard(activity, child)
+                        }
+                    }
+                    if (activity.interactiveKind != InteractiveKind.NONE.name) {
+                        Text(activity.childText, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                    }
+                }
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = onSomethingElse,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 64.dp),
+                    ) { Text("Something else") }
+                    Button(
+                        onClick = onDone,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 64.dp),
+                    ) { Text("I'm done") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PictureCard(activity: CalmingActivityEntity, child: ChildProfileEntity) {
+    val text = if (activity.seedKey == "comfort_object" && child.comfortObject.isNotBlank()) {
+        "Go and get ${child.comfortObject}. Hold it close."
+    } else activity.childText
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        EmojiIcon(activity.emoji, size = 120)
+        Text(text, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text("Take as long as you need.", style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/**
+ * A soft circle that slowly grows (breathe in) and shrinks (breathe out). There is no counting,
+ * no score and no "wrong" way: the child can simply watch.
+ */
+@Composable
+private fun BreathingBubble(pace: BreathingPace, reduceMotion: Boolean) {
+    val color = MaterialTheme.colorScheme.primaryContainer
+    val ring = MaterialTheme.colorScheme.primary
+    val halfMs = pace.seconds * 1000
+    if (reduceMotion) {
+        // Still picture; the word changes gently instead of the shape moving.
+        var inhale by remember { mutableStateOf(true) }
+        LaunchedEffect(halfMs) {
+            while (true) {
+                delay(halfMs.toLong()); inhale = !inhale
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Canvas(
+                Modifier
+                    .fillMaxWidth(0.6f)
+                    .heightIn(min = 200.dp)
+            ) { drawCircle(color, radius = size.minDimension * 0.4f) }
+            Text(if (inhale) "Breathe in…" else "Breathe out…", style = MaterialTheme.typography.headlineSmall)
+        }
+        return
+    }
+    val transition = rememberInfiniteTransition(label = "breathing")
+    val scale by transition.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(halfMs, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "scale",
+    )
+    // Derive the phase from the animated value direction using a simple timer for the label.
+    var inhale by remember { mutableStateOf(true) }
+    LaunchedEffect(halfMs) {
+        while (true) {
+            delay(halfMs.toLong()); inhale = !inhale
+        }
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Canvas(
+            Modifier
+                .fillMaxWidth(0.85f)
+                .heightIn(min = 260.dp)
+                .semantics { contentDescription = "A bubble slowly getting bigger and smaller" }
+        ) {
+            val maxR = size.minDimension / 2f
+            drawCircle(ring.copy(alpha = 0.25f), radius = maxR, style = Stroke(width = 4f))
+            drawCircle(color, radius = maxR * scale)
+        }
+        Text(if (inhale) "Breathe in…" else "Breathe out…", style = MaterialTheme.typography.headlineSmall)
+        Text("or just watch", style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+private class Flake(var x: Float, var y: Float, var vx: Float, var vy: Float, val r: Float, val color: Color)
+
+/**
+ * A digital sensory bottle. Tap to "shake"; sparkles then drift slowly to the bottom.
+ * Colours are soft and nothing flashes or twinkles.
+ */
+@Composable
+private fun GlitterJar(reduceMotion: Boolean) {
+    val palette = listOf(Color(0xFFB9D7E3), Color(0xFFD9C9EA), Color(0xFFF1DDB0), Color(0xFFC7E3CF), Color(0xFFF0CFD8))
+    val rnd = remember { Random(42) }
+    val flakes = remember {
+        List(140) { Flake(rnd.nextFloat(), rnd.nextFloat(), 0f, 0f, 3f + rnd.nextFloat() * 5f, palette[it % palette.size]) }
+    }
+    var frame by remember { mutableLongStateOf(0L) }
+    var shakes by remember { mutableIntStateOf(0) }
+    val jarColor = MaterialTheme.colorScheme.surfaceVariant
+    val outline = MaterialTheme.colorScheme.primary
+
+    fun shake() {
+        flakes.forEach {
+            it.vx = (rnd.nextFloat() - 0.5f) * 0.02f
+            it.vy = -0.01f - rnd.nextFloat() * 0.02f
+            if (reduceMotion) { it.y = 0.85f + rnd.nextFloat() * 0.15f; it.vx = 0f; it.vy = 0f }
+        }
+        shakes++
+    }
+
+    LaunchedEffect(Unit) { shake() }
+    if (!reduceMotion) {
+        LaunchedEffect(Unit) {
+            var last = 0L
+            while (true) {
+                withFrameNanos { now ->
+                    val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceAtMost(0.05f)
+                    last = now
+                    flakes.forEach { f ->
+                        f.vy += 0.004f * dt          // very gentle "gravity"
+                        f.vx *= 0.985f; f.vy *= 0.985f // thick liquid drag
+                        f.x = (f.x + f.vx * dt * 30f).coerceIn(0f, 1f)
+                        f.y = (f.y + f.vy * dt * 30f).coerceIn(0f, 1f)
+                        if (f.x <= 0f || f.x >= 1f) f.vx = -f.vx * 0.5f
+                        if (f.y >= 1f) { f.vy = 0f; f.vx *= 0.8f }
+                    }
+                    frame = now
+                }
+            }
+        }
+    }
+    Canvas(
+        Modifier
+            .fillMaxWidth(0.7f)
+            .heightIn(min = 320.dp)
+            .pointerInput(Unit) { detectTapGestures { shake() } }
+            .semantics { contentDescription = "Glitter jar. Tap to shake it." }
+    ) {
+        if (frame < 0L || shakes < 0) return@Canvas // reading state makes the Canvas redraw each frame
+        val pad = size.width * 0.08f
+        val jarTop = size.height * 0.08f
+        val w = size.width - pad * 2
+        val h = size.height - jarTop - pad
+        drawRoundRect(jarColor, Offset(pad, jarTop), Size(w, h), CornerRadius(48f, 48f))
+        drawRoundRect(outline.copy(alpha = 0.35f), Offset(pad, jarTop), Size(w, h), CornerRadius(48f, 48f), style = Stroke(6f))
+        drawRoundRect(outline.copy(alpha = 0.45f), Offset(size.width * 0.3f, 0f), Size(size.width * 0.4f, jarTop + 8f), CornerRadius(16f, 16f))
+        val inner = 14f
+        flakes.forEach { f ->
+            drawCircle(
+                f.color,
+                radius = f.r,
+                center = Offset(pad + inner + f.x * (w - inner * 2), jarTop + inner + f.y * (h - inner * 2)),
+            )
+        }
+    }
+}
+
+/** A sideways figure-8 loop with a slowly moving dot to follow with a finger. */
+@Composable
+private fun TraceEight(reduceMotion: Boolean) {
+    val lineColor = MaterialTheme.colorScheme.primary
+    val dotColor = MaterialTheme.colorScheme.tertiary
+    val t = if (reduceMotion) {
+        0f
+    } else {
+        val tr = rememberInfiniteTransition(label = "trace")
+        val v by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(12_000, easing = LinearEasing)), label = "t")
+        v
+    }
+    Canvas(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 240.dp)
+            .semantics { contentDescription = "A loop shaped like a sideways number eight, with a dot moving slowly around it" }
+    ) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val a = size.width * 0.42f
+        fun point(theta: Double): Offset {
+            // Lemniscate of Gerono, stretched to a friendly sideways 8.
+            val x = cos(theta)
+            val y = sin(theta) * cos(theta)
+            return Offset(cx + (a * x).toFloat(), cy + (a * 0.9 * y).toFloat())
+        }
+        val path = Path()
+        val steps = 200
+        for (i in 0..steps) {
+            val p = point(2 * PI * i / steps)
+            if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
+        }
+        drawPath(path, lineColor.copy(alpha = 0.5f), style = Stroke(width = 18f, cap = StrokeCap.Round))
+        drawCircle(dotColor, radius = 26f, center = point(2 * PI * t))
+    }
+}
+
+@Composable
+private fun SoftSound(enabled: Boolean) {
+    if (!enabled) {
+        Text("Sounds are switched off. A grown-up can turn them on.", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        return
+    }
+    val player = remember { SoftSoundPlayer() }
+    val scope = rememberCoroutineScope()
+    var playing by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) { onDispose { player.stop() } }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        EmojiIcon("🌊", size = 110)
+        Button(
+            onClick = {
+                if (playing) player.stop() else player.start(scope)
+                playing = !playing
+            },
+            modifier = Modifier.heightIn(min = 64.dp),
+        ) { Text(if (playing) "Stop the sound" else "Play soft sound") }
+        Text("It starts very quietly.", style = MaterialTheme.typography.bodyMedium)
+    }
+}

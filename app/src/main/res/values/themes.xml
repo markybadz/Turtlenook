@@ -1,0 +1,8 @@
+<resources>
+    <!-- Compose draws the real UI. This theme only covers the window before Compose starts. -->
+    <style name="Theme.Turtlenook" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/calm_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
