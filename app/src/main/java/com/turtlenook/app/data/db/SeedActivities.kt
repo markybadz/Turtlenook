@@ -154,6 +154,22 @@ object SeedActivities {
             "A cool drink or sucking through a straw can be settling for some children.",
             "💧", C.COMFORT,
         ),
+        Seed(
+            "comfort_snack", "Comfort snack",
+            "You can have your comfort snack or drink.",
+            "A familiar snack or drink can be soothing for some children. Offer it as comfort, not as a " +
+                "reward for calming down or a deal to stop. Pick something safe for your child (allergies, " +
+                "choking) and easy to have ready. Add the snack's name in your child's profile.",
+            "🍎", C.COMFORT,
+        ),
+        Seed(
+            "favourite_video", "Watch a video",
+            "Watch one of your favourite videos.",
+            "Add videos that are already saved on this phone in Sensory settings, under Favourite videos. " +
+                "Nothing is streamed or downloaded. You can set a time limit; a soft bar shows the time left " +
+                "and the video stops gently. Calm, familiar videos usually work best. Video sound follows the phone's volume.",
+            "📺", C.VISUAL, K.VIDEO,
+        ),
     )
 
     fun toEntities(): List<CalmingActivityEntity> = all.map {

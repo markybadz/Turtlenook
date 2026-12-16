@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
@@ -13,8 +15,9 @@ import androidx.room.RoomDatabase
         EmotionEntryEntity::class,
         CalmingActivityEntity::class,
         CalmingPlanItemEntity::class,
+        CalmVideoEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -23,14 +26,30 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun sensoryDao(): SensoryDao
     abstract fun emotionDao(): EmotionDao
     abstract fun activityDao(): ActivityDao
+    abstract fun videoDao(): VideoDao
 
     companion object {
         const val NAME = "turtlenook.db"
 
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME)
-                // Phase 1 has a single schema version. Add real Migrations before changing it
-                // after release, so families never lose their data on update.
+                // Always add a real Migration when the schema changes, so families never lose data on update.
+                .addMigrations(MIGRATION_1_2)
                 .build()
+
+        /** v2: comfort snack, video time limit, and the parent's chosen on-device videos. */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `child_profile` ADD COLUMN `comfort_snack` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `sensory_preference` ADD COLUMN `video_minutes` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `calm_video` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `child_id` INTEGER NOT NULL, " +
+                        "`uri` TEXT NOT NULL, `title` TEXT NOT NULL, `created_at` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`child_id`) REFERENCES `child_profile`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_calm_video_child_id` ON `calm_video` (`child_id`)")
+            }
+        }
     }
 }

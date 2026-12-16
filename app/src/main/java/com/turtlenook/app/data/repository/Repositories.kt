@@ -3,6 +3,7 @@ package com.turtlenook.app.data.repository
 import androidx.room.withTransaction
 import com.turtlenook.app.data.db.AppDatabase
 import com.turtlenook.app.data.db.CalmingActivityEntity
+import com.turtlenook.app.data.db.CalmVideoEntity
 import com.turtlenook.app.data.db.CalmingPlanItemEntity
 import com.turtlenook.app.data.db.ChildProfileEntity
 import com.turtlenook.app.data.db.EmotionEntryEntity
@@ -70,6 +71,7 @@ class ParentRepository(private val db: AppDatabase) {
 class ChildRepository(private val db: AppDatabase, private val activities: ActivityRepository) {
     private val dao = db.childDao()
     private val sensory = db.sensoryDao()
+    private val videos = db.videoDao()
 
     fun observeChildren(parentId: Long) = dao.observeChildren(parentId)
     fun observeChild(parentId: Long, childId: Long) = dao.observeChild(parentId, childId)
@@ -87,8 +89,9 @@ class ChildRepository(private val db: AppDatabase, private val activities: Activ
         age: String,
         avatarKey: String,
         comfortObject: String,
+        comfortSnack: String = "",
     ): Outcome<Long> {
-        validate(nickname, age, comfortObject)?.let { return Outcome.Error(it) }
+        validate(nickname, age, comfortObject, comfortSnack)?.let { return Outcome.Error(it) }
         return safeCall("Could not save the child profile. Please try again.") {
             db.withTransaction {
                 val id = dao.insert(
@@ -98,6 +101,7 @@ class ChildRepository(private val db: AppDatabase, private val activities: Activ
                         age = age.trim().toIntOrNull(),
                         avatarKey = avatarKey,
                         comfortObject = comfortObject.trim(),
+                        comfortSnack = comfortSnack.trim(),
                     )
                 )
                 sensory.upsert(SensoryPreferenceEntity(childId = id))
@@ -114,8 +118,9 @@ class ChildRepository(private val db: AppDatabase, private val activities: Activ
         age: String,
         avatarKey: String,
         comfortObject: String,
+        comfortSnack: String = "",
     ): Outcome<Unit> {
-        validate(nickname, age, comfortObject)?.let { return Outcome.Error(it) }
+        validate(nickname, age, comfortObject, comfortSnack)?.let { return Outcome.Error(it) }
         val existing = dao.getChild(parentId, childId) ?: return Outcome.Error("Profile not found.")
         return safeCall("Could not save the changes.") {
             dao.update(
@@ -124,6 +129,7 @@ class ChildRepository(private val db: AppDatabase, private val activities: Activ
                     age = age.trim().toIntOrNull(),
                     avatarKey = avatarKey,
                     comfortObject = comfortObject.trim(),
+                    comfortSnack = comfortSnack.trim(),
                 )
             )
         }
@@ -141,8 +147,27 @@ class ChildRepository(private val db: AppDatabase, private val activities: Activ
         return safeCall("Could not save sensory settings.") { sensory.upsert(pref) }
     }
 
-    private fun validate(nickname: String, age: String, comfort: String): String? =
+    fun observeVideos(childId: Long): Flow<List<CalmVideoEntity>> = videos.observe(childId)
+
+    /** Saves a video the parent picked on this phone. The caller must already hold a persisted read permission. */
+    suspend fun addVideo(childId: Long, uri: String, title: String): Outcome<Long> {
+        if (videos.count(childId) >= Validation.VIDEOS_MAX) {
+            return Outcome.Error("You can add up to ${Validation.VIDEOS_MAX} videos. Remove one to add another.")
+        }
+        val name = title.trim().ifBlank { "Video" }.take(Validation.VIDEO_TITLE_MAX)
+        return safeCall("Could not add the video.") { videos.insert(CalmVideoEntity(childId = childId, uri = uri, title = name)) }
+    }
+
+    /** Returns true when no other child still uses this video, so its read permission can be released. */
+    suspend fun removeVideo(childId: Long, video: CalmVideoEntity): Outcome<Boolean> =
+        safeCall("Could not remove the video.") {
+            videos.delete(childId, video.id)
+            videos.countByUri(video.uri) == 0
+        }
+
+    private fun validate(nickname: String, age: String, comfort: String, snack: String): String? =
         Validation.nicknameError(nickname) ?: Validation.ageError(age) ?: Validation.comfortObjectError(comfort)
+            ?: Validation.comfortObjectError(snack)
 }
 
 class EmotionRepository(private val db: AppDatabase) {

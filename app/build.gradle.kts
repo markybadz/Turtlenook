@@ -14,9 +14,19 @@ android {
         minSdk = 26
         // Google Play requires new apps and updates to target API 36 (Android 16) from 31 Aug 2026.
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        // Shared debug-only key so test APKs from CI update in place. Not for release.
+        getByName("debug") {
+            storeFile = file("debug-signing/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {

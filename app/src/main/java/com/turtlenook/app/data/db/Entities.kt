@@ -41,6 +41,8 @@ data class ChildProfileEntity(
     @ColumnInfo(name = "avatar_key") val avatarKey: String,
     /** e.g. "Bunny" or "blue blanket". Shown as a gentle reminder in Calm Mode. */
     @ColumnInfo(name = "comfort_object") val comfortObject: String = "",
+    /** e.g. "apple slices" or "warm milk". Offered as comfort, never as a reward. Added in v2. */
+    @ColumnInfo(name = "comfort_snack", defaultValue = "''") val comfortSnack: String = "",
     @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
 )
 
@@ -71,6 +73,8 @@ data class SensoryPreferenceEntity(
     /** Show the "How do you feel?" row inside Calm Mode. */
     @ColumnInfo(name = "show_feelings_in_calm") val showFeelingsInCalm: Boolean = true,
     @ColumnInfo(name = "parent_notes") val parentNotes: String = "",
+    /** Time limit for "Watch a favourite video", in minutes. 0 means no limit. Added in v2. */
+    @ColumnInfo(name = "video_minutes", defaultValue = "0") val videoMinutes: Int = 0,
 )
 
 @Entity(
@@ -156,4 +160,26 @@ data class PlanActivity(
     @androidx.room.Embedded val activity: CalmingActivityEntity,
     val enabled: Boolean,
     @ColumnInfo(name = "sort_order") val sortOrder: Int,
+)
+
+/**
+ * A video the parent picked from files already on this phone (the app has no internet access).
+ * [uri] is a content:// URI the app holds a persisted read permission for. Added in v2.
+ */
+@Entity(
+    tableName = "calm_video",
+    foreignKeys = [ForeignKey(
+        entity = ChildProfileEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["child_id"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index("child_id")],
+)
+data class CalmVideoEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "child_id") val childId: Long,
+    val uri: String,
+    val title: String,
+    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
 )

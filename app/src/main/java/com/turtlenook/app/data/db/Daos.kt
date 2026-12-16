@@ -133,3 +133,21 @@ interface ActivityDao {
         upsertPlanItems(updated)
     }
 }
+
+@Dao
+interface VideoDao {
+    @Query("SELECT * FROM calm_video WHERE child_id = :childId ORDER BY created_at")
+    fun observe(childId: Long): Flow<List<CalmVideoEntity>>
+
+    @Query("SELECT COUNT(*) FROM calm_video WHERE child_id = :childId")
+    suspend fun count(childId: Long): Int
+
+    @Query("SELECT COUNT(*) FROM calm_video WHERE uri = :uri")
+    suspend fun countByUri(uri: String): Int
+
+    @Insert
+    suspend fun insert(video: CalmVideoEntity): Long
+
+    @Query("DELETE FROM calm_video WHERE id = :videoId AND child_id = :childId")
+    suspend fun delete(childId: Long, videoId: Long): Int
+}

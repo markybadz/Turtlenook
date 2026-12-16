@@ -7,6 +7,9 @@ object Validation {
     const val NICKNAME_MAX = 20
     const val PARENT_NAME_MAX = 30
     const val COMFORT_MAX = 30
+    const val VIDEOS_MAX = 8
+    const val VIDEO_TITLE_MAX = 60
+    val VIDEO_MINUTE_CHOICES = listOf(0, 5, 10, 15, 20, 30)
     const val ACTIVITY_TITLE_MAX = 40
     const val ACTIVITY_DESC_MAX = 200
     const val NOTE_MAX = 200

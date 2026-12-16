@@ -31,6 +31,13 @@ jobs:
       - name: Build debug APK
         run: ./gradlew --no-daemon assembleDebug
 
+      - name: Show Room schema create statements (to check migrations)
+        run: |
+          for f in app/schemas/*/*.json; do
+            echo "== $f"
+            python3 -c "import json,sys; d=json.load(open(sys.argv[1]))['database']; [print(e['createSql'].replace('\${TABLE_NAME}', e['tableName'])) or [print(i['createSql'].replace('\${TABLE_NAME}', e['tableName'])) for i in e.get('indices', [])] for e in d['entities']]" "$f"
+          done
+
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk turtlenook-debug.apk
 
@@ -38,6 +45,12 @@ jobs:
         with:
           name: turtlenook-debug-apk
           path: turtlenook-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-schemas
+          path: app/schemas
+          if-no-files-found: ignore
 
       - name: Publish "latest-debug" pre-release
         env:

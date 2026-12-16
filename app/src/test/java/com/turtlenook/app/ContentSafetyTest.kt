@@ -40,4 +40,19 @@ class ContentSafetyTest {
             banned.forEach { w -> assertFalse("${a.key} contains '$w'", a.childText.lowercase().contains(w)) }
         }
     }
+
+    @Test fun snackAndVideoAreOffUntilAParentTurnsThemOn() {
+        listOf("comfort_snack", "favourite_video").forEach { key ->
+            val seed = SeedActivities.all.single { it.key == key }
+            assertFalse("$key should be off by default", seed.onByDefault)
+        }
+    }
+
+    @Test fun snackIsNeverFramedAsAReward() {
+        val snack = SeedActivities.all.single { it.key == "comfort_snack" }
+        listOf("reward", "earn", "if you", "when you calm").forEach { w ->
+            assertFalse("comfort_snack child text contains '$w'", snack.childText.lowercase().contains(w))
+        }
+        assertTrue(snack.parentTip.contains("not as a reward"))
+    }
 }
