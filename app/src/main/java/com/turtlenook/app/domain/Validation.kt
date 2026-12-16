@@ -14,6 +14,8 @@ object Validation {
     const val ACTIVITY_DESC_MAX = 200
     const val NOTE_MAX = 200
     const val REPORT_NOTE_MAX = 600
+    const val NEED_LABEL_MAX = 20
+    const val NEED_PHRASE_MAX = 80
     const val AGE_MIN = 2
     const val AGE_MAX = 18
 
