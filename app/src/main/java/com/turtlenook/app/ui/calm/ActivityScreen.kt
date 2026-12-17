@@ -46,7 +46,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -96,6 +97,8 @@ fun ActivityScreen(
     /** "Make it quieter" state: true while the app's own voice is silenced. */
     quiet: Boolean = false,
     onQuietChange: ((Boolean) -> Unit)? = null,
+    /** Plays the calming sounds for the "Soft sound" card. */
+    soundPlayer: CalmSoundPlayer? = null,
 ) {
     ImmersiveCalmWindow()
     val reduceMotion = rememberReduceMotion(sensory.reduceMotion)
@@ -139,7 +142,7 @@ fun ActivityScreen(
                             InteractiveKind.BREATHING_BUBBLE -> BreathingBubble(BreathingPace.fromKey(sensory.breathingPace), reduceMotion)
                             InteractiveKind.GLITTER_JAR -> GlitterJar(reduceMotion)
                             InteractiveKind.TRACE_EIGHT -> TraceEight(reduceMotion)
-                            InteractiveKind.SOFT_SOUND -> SoftSound(sensory.soundsEnabled)
+                            InteractiveKind.SOFT_SOUND -> SoftSound(soundPlayer, sensory.soundsEnabled)
                             InteractiveKind.VIDEO -> VideoChooser(videos, videoLimitMs, videoUsedMs, videoNotice) {
                                 videoNotice = null
                                 playing = it
@@ -423,25 +426,19 @@ private fun TraceEight(reduceMotion: Boolean) {
     }
 }
 
+/** The sound picker for the "Soft sound" card. Sound stops when the child leaves the card. */
 @Composable
-private fun SoftSound(enabled: Boolean) {
-    if (!enabled) {
+private fun SoftSound(player: CalmSoundPlayer?, enabled: Boolean) {
+    if (player == null) {
         Text(stringResource(R.string.sound_off), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         return
     }
-    val player = remember { SoftSoundPlayer() }
-    val scope = rememberCoroutineScope()
-    var playing by remember { mutableStateOf(false) }
-    DisposableEffect(Unit) { onDispose { player.stop() } }
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        EmojiIcon("🌊", size = 110)
-        Button(
-            onClick = {
-                if (playing) player.stop() else player.start(scope)
-                playing = !playing
-            },
-            modifier = Modifier.heightIn(min = 64.dp),
-        ) { Text(stringResource(if (playing) R.string.sound_stop else R.string.sound_play)) }
-        Text(stringResource(R.string.sound_starts_quiet), style = MaterialTheme.typography.bodyMedium)
-    }
+    DisposableEffect(player) { onDispose { player.stop() } }
+    CalmSoundsPanel(
+        player = player,
+        soundsEnabled = enabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+    )
 }
