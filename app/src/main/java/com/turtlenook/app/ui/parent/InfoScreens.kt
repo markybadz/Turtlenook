@@ -60,6 +60,18 @@ internal val SafetyGuide = listOf(
         ),
     ),
     GuideSection(
+        "Quick reminders for the hard moment",
+        listOf(
+            "Safety first. Then calm yourself before you try to calm your child.",
+            "Fewer words. Quiet voice. One short phrase at a time.",
+            "Less noise, less light, fewer people.",
+            "Offer, don't demand. Show a picture or hold out the comfort thing.",
+            "Don't argue, bargain, raise your voice or hold your child.",
+            "No lessons now. Talk about it later, if at all.",
+            "It's not bad behaviour. Your child is overwhelmed, and it will pass.",
+        ),
+    ),
+    GuideSection(
         "Meltdown or shutdown?",
         listOf(
             "Both mean your child has reached their limit. Neither is a choice.",
@@ -135,6 +147,7 @@ internal val SafetyGuide = listOf(
         listOf(
             "If episodes involve self-injury or aggression, become more frequent or intense, or you are worried, talk to your child's doctor, developmental paediatrician, psychologist or occupational therapist.",
             "Look after yourself too. Caring through hard moments is tiring; lean on others, and look for a parent support group.",
+            "Share this guide, or the calm plan, with everyone who cares for your child so they respond the same way.",
         ),
     ),
 )

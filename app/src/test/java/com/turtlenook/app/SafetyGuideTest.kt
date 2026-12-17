@@ -26,4 +26,10 @@ class SafetyGuideTest {
     @Test fun neverRecommendsMedication() {
         listOf("melatonin", "medication", "medicine").forEach { assertFalse(allText.contains(it)) }
     }
+
+    @Test fun quickRemindersComeRightAfterEmergencyAdvice() {
+        val quick = SafetyGuide[1]
+        assertTrue(quick.title.startsWith("Quick reminders"))
+        assertTrue("reminders should stay short enough to glance at", quick.points.all { it.length <= 80 })
+    }
 }
