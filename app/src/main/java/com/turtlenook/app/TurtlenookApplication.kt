@@ -23,6 +23,7 @@ class AppContainer(app: Application) {
     val database: AppDatabase = AppDatabase.build(app)
     val session = SessionStore(app)
     val pinLockoutStore = PinLockoutStore(app)
+    val bedtimeProgress = com.turtlenook.app.data.repository.BedtimeProgressStore(app)
     val activityRepository = ActivityRepository(database)
     val parentRepository = ParentRepository(database)
     val childRepository = ChildRepository(database, activityRepository)
@@ -36,7 +37,7 @@ class AppContainer(app: Application) {
 
     /** Set when the app is opened from the "Calm now" shortcut; the nav host consumes it. */
     val openCalmRequest = kotlinx.coroutines.flow.MutableStateFlow(false)
-    val dataEraser = DataEraser(database, session, pinLockoutStore)
+    val dataEraser = DataEraser(database, session, pinLockoutStore, bedtimeProgress)
 
     /** Outlives screens, for small writes (like the Calm Mode log) that should finish after navigating away. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
