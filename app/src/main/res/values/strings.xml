@@ -124,7 +124,7 @@
     <string name="checkin_save">Save check-in</string>
     <string name="checkin_change">Pick a different feeling</string>
     <string name="checkin_thanks">Thank you for telling me.\nIt is okay to feel %1$s.</string>
-    <string name="checkin_saved_parent">Saved to %1$s's feelings history.</string>
+    <string name="checkin_saved_parent">Saved to %1$s\'s feelings history.</string>
     <string name="checkin_find_calming">Find something calming</string>
     <string name="feeling_happy">Happy</string>
     <string name="feeling_calm">Calm</string>
