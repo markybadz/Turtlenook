@@ -11,6 +11,8 @@
     <string name="action_done">Done</string>
     <string name="action_im_done">I\'m done</string>
     <string name="action_ok">OK</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
     <string name="action_read_to_me">🔊  Read to me</string>
     <string name="cd_back">Back</string>
     <string name="state_on">On</string>
@@ -126,6 +128,7 @@
     <string name="bedtime_step_cd">Step %1$d: %2$s</string>
     <string name="bedtime_step_cd_now">Step %1$d: %2$s, now</string>
     <string name="bedtime_step_cd_done">Step %1$d: %2$s, done</string>
+    <string name="bedtime_start_again">Start again</string>
 
     <!-- I need... board -->
     <string name="needs_title">I need…</string>
@@ -133,6 +136,16 @@
     <string name="needs_chosen">I picked this</string>
     <string name="needs_say_again">🔊  Say it again</string>
     <string name="needs_back">Back to buttons</string>
+    <string name="needs_group_body">My body</string>
+    <string name="needs_group_people">People</string>
+    <string name="needs_group_answer">Yes and no</string>
+    <string name="needs_setup_group">Group on the board</string>
+
+    <!-- Grown-ups: bedtime routine setup -->
+    <string name="routine_rename">Rename</string>
+    <string name="routine_rename_cd">Rename %1$s</string>
+    <string name="routine_rename_title">Rename this step</string>
+    <string name="routine_rename_label">What your family calls it</string>
 
     <!-- Feelings check-in -->
     <string name="checkin_title_child">How do you feel?</string>

@@ -3,6 +3,7 @@ package com.turtlenook.app.data.repository
 import androidx.room.withTransaction
 import com.turtlenook.app.data.db.AppDatabase
 import com.turtlenook.app.data.db.NeedButtonEntity
+import com.turtlenook.app.domain.NeedGroup
 import com.turtlenook.app.domain.Validation
 import kotlinx.coroutines.flow.Flow
 
@@ -16,7 +17,7 @@ class NeedRepository(private val db: AppDatabase) {
         db.withTransaction {
             if (dao.get(childId).isEmpty()) {
                 dao.insertAll(DEFAULTS.mapIndexed { i, d ->
-                    NeedButtonEntity(childId = childId, label = d.label, phrase = d.phrase, emoji = d.emoji, sortOrder = i)
+                    NeedButtonEntity(childId = childId, label = d.label, phrase = d.phrase, emoji = d.emoji, sortOrder = i, group = d.group.name)
                 })
             }
         }
@@ -68,7 +69,7 @@ class NeedRepository(private val db: AppDatabase) {
 
     suspend fun photoStillUsed(uri: String): Boolean = dao.countByPhoto(uri) > 0
 
-    data class Default(val label: String, val phrase: String, val emoji: String)
+    data class Default(val label: String, val phrase: String, val emoji: String, val group: NeedGroup = NeedGroup.BODY)
 
     companion object {
         val DEFAULTS = listOf(
@@ -76,14 +77,14 @@ class NeedRepository(private val db: AppDatabase) {
             Default("Drink", "I want a drink of water.", "💧"),
             Default("Food", "I'm hungry.", "🍎"),
             Default("Break", "I need a break.", "⏸️"),
-            Default("Help", "I need help.", "🙋"),
-            Default("Hug", "I would like a hug.", "🤗"),
+            Default("Help", "I need help.", "🙋", NeedGroup.PEOPLE),
+            Default("Hug", "I would like a hug.", "🤗", NeedGroup.PEOPLE),
             Default("Too loud", "It's too loud.", "🙉"),
-            Default("Stop", "Stop, please.", "✋"),
+            Default("Stop", "Stop, please.", "✋", NeedGroup.PEOPLE),
             Default("Hurts", "Something hurts.", "🤕"),
             Default("Tired", "I'm tired.", "😴"),
-            Default("Yes", "Yes.", "👍"),
-            Default("No", "No.", "👎"),
+            Default("Yes", "Yes.", "👍", NeedGroup.ANSWER),
+            Default("No", "No.", "👎", NeedGroup.ANSWER),
         )
         val EMOJI_CHOICES = listOf(
             "🚽", "💧", "🍎", "⏸️", "🙋", "🤗", "🙉", "✋", "🤕", "😴", "👍", "👎",

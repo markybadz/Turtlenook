@@ -7,6 +7,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!--
+      Families policy guardrail: never collect the advertising ID from children, even if a future
+      library tries to merge this permission in.
+    -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+
     <!-- Lets the app find the phone's own text-to-speech engine (Android 11+ package visibility). -->
     <queries>
         <intent>

@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.turtlenook.app.R
+import com.turtlenook.app.domain.BedtimeProgress
 import com.turtlenook.app.domain.displayName
 import com.turtlenook.app.ui.components.ListBreathingRoom
 import com.turtlenook.app.ui.components.rememberReduceMotion
@@ -50,7 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -70,6 +71,8 @@ import com.turtlenook.app.ui.theme.ChildTheme
  * A picture bedtime routine: the same short steps in the same order every night.
  * Always in the dim palette. No stars, points or praise: a step is simply done.
  * Each step carries a badge (tick + "Done", "Now", or its number), so state never relies on colour.
+ * Ticks are saved on the device for tonight only, so leaving and coming back keeps the child's
+ * place, and the next evening starts from the first step. "Start again" resets tonight.
  */
 @Composable
 fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> Unit) {
@@ -77,7 +80,14 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
     LaunchedEffect(child.id) { container.routineRepository.ensureDefaults(child.id) }
     val all by remember(child.id) { container.routineRepository.observe(child.id) }.collectAsState(initial = null)
     val steps = all?.filter { it.enabled }
-    var current by rememberSaveable { mutableIntStateOf(0) }
+    val progressStore = container.bedtimeProgress
+    var done by remember(child.id) { mutableStateOf(progressStore.load(child.id)) }
+    fun updateDone(next: Set<Long>) {
+        done = next
+        progressStore.save(child.id, next)
+    }
+    val stepIds = steps?.map { it.id }.orEmpty()
+    val current = BedtimeProgress.currentIndex(stepIds, done)
     val reduceMotion = rememberReduceMotion(state.sensory.reduceMotion)
     val listState = rememberLazyListState()
     val sounds = container.calmSounds
@@ -106,6 +116,12 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.bedtime_title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                    if (done.isNotEmpty()) {
+                        TextButton(
+                            onClick = { updateDone(emptySet()) },
+                            modifier = Modifier.heightIn(min = 56.dp),
+                        ) { Text(stringResource(R.string.bedtime_start_again)) }
+                    }
                     FilledTonalButton(onClick = onExit, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_close)) }
                 }
                 if (state.sensory.soundsEnabled) {
@@ -152,7 +168,7 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         FilledTonalButton(
-                            onClick = { current = steps.size - 1 },
+                            onClick = { updateDone(BedtimeProgress.backOne(stepIds, done)) },
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 64.dp),
@@ -219,14 +235,14 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (current > 0) {
                         FilledTonalButton(
-                            onClick = { current-- },
+                            onClick = { updateDone(BedtimeProgress.backOne(stepIds, done)) },
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 64.dp),
                         ) { Text(stringResource(R.string.bedtime_back_step)) }
                     }
                     Button(
-                        onClick = { current++ },
+                        onClick = { updateDone(BedtimeProgress.markCurrentDone(stepIds, done)) },
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 64.dp),

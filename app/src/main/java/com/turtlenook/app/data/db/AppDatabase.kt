@@ -20,7 +20,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         RoutineStepEntity::class,
         NeedButtonEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -40,7 +40,7 @@ abstract class AppDatabase : RoomDatabase() {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME)
                 // Always add a real Migration when the schema changes, so families never lose data on update.
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .build()
 
         /** v2: comfort snack, video time limit, and the parent's chosen on-device videos. */
@@ -100,6 +100,15 @@ abstract class AppDatabase : RoomDatabase() {
                         "FOREIGN KEY(`child_id`) REFERENCES `child_profile`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_need_button_child_id` ON `need_button` (`child_id`)")
+            }
+        }
+
+        /** v6: "I need" buttons get a group (body, people, quick answers). Starter buttons are sorted in. */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `need_button` ADD COLUMN `need_group` TEXT NOT NULL DEFAULT 'BODY'")
+                db.execSQL("UPDATE `need_button` SET `need_group` = 'PEOPLE' WHERE `label` IN ('Help', 'Hug', 'Stop')")
+                db.execSQL("UPDATE `need_button` SET `need_group` = 'ANSWER' WHERE `label` IN ('Yes', 'No')")
             }
         }
     }

@@ -111,6 +111,10 @@ fun visibleActivities(plan: List<PlanActivity>, s: SensoryPreferenceEntity): Lis
 /**
  * The flagship one-tap Calm Mode: a quiet, distraction-free screen with the child's own
  * calming choices. Works fully offline. Exit is always one tap away.
+ *
+ * With [autoStartFirst], the child's first calm thing (the top of the grown-up's list) opens
+ * straight away, so a big moment needs no choosing. "Something else" there comes back to this
+ * screen to swap tools; it does not start the first one again.
  */
 @Composable
 fun CalmModeScreen(
@@ -119,6 +123,7 @@ fun CalmModeScreen(
     showAll: Boolean,
     onActivity: (activityId: Long, dim: Boolean) -> Unit,
     onExit: () -> Unit,
+    autoStartFirst: Boolean = false,
 ) {
     val sensory = state.sensory
     val child = state.child
@@ -133,6 +138,18 @@ fun CalmModeScreen(
         .collectAsState(initial = null)
 
     if (!showAll) ImmersiveCalmWindow()
+
+    // Saveable, so coming back from the activity via "Something else" shows the choices instead.
+    var autoStarted by rememberSaveable { mutableStateOf(!autoStartFirst) }
+    val firstActivity = plan?.let { visibleActivities(it, sensory).firstOrNull() }
+    LaunchedEffect(plan != null, autoStarted) {
+        if (!autoStarted && plan != null) {
+            autoStarted = true
+            firstActivity?.let { onActivity(it.id, dim) }
+        }
+    }
+    // Hide the choices for the moment before the first tool opens, so nothing flashes.
+    val waitingForAutoStart = !autoStarted && (plan == null || firstActivity != null)
 
     val palette = if (dim) CalmPalette.LOW_LIGHT else CalmPalette.fromKey(sensory.palette)
     ChildTheme(palette) {
@@ -159,7 +176,7 @@ fun CalmModeScreen(
                 }
 
                 val p = plan
-                if (p == null) return@Column
+                if (p == null || waitingForAutoStart) return@Column
                 val activities = visibleActivities(p, sensory)
                 val limit = if (dim) 4 else 6
                 val shown = if (expanded) activities else activities.take(limit)

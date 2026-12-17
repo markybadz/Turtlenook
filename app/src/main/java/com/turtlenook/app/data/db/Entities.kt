@@ -258,4 +258,6 @@ data class NeedButtonEntity(
     @ColumnInfo(name = "photo_uri") val photoUri: String? = null,
     val enabled: Boolean = true,
     @ColumnInfo(name = "sort_order") val sortOrder: Int,
+    /** [com.turtlenook.app.domain.NeedGroup] name. Added in v6. */
+    @ColumnInfo(name = "need_group", defaultValue = "BODY") val group: String = "BODY",
 )

@@ -219,6 +219,8 @@ fun TurtlenookApp(container: AppContainer) {
                 showAll = false,
                 onActivity = { id, dim -> navController.navigate(Routes.activity(id, dim)) },
                 onExit = { navController.popBackStack(Routes.CHILD_HOME, inclusive = false) },
+                // One tap on CALM goes straight into the child's first calm thing.
+                autoStartFirst = true,
             )
         }
         composable(Routes.MY_CALM) {
