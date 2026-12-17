@@ -1,5 +1,15 @@
 package com.turtlenook.app.ui.child
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,9 +18,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -24,22 +35,32 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.turtlenook.app.R
 import com.turtlenook.app.domain.Emotion
+import com.turtlenook.app.domain.displayName
 import com.turtlenook.app.ui.components.BigTile
 import com.turtlenook.app.ui.components.EmojiIcon
 import com.turtlenook.app.ui.components.FeelingFace
+import com.turtlenook.app.ui.components.navBarsBottomPadding
+import com.turtlenook.app.ui.components.rememberReduceMotion
+import com.turtlenook.app.ui.components.safeTopAndSidesPadding
 import com.turtlenook.app.ui.navigation.AppState
 
 /**
- * Child Mode home. One prominent CALM button, two secondary tiles, and a small,
- * low-contrast grown-ups button (PIN-protected) in the corner. Nothing else.
+ * Child Mode home. One prominent CALM button, picture tiles, and a small grown-ups button
+ * (PIN-protected) in the corner. The page scrolls and ends with navigation-bar padding, so the
+ * last tile is never left as a clipped sliver at the screen edge.
  */
 @Composable
 fun ChildHomeScreen(
@@ -53,61 +74,53 @@ fun ChildHomeScreen(
     onNeeds: () -> Unit,
     onWait: () -> Unit,
 ) {
+    val reduceMotion = rememberReduceMotion(state.sensory.reduceMotion)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             Modifier
                 .fillMaxSize()
-                .safeDrawingPadding()
+                .safeTopAndSidesPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(20.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = navBarsBottomPadding()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 EmojiIcon(state.child.avatarKey, size = 40)
                 Text(
-                    "Hi, ${state.child.nickname}",
+                    stringResource(R.string.home_greeting, displayName(state.child.nickname)),
                     style = MaterialTheme.typography.headlineSmall,
+                    maxLines = 1,
                     modifier = Modifier
                         .weight(1f)
                         .padding(start = 12.dp),
                 )
                 // Read-only guidance, so no PIN: a parent needs it fast during a hard moment.
-                TextButton(onClick = onMeltdownGuide) { Text("🛟 Help", style = MaterialTheme.typography.labelLarge) }
-                TextButton(onClick = onParent) {
+                TextButton(
+                    onClick = onMeltdownGuide,
+                    modifier = Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp),
+                ) { Text(stringResource(R.string.home_help), style = MaterialTheme.typography.labelLarge) }
+                // Grown-ups always goes through the PIN gate (see Routes.PIN).
+                TextButton(
+                    onClick = onParent,
+                    modifier = Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp),
+                ) {
                     Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(" Grown-ups", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.home_grown_ups), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 4.dp))
                 }
             }
 
-            Spacer(Modifier.size(8.dp))
-            // The flagship one-tap button.
-            Button(
-                onClick = onCalm,
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth(0.75f)
-                    .aspectRatio(1f)
-                    .semantics { contentDescription = "Calm Mode. Tap to open a quiet, calming space." },
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    EmojiIcon("🌿", size = 56)
-                    Text("CALM", fontSize = 40.sp, style = MaterialTheme.typography.displaySmall)
-                }
-            }
+            Spacer(Modifier.size(4.dp))
+            CalmButton(onClick = onCalm, reduceMotion = reduceMotion)
             Text(
-                "Tap when feelings get big",
+                stringResource(R.string.home_calm_hint),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 BigTile(
-                    label = "How I feel",
+                    label = stringResource(R.string.home_tile_feelings),
                     modifier = Modifier.weight(1f),
                     container = MaterialTheme.colorScheme.secondaryContainer,
                     content = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -116,38 +129,89 @@ fun ChildHomeScreen(
                     Box(Modifier.size(52.dp)) { FeelingFace(Emotion.HAPPY, Modifier.fillMaxSize()) }
                 }
                 BigTile(
-                    label = "My calm things",
+                    label = stringResource(R.string.home_tile_calm_things),
                     modifier = Modifier.weight(1f),
                     container = MaterialTheme.colorScheme.tertiaryContainer,
                     content = MaterialTheme.colorScheme.onTertiaryContainer,
                     onClick = onMyCalmThings,
                 ) { EmojiIcon("🧸", size = 44) }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 BigTile(
-                    label = "I need…",
+                    label = stringResource(R.string.home_tile_needs),
                     modifier = Modifier.weight(1f),
                     container = MaterialTheme.colorScheme.primaryContainer,
                     content = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = onNeeds,
                 ) { EmojiIcon("🙋", size = 44) }
                 BigTile(
-                    label = "Wait time",
+                    label = stringResource(R.string.home_tile_wait),
                     modifier = Modifier.weight(1f),
                     container = MaterialTheme.colorScheme.secondaryContainer,
                     content = MaterialTheme.colorScheme.onSecondaryContainer,
                     onClick = onWait,
                 ) { EmojiIcon("⏳", size = 44) }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                BigTile(
-                    label = "Bedtime",
-                    modifier = Modifier.weight(1f),
-                    container = MaterialTheme.colorScheme.surfaceVariant,
-                    content = MaterialTheme.colorScheme.onSurfaceVariant,
-                    onClick = onBedtime,
-                ) { EmojiIcon("🌙", size = 44) }
+            BigTile(
+                label = stringResource(R.string.home_tile_bedtime),
+                modifier = Modifier.fillMaxWidth(),
+                container = MaterialTheme.colorScheme.surfaceVariant,
+                content = MaterialTheme.colorScheme.onSurfaceVariant,
+                onClick = onBedtime,
+            ) { EmojiIcon("🌙", size = 44) }
+        }
+    }
+}
+
+/**
+ * The flagship one-tap button: centred, with a clear press-in response. Unless reduced motion is
+ * on, it very slowly "breathes" (a 3% size change over 4 s), never fast enough to distract.
+ */
+@Composable
+private fun CalmButton(onClick: () -> Unit, reduceMotion: Boolean) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.94f else 1f,
+        animationSpec = if (reduceMotion) snap() else tween(120),
+        label = "calmPress",
+    )
+    val breathe = if (reduceMotion) {
+        1f
+    } else {
+        val t = rememberInfiniteTransition(label = "calmBreath")
+        val v by t.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.03f,
+            animationSpec = infiniteRepeatable(tween(4_000, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+            label = "calmBreathScale",
+        )
+        v
+    }
+    val description = stringResource(R.string.home_calm_cd)
+    Button(
+        onClick = onClick,
+        shape = CircleShape,
+        interactionSource = interaction,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 0.dp),
+        modifier = Modifier
+            .fillMaxWidth(0.62f)
+            .widthIn(max = 280.dp)
+            .aspectRatio(1f)
+            .graphicsLayer {
+                val s = pressScale * breathe
+                scaleX = s
+                scaleY = s
             }
+            .semantics { contentDescription = description },
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            EmojiIcon("🌿", size = 52)
+            Text(stringResource(R.string.home_calm), fontSize = 40.sp, style = MaterialTheme.typography.displaySmall)
         }
     }
 }

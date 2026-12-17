@@ -1,6 +1,23 @@
 package com.turtlenook.app.ui.child
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextOverflow
+import com.turtlenook.app.R
+import com.turtlenook.app.domain.displayName
+import com.turtlenook.app.ui.components.ListBreathingRoom
+import com.turtlenook.app.ui.components.rememberReduceMotion
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,7 +47,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.turtlenook.app.AppContainer
@@ -42,6 +58,7 @@ import com.turtlenook.app.ui.theme.ChildTheme
 /**
  * A picture bedtime routine: the same short steps in the same order every night.
  * Always in the dim palette. No stars, points or praise: a step is simply done.
+ * Each step carries a badge (tick + "Done", "Now", or its number), so state never relies on colour.
  */
 @Composable
 fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> Unit) {
@@ -50,6 +67,16 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
     val all by remember(child.id) { container.routineRepository.observe(child.id) }.collectAsState(initial = null)
     val steps = all?.filter { it.enabled }
     var current by rememberSaveable { mutableIntStateOf(0) }
+    val reduceMotion = rememberReduceMotion(state.sensory.reduceMotion)
+    val listState = rememberLazyListState()
+
+    // Keep the current step in view as the child moves through the routine.
+    LaunchedEffect(current, steps?.size) {
+        val n = steps?.size ?: 0
+        if (current in 0 until n) {
+            if (reduceMotion) listState.scrollToItem(current) else listState.animateScrollToItem(current)
+        }
+    }
 
     ChildTheme(CalmPalette.LOW_LIGHT) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -61,12 +88,12 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Bedtime", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
-                    FilledTonalButton(onClick = onExit, modifier = Modifier.heightIn(min = 56.dp)) { Text("Close") }
+                    Text(stringResource(R.string.bedtime_title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                    FilledTonalButton(onClick = onExit, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_close)) }
                 }
                 if (steps == null) return@Column
                 if (steps.isEmpty()) {
-                    Text("A grown-up can set up the bedtime steps.", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.bedtime_empty), style = MaterialTheme.typography.titleMedium)
                     return@Column
                 }
                 val finished = current >= steps.size
@@ -76,30 +103,67 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
                             .fillMaxWidth()
                             .weight(1f),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
+                        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                     ) {
                         EmojiIcon("🌙", size = 120)
-                        Text("Goodnight, ${child.nickname}.", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                        StepBadge(StepState.DONE, 0)
+                        Text(
+                            stringResource(R.string.bedtime_goodnight, displayName(child.nickname)),
+                            style = MaterialTheme.typography.headlineMedium,
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(stringResource(R.string.bedtime_all_done), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        FilledTonalButton(
+                            onClick = { current = steps.size - 1 },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 64.dp),
+                        ) { Text(stringResource(R.string.bedtime_back_step)) }
+                        Button(
+                            onClick = onExit,
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 64.dp),
+                        ) { Text(stringResource(R.string.action_close)) }
                     }
                     return@Column
                 }
-                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyColumn(
+                    Modifier.weight(1f),
+                    state = listState,
+                    // Breathing room after the last step so it is never sliced by the buttons below.
+                    contentPadding = PaddingValues(bottom = ListBreathingRoom),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                     itemsIndexed(steps, key = { _, s -> s.id }) { i, s ->
-                        val isNow = i == current
-                        val done = i < current
+                        val stepState = when {
+                            i < current -> StepState.DONE
+                            i == current -> StepState.NOW
+                            else -> StepState.NEXT
+                        }
+                        val isNow = stepState == StepState.NOW
+                        val cd = stringResource(
+                            when (stepState) {
+                                StepState.DONE -> R.string.bedtime_step_cd_done
+                                StepState.NOW -> R.string.bedtime_step_cd_now
+                                StepState.NEXT -> R.string.bedtime_step_cd
+                            },
+                            i + 1,
+                            s.title,
+                        )
                         Card(
                             shape = RoundedCornerShape(20.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = if (isNow) MaterialTheme.colorScheme.primaryContainer
                                 else MaterialTheme.colorScheme.surfaceVariant,
                             ),
+                            border = if (isNow) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .alpha(if (done) 0.55f else 1f)
-                                .semantics {
-                                    contentDescription = "Step ${i + 1}: ${s.title}" +
-                                        when { done -> ", done"; isNow -> ", now"; else -> "" }
-                                },
+                                .alpha(if (stepState == StepState.DONE) 0.7f else 1f)
+                                .clearAndSetSemantics { contentDescription = cd },
                         ) {
                             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 EmojiIcon(s.emoji, size = if (isNow) 56 else 34)
@@ -108,13 +172,14 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
                                     style = if (isNow) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .padding(start = 16.dp),
+                                        .padding(horizontal = 16.dp),
                                 )
-                                if (done) Text("✓", style = MaterialTheme.typography.titleLarge)
+                                StepBadge(stepState, i + 1)
                             }
                         }
                     }
                 }
+                val isLast = current == steps.size - 1
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (current > 0) {
                         FilledTonalButton(
@@ -122,23 +187,61 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 64.dp),
-                        ) { Text("Back a step") }
+                        ) { Text(stringResource(R.string.bedtime_back_step)) }
                     }
                     Button(
                         onClick = { current++ },
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 64.dp),
-                    ) { Text("Done: ${steps[current].title}", maxLines = 1) }
+                    ) {
+                        Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(22.dp))
+                        Text(
+                            stringResource(if (isLast) R.string.bedtime_done_last else R.string.bedtime_done_step, steps[current].title),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(start = 6.dp),
+                        )
+                    }
                 }
-                if (state.sensory.readAloud) {
-                    androidx.compose.material3.OutlinedButton(
+                if (state.sensory.readAloud && !container.speaker.quiet) {
+                    OutlinedButton(
                         onClick = { container.speaker.speak(steps[current].title) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 56.dp),
-                    ) { Text("🔊  Read to me") }
+                    ) { Text(stringResource(R.string.action_read_to_me)) }
                 }
+            }
+        }
+    }
+}
+
+private enum class StepState { DONE, NOW, NEXT }
+
+/** Icon + word badge for a step: tick "Done", arrow "Now", or the step number. */
+@Composable
+private fun StepBadge(state: StepState, number: Int) {
+    val (bg, fg) = when (state) {
+        StepState.DONE -> MaterialTheme.colorScheme.secondary to MaterialTheme.colorScheme.onSecondary
+        StepState.NOW -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
+        StepState.NEXT -> MaterialTheme.colorScheme.surface to MaterialTheme.colorScheme.onSurface
+    }
+    Surface(shape = RoundedCornerShape(50), color = bg, contentColor = fg) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            when (state) {
+                StepState.DONE -> {
+                    Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text(stringResource(R.string.bedtime_badge_done), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 4.dp))
+                }
+                StepState.NOW -> {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text(stringResource(R.string.bedtime_badge_now), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 2.dp))
+                }
+                StepState.NEXT -> Text(number.toString(), style = MaterialTheme.typography.labelLarge)
             }
         }
     }

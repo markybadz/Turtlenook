@@ -2,6 +2,9 @@ package com.turtlenook.app.ui.components
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import java.util.Locale
 
 /**
@@ -14,6 +17,18 @@ class Speaker(context: Context) : TextToSpeech.OnInitListener {
     @Volatile private var ready = false
     private var pending: String? = null
 
+    /**
+     * "Make it quieter": while true the app's own voice stays silent everywhere. Reversible, and
+     * Compose state so every screen sees the change at once. Lasts until the app is closed.
+     */
+    private var quietState: Boolean by mutableStateOf(false)
+    val quiet: Boolean get() = quietState
+
+    fun setQuiet(on: Boolean) {
+        quietState = on
+        if (on) stop()
+    }
+
     override fun onInit(status: Int) {
         if (status != TextToSpeech.SUCCESS) return
         val lang = tts.setLanguage(Locale.getDefault())
@@ -25,7 +40,7 @@ class Speaker(context: Context) : TextToSpeech.OnInitListener {
     }
 
     fun speak(text: String) {
-        if (text.isBlank()) return
+        if (text.isBlank() || quiet) return
         if (!ready) {
             pending = text
             return

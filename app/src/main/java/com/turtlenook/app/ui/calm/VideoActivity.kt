@@ -30,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.turtlenook.app.R
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -68,8 +70,8 @@ internal fun VideoChooser(
             }
             timeUp -> {
                 EmojiIcon("🌙", size = 110)
-                Text("Video time is finished for now.", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-                Text("You can pick something else.", style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.video_time_finished), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.video_pick_else), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             }
             else -> {
                 EmojiIcon("📺", size = 90)
@@ -89,7 +91,7 @@ internal fun VideoChooser(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 64.dp),
-                    ) { Text("▶  ${v.title}", maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                    ) { Text(stringResource(R.string.video_play_title, v.title), maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 }
             }
         }
@@ -135,12 +137,14 @@ internal fun VideoPlayerOverlay(
             .fillMaxSize()
             .background(Color.Black),
     ) {
+        val playingCd = stringResource(R.string.video_playing_cd, video.title)
+        val timeLeftCd = stringResource(R.string.video_time_left_cd)
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             AndroidView(
                 factory = { view },
                 modifier = Modifier
                     .fillMaxSize()
-                    .semantics { contentDescription = "Playing ${video.title}" },
+                    .semantics { contentDescription = playingCd },
             )
         }
         Column(
@@ -157,14 +161,14 @@ internal fun VideoPlayerOverlay(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)
-                        .semantics { contentDescription = "Video time left" },
+                        .semantics { contentDescription = timeLeftCd },
                     color = Color(0xFFB9D7E3),
                     trackColor = Color.White.copy(alpha = 0.15f),
                     gapSize = 0.dp,
                     drawStopIndicator = {},
                 )
                 if (limitMs - usedMs <= 60_000) {
-                    Text("Almost time to finish", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.video_almost_finish), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyLarge)
                 }
             }
             FilledTonalButton(
@@ -177,7 +181,7 @@ internal fun VideoPlayerOverlay(
                     containerColor = Color.White.copy(alpha = 0.85f),
                     contentColor = Color.Black,
                 ),
-            ) { Text("✕  Close video", style = MaterialTheme.typography.titleMedium) }
+            ) { Text(stringResource(R.string.video_close), style = MaterialTheme.typography.titleMedium) }
         }
     }
 }

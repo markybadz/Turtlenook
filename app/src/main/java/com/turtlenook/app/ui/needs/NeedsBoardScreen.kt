@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -24,6 +23,15 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import com.turtlenook.app.R
+import com.turtlenook.app.ui.components.navBarsBottomPadding
+import com.turtlenook.app.ui.components.safeTopAndSidesPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -58,10 +66,14 @@ fun NeedsBoardScreen(container: AppContainer, state: AppState.Ready, onExit: () 
     val all by remember(child.id) { container.needRepository.observe(child.id) }.collectAsState(initial = null)
     val buttons = all?.filter { it.enabled }
     var shown by remember { mutableStateOf<NeedButtonEntity?>(null) }
+    val haptics = LocalHapticFeedback.current
+    val voiceOn = sensory.needVoice && !container.speaker.quiet
 
     fun choose(b: NeedButtonEntity) {
+        // Tap confirmation: a light buzz, the chosen picture large with a tick, and the voice if allowed.
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         shown = b
-        if (sensory.needVoice) container.speaker.speak(b.phrase)
+        if (voiceOn) container.speaker.speak(b.phrase)
     }
 
     ChildTheme(if (sensory.quietModeDefault) CalmPalette.LOW_LIGHT else CalmPalette.fromKey(sensory.palette)) {
@@ -69,13 +81,13 @@ fun NeedsBoardScreen(container: AppContainer, state: AppState.Ready, onExit: () 
             Column(
                 Modifier
                     .fillMaxSize()
-                    .safeDrawingPadding()
-                    .padding(16.dp),
+                    .safeTopAndSidesPadding()
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("I need…", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
-                    FilledTonalButton(onClick = onExit, modifier = Modifier.heightIn(min = 56.dp)) { Text("Close") }
+                    Text(stringResource(R.string.needs_title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                    FilledTonalButton(onClick = onExit, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_close)) }
                 }
                 val s = shown
                 if (s != null) {
@@ -88,30 +100,41 @@ fun NeedsBoardScreen(container: AppContainer, state: AppState.Ready, onExit: () 
                         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
                     ) {
                         NeedPicture(s, Modifier.size(200.dp), emojiSize = 140)
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ) {
+                            Row(Modifier.padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(22.dp))
+                                Text(stringResource(R.string.needs_chosen), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 6.dp))
+                            }
+                        }
                         Text(s.phrase, style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
-                        if (sensory.needVoice) {
+                        if (voiceOn) {
                             FilledTonalButton(
                                 onClick = { container.speaker.speak(s.phrase) },
                                 modifier = Modifier.heightIn(min = 56.dp),
-                            ) { Text("🔊  Say it again") }
+                            ) { Text(stringResource(R.string.needs_say_again)) }
                         }
                     }
                     Button(
                         onClick = { shown = null },
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(bottom = navBarsBottomPadding(16.dp))
                             .heightIn(min = 64.dp),
-                    ) { Text("Back to buttons") }
+                    ) { Text(stringResource(R.string.needs_back)) }
                     return@Column
                 }
                 if (buttons == null) return@Column
                 if (buttons.isEmpty()) {
-                    Text("A grown-up can set up the buttons.", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.needs_empty), style = MaterialTheme.typography.titleMedium)
                     return@Column
                 }
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 150.dp),
-                    contentPadding = PaddingValues(bottom = 16.dp),
+                    contentPadding = PaddingValues(bottom = navBarsBottomPadding()),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {

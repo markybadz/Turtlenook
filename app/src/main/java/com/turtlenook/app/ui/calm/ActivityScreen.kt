@@ -1,8 +1,23 @@
 package com.turtlenook.app.ui.calm
 
+import android.content.res.Resources
+import androidx.annotation.StringRes
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
+import com.turtlenook.app.R
+import com.turtlenook.app.ui.components.DimOverlay
+import com.turtlenook.app.ui.components.rememberReduceMotion
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -78,8 +93,14 @@ fun ActivityScreen(
     dim: Boolean = false,
     /** Set when read-aloud is on: speaks the given text with the phone's voice. */
     onSpeak: ((String) -> Unit)? = null,
+    /** "Make it quieter" state: true while the app's own voice is silenced. */
+    quiet: Boolean = false,
+    onQuietChange: ((Boolean) -> Unit)? = null,
 ) {
     ImmersiveCalmWindow()
+    val reduceMotion = rememberReduceMotion(sensory.reduceMotion)
+    val couldNotPlay = stringResource(R.string.activity_video_error)
+    val resources = LocalContext.current.resources
     // "Watch a video" state lives here so the player can cover the whole screen.
     val videoLimitMs = sensory.videoMinutes * 60_000L
     var playing by remember { mutableStateOf<CalmVideoEntity?>(null) }
@@ -102,7 +123,7 @@ fun ActivityScreen(
                     if (loading) {
                         Box(Modifier.weight(1f))
                     } else {
-                        Text("This activity is not available.", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.activity_unavailable), style = MaterialTheme.typography.titleLarge)
                         Box(Modifier.weight(1f))
                     }
                 } else {
@@ -115,33 +136,34 @@ fun ActivityScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         when (InteractiveKind.entries.firstOrNull { it.name == activity.interactiveKind } ?: InteractiveKind.NONE) {
-                            InteractiveKind.BREATHING_BUBBLE -> BreathingBubble(BreathingPace.fromKey(sensory.breathingPace), sensory.reduceMotion)
-                            InteractiveKind.GLITTER_JAR -> GlitterJar(sensory.reduceMotion)
-                            InteractiveKind.TRACE_EIGHT -> TraceEight(sensory.reduceMotion)
+                            InteractiveKind.BREATHING_BUBBLE -> BreathingBubble(BreathingPace.fromKey(sensory.breathingPace), reduceMotion)
+                            InteractiveKind.GLITTER_JAR -> GlitterJar(reduceMotion)
+                            InteractiveKind.TRACE_EIGHT -> TraceEight(reduceMotion)
                             InteractiveKind.SOFT_SOUND -> SoftSound(sensory.soundsEnabled)
                             InteractiveKind.VIDEO -> VideoChooser(videos, videoLimitMs, videoUsedMs, videoNotice) {
                                 videoNotice = null
                                 playing = it
                             }
-                            InteractiveKind.NONE -> PictureCard(activity, child)
+                            InteractiveKind.NONE -> PictureCard(activity, child, quiet, onQuietChange)
                         }
                     }
                     if (activity.interactiveKind != InteractiveKind.NONE.name) {
                         Text(activity.childText, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
                     }
-                    if (onSpeak != null) {
+                    if (onSpeak != null && !quiet) {
                         OutlinedButton(
-                            onClick = { onSpeak(childTextFor(activity, child)) },
+                            onClick = { onSpeak(childTextFor(activity, child, resources)) },
                             modifier = Modifier
                                 .padding(top = 8.dp)
                                 .heightIn(min = 56.dp),
-                        ) { Text("🔊  Read to me") }
+                        ) { Text(stringResource(R.string.action_read_to_me)) }
                     }
                 }
+                // Ways out stay together at the bottom, above the system bars when they are shown.
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .padding(top = 16.dp),
+                        .padding(top = 16.dp, bottom = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     OutlinedButton(
@@ -149,15 +171,16 @@ fun ActivityScreen(
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 64.dp),
-                    ) { Text("Something else") }
+                    ) { Text(stringResource(R.string.activity_something_else)) }
                     Button(
                         onClick = onDone,
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 64.dp),
-                    ) { Text("I'm done") }
+                    ) { Text(stringResource(R.string.action_im_done)) }
                 }
             }
+            DimOverlay(dim)
             playing?.let { v ->
                 VideoPlayerOverlay(
                     video = v,
@@ -167,7 +190,7 @@ fun ActivityScreen(
                     onClose = { playing = null },
                     onError = {
                         playing = null
-                        videoNotice = "That video could not play. A grown-up can check it."
+                        videoNotice = couldNotPlay
                     },
                 )
             }
@@ -177,77 +200,111 @@ fun ActivityScreen(
 }
 
 /** The child-facing words for an activity, personalised where the profile allows. */
-internal fun childTextFor(activity: CalmingActivityEntity, child: ChildProfileEntity): String =
+internal fun childTextFor(activity: CalmingActivityEntity, child: ChildProfileEntity, res: Resources): String =
     if (activity.seedKey == "comfort_object" && child.comfortObject.isNotBlank()) {
-        "Go and get ${child.comfortObject}. Hold it close."
+        res.getString(R.string.activity_comfort_object, child.comfortObject)
     } else if (activity.seedKey == "comfort_snack" && child.comfortSnack.isNotBlank()) {
-        "You can have some ${child.comfortSnack}."
+        res.getString(R.string.activity_comfort_snack, child.comfortSnack)
     } else activity.childText
 
 @Composable
-private fun PictureCard(activity: CalmingActivityEntity, child: ChildProfileEntity) {
-    val text = childTextFor(activity, child)
+private fun PictureCard(
+    activity: CalmingActivityEntity,
+    child: ChildProfileEntity,
+    quiet: Boolean,
+    onQuietChange: ((Boolean) -> Unit)?,
+) {
+    val text = childTextFor(activity, child, LocalContext.current.resources)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
         EmojiIcon(activity.emoji, size = 120)
         Text(text, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Text("Take as long as you need.", style = MaterialTheme.typography.bodyLarge)
+        if (activity.seedKey == MAKE_IT_QUIETER_KEY && onQuietChange != null) {
+            QuietToggle(quiet, onQuietChange)
+        }
+        Text(stringResource(R.string.activity_take_your_time), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
+/** Seed key of the "Make it quieter" card. */
+private const val MAKE_IT_QUIETER_KEY = "headphones"
+
 /**
- * A soft circle that slowly grows (breathe in) and shrinks (breathe out). There is no counting,
- * no score and no "wrong" way: the child can simply watch.
+ * "Make it quieter" switch: silences the app's own voice everywhere until switched back.
+ * The state is shown with an icon and words ("Quiet is on"), not colour alone.
+ */
+@Composable
+private fun QuietToggle(quiet: Boolean, onChange: (Boolean) -> Unit) {
+    val stateText = stringResource(if (quiet) R.string.state_on else R.string.state_off)
+    val m = Modifier
+        .heightIn(min = 64.dp)
+        .semantics {
+            role = Role.Switch
+            stateDescription = stateText
+        }
+    if (quiet) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.activity_quiet_is_on), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 6.dp))
+            }
+            OutlinedButton(onClick = { onChange(false) }, modifier = m) { Text(stringResource(R.string.activity_quiet_turn_off)) }
+        }
+    } else {
+        Button(onClick = { onChange(true) }, modifier = m) { Text(stringResource(R.string.activity_quiet_turn_on)) }
+    }
+}
+
+private enum class BreathPhase(@StringRes val label: Int) {
+    IN(R.string.breathe_in), HOLD(R.string.breathe_hold), OUT(R.string.breathe_out)
+}
+
+/** A short, gentle pause between breathing in and out. */
+private const val HOLD_MS = 1_500L
+
+/**
+ * A soft circle that slowly grows (breathe in), rests (hold), and shrinks (breathe out), with the
+ * words changing in step. There is no counting, no score and no "wrong" way: the child can simply
+ * watch. With reduced motion the circle stays still and only the words change. The loop runs in a
+ * LaunchedEffect, so it stops as soon as the screen is left.
  */
 @Composable
 private fun BreathingBubble(pace: BreathingPace, reduceMotion: Boolean) {
     val color = MaterialTheme.colorScheme.primaryContainer
     val ring = MaterialTheme.colorScheme.primary
     val halfMs = pace.seconds * 1000
-    if (reduceMotion) {
-        // Still picture; the word changes gently instead of the shape moving.
-        var inhale by remember { mutableStateOf(true) }
-        LaunchedEffect(halfMs) {
-            while (true) {
-                delay(halfMs.toLong()); inhale = !inhale
-            }
+    val scale = remember { Animatable(0.45f) }
+    var phase by remember { mutableStateOf(BreathPhase.IN) }
+    LaunchedEffect(halfMs, reduceMotion) {
+        while (true) {
+            phase = BreathPhase.IN
+            if (reduceMotion) delay(halfMs.toLong()) else scale.animateTo(1f, tween(halfMs, easing = FastOutSlowInEasing))
+            phase = BreathPhase.HOLD
+            delay(HOLD_MS)
+            phase = BreathPhase.OUT
+            if (reduceMotion) delay(halfMs.toLong()) else scale.animateTo(0.45f, tween(halfMs, easing = FastOutSlowInEasing))
         }
+    }
+    val bubbleCd = stringResource(if (reduceMotion) R.string.breathe_bubble_still_cd else R.string.breathe_bubble_cd)
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        // Leave room for the two lines of words under the bubble.
+        val side = minOf(maxWidth * 0.85f, maxHeight - 96.dp).coerceAtLeast(120.dp)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Canvas(
                 Modifier
-                    .fillMaxWidth(0.6f)
-                    .heightIn(min = 200.dp)
-            ) { drawCircle(color, radius = size.minDimension * 0.4f) }
-            Text(if (inhale) "Breathe in…" else "Breathe out…", style = MaterialTheme.typography.headlineSmall)
+                    .size(side)
+                    .semantics { contentDescription = bubbleCd }
+            ) {
+                val maxR = size.minDimension / 2f
+                drawCircle(ring.copy(alpha = 0.25f), radius = maxR, style = Stroke(width = 4f))
+                drawCircle(color, radius = maxR * (if (reduceMotion) 0.75f else scale.value))
+            }
+            Text(
+                stringResource(phase.label),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            Text(stringResource(R.string.breathe_or_watch), style = MaterialTheme.typography.bodyMedium)
         }
-        return
-    }
-    val transition = rememberInfiniteTransition(label = "breathing")
-    val scale by transition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(halfMs, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "scale",
-    )
-    // Derive the phase from the animated value direction using a simple timer for the label.
-    var inhale by remember { mutableStateOf(true) }
-    LaunchedEffect(halfMs) {
-        while (true) {
-            delay(halfMs.toLong()); inhale = !inhale
-        }
-    }
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(
-            Modifier
-                .fillMaxWidth(0.85f)
-                .heightIn(min = 260.dp)
-                .semantics { contentDescription = "A bubble slowly getting bigger and smaller" }
-        ) {
-            val maxR = size.minDimension / 2f
-            drawCircle(ring.copy(alpha = 0.25f), radius = maxR, style = Stroke(width = 4f))
-            drawCircle(color, radius = maxR * scale)
-        }
-        Text(if (inhale) "Breathe in…" else "Breathe out…", style = MaterialTheme.typography.headlineSmall)
-        Text("or just watch", style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -268,6 +325,8 @@ private fun GlitterJar(reduceMotion: Boolean) {
     var shakes by remember { mutableIntStateOf(0) }
     val jarColor = MaterialTheme.colorScheme.surfaceVariant
     val outline = MaterialTheme.colorScheme.primary
+
+    val glitterCd = stringResource(R.string.glitter_cd)
 
     fun shake() {
         flakes.forEach {
@@ -304,7 +363,7 @@ private fun GlitterJar(reduceMotion: Boolean) {
             .fillMaxWidth(0.7f)
             .heightIn(min = 320.dp)
             .pointerInput(Unit) { detectTapGestures { shake() } }
-            .semantics { contentDescription = "Glitter jar. Tap to shake it." }
+            .semantics { contentDescription = glitterCd }
     ) {
         if (frame < 0L || shakes < 0) return@Canvas // reading state makes the Canvas redraw each frame
         val pad = size.width * 0.08f
@@ -330,6 +389,7 @@ private fun GlitterJar(reduceMotion: Boolean) {
 private fun TraceEight(reduceMotion: Boolean) {
     val lineColor = MaterialTheme.colorScheme.primary
     val dotColor = MaterialTheme.colorScheme.tertiary
+    val traceCd = stringResource(R.string.trace_eight_cd)
     val t = if (reduceMotion) {
         0f
     } else {
@@ -341,7 +401,7 @@ private fun TraceEight(reduceMotion: Boolean) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 240.dp)
-            .semantics { contentDescription = "A loop shaped like a sideways number eight, with a dot moving slowly around it" }
+            .semantics { contentDescription = traceCd }
     ) {
         val cx = size.width / 2f
         val cy = size.height / 2f
@@ -366,7 +426,7 @@ private fun TraceEight(reduceMotion: Boolean) {
 @Composable
 private fun SoftSound(enabled: Boolean) {
     if (!enabled) {
-        Text("Sounds are switched off. A grown-up can turn them on.", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.sound_off), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         return
     }
     val player = remember { SoftSoundPlayer() }
@@ -381,7 +441,7 @@ private fun SoftSound(enabled: Boolean) {
                 playing = !playing
             },
             modifier = Modifier.heightIn(min = 64.dp),
-        ) { Text(if (playing) "Stop the sound" else "Play soft sound") }
-        Text("It starts very quietly.", style = MaterialTheme.typography.bodyMedium)
+        ) { Text(stringResource(if (playing) R.string.sound_stop else R.string.sound_play)) }
+        Text(stringResource(R.string.sound_starts_quiet), style = MaterialTheme.typography.bodyMedium)
     }
 }
