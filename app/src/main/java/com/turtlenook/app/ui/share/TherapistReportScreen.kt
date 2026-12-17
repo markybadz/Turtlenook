@@ -1,5 +1,11 @@
 package com.turtlenook.app.ui.share
 
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.Icons
+import com.turtlenook.app.domain.displayName
+import com.turtlenook.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,7 +87,7 @@ fun TherapistReportScreen(container: AppContainer, state: AppState.Ready, onBack
         )
     }
 
-    Scaffold(topBar = { CalmTopBar("Report for therapist", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.report_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -92,33 +98,39 @@ fun TherapistReportScreen(container: AppContainer, state: AppState.Ready, onBack
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "A PDF of what was recorded in the app for ${child.nickname}: feelings check-ins, Calm Mode use, " +
-                    "sensory settings and the current calm plan. It stays on this phone until you share it.",
+                stringResource(R.string.report_intro, displayName(child.nickname)),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Text("Period", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.report_period), style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ranges.forEach { d ->
-                    FilterChip(selected = d == days, onClick = { days = d }, label = { Text("Last $d days") })
+                    FilterChip(
+                        selected = d == days,
+                        onClick = { days = d },
+                        label = { Text(stringResource(R.string.report_last_days, d)) },
+                        // Tick as well as colour shows the chosen period.
+                        leadingIcon = if (d == days) ({ Icon(Icons.Filled.Check, contentDescription = null) }) else null,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    )
                 }
             }
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it.take(Validation.REPORT_NOTE_MAX) },
-                label = { Text("Notes for the therapist (optional)") },
-                placeholder = { Text("e.g. new school term started; sleep has been harder") },
+                label = { Text(stringResource(R.string.report_note_label)) },
+                placeholder = { Text(stringResource(R.string.report_note_placeholder)) },
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth(),
             )
             if (state.sensory.parentNotes.isNotBlank()) {
-                ToggleRow("Include my sensory notes", "Your private notes from Sensory settings.", includeNotes) { includeNotes = it }
+                ToggleRow(stringResource(R.string.share_include_notes), stringResource(R.string.share_include_notes_sub), includeNotes) { includeNotes = it }
             }
-            Text("Preview", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.share_preview), style = MaterialTheme.typography.titleMedium)
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${child.nickname}: report for therapist", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.report_heading, displayName(child.nickname)), style = MaterialTheme.typography.titleLarge)
                     if (sections == null) {
-                        Text("Loading…")
+                        Text(stringResource(R.string.report_loading))
                     } else {
                         sections.forEach { s ->
                             Text(s.heading, style = MaterialTheme.typography.titleSmall)
@@ -140,22 +152,22 @@ fun TherapistReportScreen(container: AppContainer, state: AppState.Ready, onBack
                     error = null
                     scope.launch {
                         try {
-                            val title = "${child.nickname}: report for therapist"
+                            val title = context.getString(R.string.report_heading, displayName(child.nickname))
                             val file = withContext(Dispatchers.IO) {
                                 CalmPlanPdf.create(
                                     context, title, s, TherapistReportContent.FOOTER,
                                     "${CalmPlanPdf.fileSafe(child.nickname)}_therapist_report_$to.pdf",
                                 )
                             }
-                            CalmPlanPdf.share(context, file, title, "Share report")
+                            CalmPlanPdf.share(context, file, title, context.getString(R.string.share_chooser_report))
                         } catch (e: Exception) {
                             android.util.Log.e("TherapistReport", "PDF export failed", e)
-                            error = "Could not create the PDF. Please try again."
+                            error = context.getString(R.string.share_pdf_failed)
                         }
                         working = false
                     }
                 },
-            ) { Text(if (working) "Preparing…" else "Create PDF and share") }
+            ) { Text(stringResource(if (working) R.string.share_preparing else R.string.share_create)) }
         }
     }
 }

@@ -1,5 +1,10 @@
 package com.turtlenook.app.ui.parent
 
+import com.turtlenook.app.ui.components.BulletList
+import androidx.compose.ui.platform.LocalContext
+import androidx.annotation.ArrayRes
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,57 +40,25 @@ import com.turtlenook.app.domain.Validation
 import com.turtlenook.app.ui.components.CalmTopBar
 import com.turtlenook.app.ui.components.ErrorText
 import com.turtlenook.app.ui.components.SectionCard
-import com.turtlenook.app.ui.onboarding.DISCLAIMER
-import com.turtlenook.app.ui.onboarding.PRIVACY_SUMMARY
 import kotlinx.coroutines.launch
 
-private data class GuideSection(val title: String, val points: List<String>)
+private data class GuideSection(@StringRes val title: Int, @ArrayRes val points: Int)
 
 /*
  * Safety-first guidance for a hard moment. General, non-clinical, written in our own words.
  * It never tells parents to force breathing, talking, eye contact or touch.
+ * The text lives in strings_parent.xml.
  */
 private val SafetyGuide = listOf(
-    GuideSection(
-        "If someone is in danger right now",
-        listOf(
-            "Call your local emergency number. In the Philippines dial 911. (US/Canada 911, UK 999, Australia 000.)",
-            "Move objects that could hurt your child or others, or move other people away.",
-            "Stay nearby and keep your child within sight if it is safe to do so.",
-        ),
-    ),
-    GuideSection(
-        "During a meltdown or shutdown",
-        listOf(
-            "Keep yourself calm and slow. Your calm helps more than words.",
-            "Use very few words. Short, quiet phrases like \"You're safe. I'm here.\" are enough.",
-            "Lower the input: dim lights, turn off TV or music, reduce people and noise.",
-            "Give space. Don't insist on eye contact, talking, breathing exercises or touch.",
-            "Offer, don't demand: hold out headphones, a comfort object or the quiet place, and let your child choose.",
-            "A meltdown is not bad behaviour or a choice. It is a sign your child is overwhelmed.",
-        ),
-    ),
-    GuideSection(
-        "Afterwards",
-        listOf(
-            "Allow rest. Recovery can take a while; quiet time, a drink or a snack can help.",
-            "Reconnect gently. There is no need to talk about it straight away.",
-            "Later, notice what happened before (place, time, noise, hunger, tiredness, changes in routine). Spotting patterns helps you plan.",
-            "Never punish or shame a child for a meltdown.",
-        ),
-    ),
-    GuideSection(
-        "When to seek professional help",
-        listOf(
-            "If episodes involve self-injury or aggression, become more frequent or intense, or you are worried, talk to your child's doctor, developmental paediatrician, psychologist or occupational therapist.",
-            "Look after yourself too. Caring through hard moments is tiring; ask for support.",
-        ),
-    ),
+    GuideSection(R.string.guide_danger_title, R.array.guide_danger_points),
+    GuideSection(R.string.guide_during_title, R.array.guide_during_points),
+    GuideSection(R.string.guide_after_title, R.array.guide_after_points),
+    GuideSection(R.string.guide_help_title, R.array.guide_help_points),
 )
 
 @Composable
 fun SafetyScreen(onBack: () -> Unit) {
-    Scaffold(topBar = { CalmTopBar("Meltdown guide", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.guide_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -98,13 +71,13 @@ fun SafetyScreen(onBack: () -> Unit) {
             SafetyGuide.forEach { section ->
                 SectionCard {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(section.title, style = MaterialTheme.typography.titleMedium)
-                        section.points.forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium) }
+                        Text(stringResource(section.title), style = MaterialTheme.typography.titleMedium)
+                        BulletList(stringArrayResource(section.points))
                     }
                 }
             }
             Text(
-                "This is general information for families, not medical advice.",
+                stringResource(R.string.guide_footer),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -114,7 +87,7 @@ fun SafetyScreen(onBack: () -> Unit) {
 
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
-    Scaffold(topBar = { CalmTopBar("About & privacy", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.about_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -126,38 +99,29 @@ fun AboutScreen(onBack: () -> Unit) {
         ) {
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("${stringResource(R.string.app_name)} ${BuildConfigInfo.VERSION}", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.about_version, stringResource(R.string.app_name), BuildConfigInfo.VERSION), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.promise))
                     Text(stringResource(R.string.tagline))
-                    Text(
-                        "This app is a personalised emotional-regulation and daily support companion for " +
-                            "autistic children and their families. It is not a meditation app and not a treatment."
-                    )
+                    Text(stringResource(R.string.about_what))
                 }
             }
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Important", style = MaterialTheme.typography.titleMedium)
-                    Text(DISCLAIMER)
+                    Text(stringResource(R.string.about_important), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.disclaimer))
                 }
             }
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Your privacy", style = MaterialTheme.typography.titleMedium)
-                    Text(PRIVACY_SUMMARY)
-                    Text("• Data stays in this app's private storage and is excluded from cloud backup.")
-                    Text("• Feelings check-ins are deleted automatically after 90 days.")
-                    Text("• You can delete a child's profile, or erase everything, in Parent settings.")
-                    Text("• No ads, no tracking, no in-app chat, no public profiles.")
+                    Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.privacy_summary))
+                    BulletList(stringArrayResource(R.array.about_privacy_points))
                 }
             }
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Our approach", style = MaterialTheme.typography.titleMedium)
-                    Text("• Every child is different, so you choose the activities.")
-                    Text("• Nothing is forced: breathing, sounds and check-ins are all optional.")
-                    Text("• No scores or penalties for feelings. All feelings are okay.")
-                    Text("• Calm, predictable screens with no flashing.")
+                    Text(stringResource(R.string.about_approach), style = MaterialTheme.typography.titleMedium)
+                    BulletList(stringArrayResource(R.array.about_approach_points))
                 }
             }
         }
@@ -173,8 +137,9 @@ fun ParentSettingsScreen(container: AppContainer, onBack: () -> Unit, onErased: 
     var error by remember { mutableStateOf<String?>(null) }
     var showErase by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val res = LocalContext.current.resources
 
-    Scaffold(topBar = { CalmTopBar("Parent settings", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.settings_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -184,11 +149,11 @@ fun ParentSettingsScreen(container: AppContainer, onBack: () -> Unit, onErased: 
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Change PIN", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_change_pin), style = MaterialTheme.typography.titleMedium)
             listOf(
-                Triple("Current PIN", current) { v: String -> current = v },
-                Triple("New PIN (4–6 digits)", newPin) { v: String -> newPin = v },
-                Triple("New PIN again", confirm) { v: String -> confirm = v },
+                Triple(stringResource(R.string.settings_current_pin), current) { v: String -> current = v },
+                Triple(stringResource(R.string.settings_new_pin), newPin) { v: String -> newPin = v },
+                Triple(stringResource(R.string.settings_new_pin_again), confirm) { v: String -> confirm = v },
             ).forEach { (label, value, set) ->
                 OutlinedTextField(
                     value = value,
@@ -214,28 +179,28 @@ fun ParentSettingsScreen(container: AppContainer, onBack: () -> Unit, onErased: 
                     scope.launch {
                         when (val r = container.parentRepository.changePin(current, newPin)) {
                             is Outcome.Ok -> {
-                                message = "PIN changed."; current = ""; newPin = ""; confirm = ""
+                                message = res.getString(R.string.settings_pin_changed); current = ""; newPin = ""; confirm = ""
                             }
                             is Outcome.Error -> error = r.message
                         }
                     }
                 },
-            ) { Text("Change PIN") }
+            ) { Text(stringResource(R.string.settings_change_pin)) }
 
-            Text("Erase all data", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
+            Text(stringResource(R.string.settings_erase), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
             Text(
-                "Removes the parent account, all child profiles, settings and feelings history from this phone.",
+                stringResource(R.string.settings_erase_sub),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            OutlinedButton(onClick = { showErase = true }, modifier = Modifier.fillMaxWidth()) {
-                Text("Erase all data", color = MaterialTheme.colorScheme.error)
+            OutlinedButton(onClick = { showErase = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.settings_erase), color = MaterialTheme.colorScheme.error)
             }
         }
     }
     if (showErase) {
         EraseAllDialog(
-            title = "Erase all data?",
-            body = "This cannot be undone.",
+            title = stringResource(R.string.settings_erase_title),
+            body = stringResource(R.string.settings_erase_body),
             onDismiss = { showErase = false },
             onConfirm = {
                 scope.launch {

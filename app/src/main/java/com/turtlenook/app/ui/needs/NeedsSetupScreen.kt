@@ -1,5 +1,8 @@
 package com.turtlenook.app.ui.needs
 
+import com.turtlenook.app.domain.displayName
+import com.turtlenook.app.R
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -70,21 +73,23 @@ fun NeedsSetupScreen(container: AppContainer, childId: Long, childName: String, 
         runCatching { context.contentResolver.releasePersistableUriPermission(Uri.parse(uri), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
     }
 
-    Scaffold(topBar = { CalmTopBar("$childName's \"I need\" buttons", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.needs_setup_title, displayName(childName)), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                "Picture buttons $childName can tap to tell you what they need. Each one shows the phrase in big " +
-                    "letters and can say it aloud (see Sensory settings, Voice). Use your own photos for the things " +
-                    "$childName knows best.",
+                stringResource(R.string.needs_setup_intro, displayName(childName)),
                 style = MaterialTheme.typography.bodyMedium,
             )
+            val editCd = stringResource(R.string.acts_edit_cd)
+            val upCd = stringResource(R.string.move_up_cd)
+            val downCd = stringResource(R.string.move_down_cd)
             items.forEachIndexed { i, b ->
                 SectionCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -103,12 +108,14 @@ fun NeedsSetupScreen(container: AppContainer, childId: Long, childName: String, 
                             }
                             Switch(checked = b.enabled, onCheckedChange = null)
                         }
-                        TextButton(onClick = { editing = b }, modifier = Modifier.semantics { contentDescription = "Edit ${b.label}" }) { Text("Edit") }
+                        TextButton(onClick = { editing = b }, modifier = Modifier.semantics { contentDescription = editCd.format(b.label) }) {
+                            Text(stringResource(R.string.action_edit))
+                        }
                         Column {
                             TextButton(enabled = i > 0, onClick = { scope.launch { repo.move(childId, b.id, -1) } },
-                                modifier = Modifier.semantics { contentDescription = "Move ${b.label} up" }) { Text("↑") }
+                                modifier = Modifier.semantics { contentDescription = upCd.format(b.label) }) { Text("↑") }
                             TextButton(enabled = i < items.size - 1, onClick = { scope.launch { repo.move(childId, b.id, 1) } },
-                                modifier = Modifier.semantics { contentDescription = "Move ${b.label} down" }) { Text("↓") }
+                                modifier = Modifier.semantics { contentDescription = downCd.format(b.label) }) { Text("↓") }
                         }
                     }
                 }
@@ -118,7 +125,7 @@ fun NeedsSetupScreen(container: AppContainer, childId: Long, childName: String, 
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
-            ) { Text("Add a button") }
+            ) { Text(stringResource(R.string.needs_add)) }
         }
     }
 
@@ -166,13 +173,13 @@ private fun NeedEditDialog(
             val ok = runCatching {
                 context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }.isSuccess
-            if (ok) photo = uri.toString() else error = "That picture could not be used. Try one saved on this phone."
+            if (ok) photo = uri.toString() else error = context.getString(R.string.needs_photo_failed)
         }
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial.id == 0L) "New button" else "Edit button") },
+        title = { Text(stringResource(if (initial.id == 0L) R.string.needs_new_title else R.string.needs_edit_title)) },
         text = {
             Column(
                 Modifier
@@ -183,17 +190,18 @@ private fun NeedEditDialog(
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it.take(Validation.NEED_LABEL_MAX + 5); error = null },
-                    label = { Text("Label on the button") },
+                    label = { Text(stringResource(R.string.needs_label_label)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = phrase,
                     onValueChange = { phrase = it.take(Validation.NEED_PHRASE_MAX + 5); error = null },
-                    label = { Text("What it says") },
-                    placeholder = { Text("e.g. I want my blue cup.") },
+                    label = { Text(stringResource(R.string.needs_phrase_label)) },
+                    placeholder = { Text(stringResource(R.string.needs_phrase_placeholder)) },
                 )
-                Text("Picture", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.act_picture), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val pictureCd = stringResource(R.string.act_picture_cd)
                     NeedRepository.EMOJI_CHOICES.forEach { c ->
                         val sel = c == emoji && photo == null
                         Surface(
@@ -202,21 +210,26 @@ private fun NeedEditDialog(
                             color = if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                             border = if (sel) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
                             modifier = Modifier
-                                .size(44.dp)
-                                .semantics { contentDescription = "Picture $c"; selected = sel },
+                                .size(48.dp)
+                                .semantics { contentDescription = pictureCd.format(c); selected = sel },
                         ) { Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { EmojiIcon(c, 22) } }
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { picker.launch(arrayOf("image/*")) }) { Text(if (photo == null) "Use a photo" else "Change photo") }
+                    OutlinedButton(onClick = { picker.launch(arrayOf("image/*")) }) {
+                        Text(stringResource(if (photo == null) R.string.needs_use_photo else R.string.needs_change_photo))
+                    }
                     if (photo != null) {
                         NeedPicture(initial.copy(photoUri = photo, emoji = emoji), Modifier.size(48.dp), emojiSize = 28)
-                        TextButton(onClick = { photo = null }) { Text("Remove") }
+                        val removeCd = stringResource(R.string.needs_remove_photo_cd)
+                        TextButton(onClick = { photo = null }, modifier = Modifier.semantics { contentDescription = removeCd }) {
+                            Text(stringResource(R.string.needs_remove_photo))
+                        }
                     }
                 }
                 ErrorText(error)
                 if (onDelete != null) {
-                    TextButton(onClick = onDelete) { Text("Delete this button", color = MaterialTheme.colorScheme.error) }
+                    TextButton(onClick = onDelete) { Text(stringResource(R.string.needs_delete), color = MaterialTheme.colorScheme.error) }
                 }
             }
         },
@@ -229,8 +242,8 @@ private fun NeedEditDialog(
                         is Outcome.Error -> error = r.message
                     }
                 }
-            }) { Text("Save") }
+            }) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

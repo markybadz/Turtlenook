@@ -1,5 +1,10 @@
 package com.turtlenook.app.ui.parent
 
+import com.turtlenook.app.ui.components.navBarsBottomPadding
+import com.turtlenook.app.ui.components.labelRes
+import com.turtlenook.app.domain.displayName
+import com.turtlenook.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -55,29 +60,31 @@ fun FeelingsHistoryScreen(container: AppContainer, childId: Long, childName: Str
     val today = LocalDate.now(zone)
     val dayFmt = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
 
-    Scaffold(topBar = { CalmTopBar("$childName's feelings", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.history_title, displayName(childName)), onBack) }) { padding ->
         LazyColumn(
-            Modifier.padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            Modifier.padding(top = padding.calculateTopPadding()),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = navBarsBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
                 Text(
-                    "All feelings are okay. This list helps you notice patterns, like times of day or " +
-                        "situations that are harder. Check-ins older than ${com.turtlenook.app.data.repository.EmotionRepository.RETENTION_DAYS} days are removed automatically.",
+                    stringResource(
+                        R.string.history_intro,
+                        com.turtlenook.app.data.repository.EmotionRepository.RETENTION_DAYS.toInt(),
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             if (entries.isEmpty()) {
-                item { SectionCard { Text("No check-ins in the last 14 days yet.") } }
+                item { SectionCard { Text(stringResource(R.string.history_empty)) } }
             }
             byDay.forEach { (day, list) ->
                 item(key = day.toString()) {
                     SectionCard {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             val heading = when (day) {
-                                today -> "Today"
-                                today.minusDays(1) -> "Yesterday"
+                                today -> stringResource(R.string.history_today)
+                                today.minusDays(1) -> stringResource(R.string.history_yesterday)
                                 else -> day.format(dayFmt)
                             }
                             Text(heading, style = MaterialTheme.typography.titleMedium)
@@ -110,8 +117,8 @@ private fun DaySummary(list: List<EmotionEntryEntity>) {
 private fun EntryRow(e: EmotionEntryEntity, onDelete: () -> Unit) {
     val emotion = Emotion.fromKey(e.emotion) ?: return
     val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(e.createdAt))
-    val size = FeelingSize.fromKey(e.feelingSize)?.label
-    val who = if (e.selectedBy == SelectedBy.PARENT.name) "with parent" else "by child"
+    val size = FeelingSize.fromKey(e.feelingSize)?.let { stringResource(it.labelRes()) }
+    val who = stringResource(if (e.selectedBy == SelectedBy.PARENT.name) R.string.history_with_parent else R.string.history_by_child)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         FeelingFace(emotion, Modifier.size(36.dp))
         Column(
@@ -119,10 +126,10 @@ private fun EntryRow(e: EmotionEntryEntity, onDelete: () -> Unit) {
                 .weight(1f)
                 .padding(start = 12.dp)
         ) {
-            Text(listOfNotNull(emotion.label, size?.lowercase()).joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
+            Text(listOfNotNull(stringResource(emotion.labelRes()), size?.lowercase()).joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
             Text("$time · $who", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (e.note.isNotBlank()) Text(e.note, style = MaterialTheme.typography.bodyMedium)
         }
-        IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = "Delete this check-in") }
+        IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.history_delete_cd)) }
     }
 }

@@ -137,3 +137,11 @@ fun ErrorText(message: String?) {
         )
     }
 }
+
+/** A simple bulleted list. Each line reads on its own with TalkBack. */
+@Composable
+fun BulletList(items: Array<String>, style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodyMedium) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        items.forEach { Text("•  $it", style = style) }
+    }
+}

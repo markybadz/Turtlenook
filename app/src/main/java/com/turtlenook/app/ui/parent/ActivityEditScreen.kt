@@ -1,5 +1,9 @@
 package com.turtlenook.app.ui.parent
 
+import com.turtlenook.app.ui.components.labelRes
+import androidx.compose.ui.platform.LocalContext
+import com.turtlenook.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -68,13 +72,14 @@ fun ActivityEditScreen(
     var formError by rememberSaveable { mutableStateOf<String?>(null) }
     var saving by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val res = LocalContext.current.resources
     val repo = container.activityRepository
 
     LaunchedEffect(activityId) {
         if (activityId != null) {
             val a = repo.getActivity(activityId)
             if (a == null || a.ownerParentId != parentId) {
-                formError = "This activity can't be edited."
+                formError = res.getString(R.string.act_edit_cant)
             } else {
                 existing = a
                 title = a.title
@@ -85,7 +90,7 @@ fun ActivityEditScreen(
         }
     }
 
-    Scaffold(topBar = { CalmTopBar(if (activityId == null) "Add an activity" else "Edit activity", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(if (activityId == null) R.string.act_add_title else R.string.act_edit_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -96,14 +101,13 @@ fun ActivityEditScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Write it the way you would say it to your child: short, kind and concrete. " +
-                    "Invite, don't instruct (\"You can…\").",
+                stringResource(R.string.act_edit_intro),
                 style = MaterialTheme.typography.bodyMedium,
             )
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it.take(Validation.ACTIVITY_TITLE_MAX + 5); titleError = null },
-                label = { Text("Name (e.g. Fish tank)") },
+                label = { Text(stringResource(R.string.act_name_label)) },
                 singleLine = true,
                 isError = titleError != null,
                 modifier = Modifier.fillMaxWidth(),
@@ -112,15 +116,16 @@ fun ActivityEditScreen(
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it.take(Validation.ACTIVITY_DESC_MAX + 5); textError = null },
-                label = { Text("What your child sees (optional)") },
-                placeholder = { Text("e.g. You can watch the fish swim slowly.") },
+                label = { Text(stringResource(R.string.act_text_label)) },
+                placeholder = { Text(stringResource(R.string.act_text_placeholder)) },
                 isError = textError != null,
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth(),
             )
             ErrorText(textError)
-            Text("Picture", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.act_picture), style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val pictureCd = stringResource(R.string.act_picture_cd)
                 ActivityEmojis.forEach { e ->
                     val sel = e == emoji
                     Surface(
@@ -130,7 +135,7 @@ fun ActivityEditScreen(
                         border = if (sel) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
                         modifier = Modifier
                             .size(56.dp)
-                            .semantics { contentDescription = "Picture $e"; selected = sel },
+                            .semantics { contentDescription = pictureCd.format(e); selected = sel },
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                             EmojiIcon(e, size = 28)
@@ -138,8 +143,8 @@ fun ActivityEditScreen(
                     }
                 }
             }
-            Text("Type", style = MaterialTheme.typography.titleMedium)
-            ChoiceRow(ActivityCategory.entries, category, { it.label }) { category = it }
+            Text(stringResource(R.string.act_type), style = MaterialTheme.typography.titleMedium)
+            ChoiceRow(ActivityCategory.entries, category, { res.getString(it.labelRes()) }) { category = it }
             ErrorText(formError)
             Button(
                 enabled = !saving,
@@ -168,7 +173,7 @@ fun ActivityEditScreen(
                         saving = false
                     }
                 },
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.action_save)) }
             val e = existing
             if (e != null) {
                 OutlinedButton(
@@ -181,7 +186,7 @@ fun ActivityEditScreen(
                             }
                         }
                     },
-                ) { Text("Delete activity", color = MaterialTheme.colorScheme.error) }
+                ) { Text(stringResource(R.string.act_delete), color = MaterialTheme.colorScheme.error) }
             }
         }
     }
