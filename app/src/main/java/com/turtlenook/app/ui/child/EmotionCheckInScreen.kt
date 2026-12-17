@@ -33,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -82,9 +83,13 @@ fun EmotionCheckInScreen(
     var note by rememberSaveable { mutableStateOf("") }
     var saved by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
+    // Guards against a fast double tap saving the same feeling twice.
+    var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun save(emotion: Emotion) {
+        if (saving || saved) return
+        saving = true
         scope.launch {
             val r = container.emotionRepository.record(
                 childId = childId,
@@ -97,6 +102,7 @@ fun EmotionCheckInScreen(
                 is Outcome.Ok -> saved = true
                 is Outcome.Error -> error = r.message
             }
+            saving = false
         }
     }
 
@@ -121,7 +127,7 @@ fun EmotionCheckInScreen(
 
             val c = chosen
             if (saved && c != null) {
-                Afterwards(c, onCalm = onCalm, onDone = onClose)
+                Afterwards(c, parentAssisted, displayName(childName), onCalm = onCalm, onDone = onClose)
             } else if (parentAssisted && c != null) {
                 ParentDetails(
                     emotion = c,
@@ -146,8 +152,10 @@ fun EmotionCheckInScreen(
                         val isChosen = e == chosen
                         Card(
                             onClick = {
-                                chosen = e
-                                if (!parentAssisted) save(e)
+                                if (!saving) {
+                                    chosen = e
+                                    if (!parentAssisted) save(e)
+                                }
                             },
                             shape = RoundedCornerShape(24.dp),
                             colors = CardDefaults.cardColors(containerColor = e.tint(), contentColor = androidx.compose.ui.graphics.Color(0xFF263033)),
@@ -221,7 +229,7 @@ private fun ParentDetails(
 }
 
 @Composable
-private fun Afterwards(emotion: Emotion, onCalm: () -> Unit, onDone: () -> Unit) {
+private fun Afterwards(emotion: Emotion, parentAssisted: Boolean, childName: String, onCalm: () -> Unit, onDone: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -231,7 +239,9 @@ private fun Afterwards(emotion: Emotion, onCalm: () -> Unit, onDone: () -> Unit)
     ) {
         FeelingFace(emotion, Modifier.size(120.dp))
         Text(
-            stringResource(R.string.checkin_thanks, stringResource(emotion.labelRes()).lowercase()),
+            // Assisted check-ins are read by the parent, so speak to the parent, not the child.
+            if (parentAssisted) stringResource(R.string.checkin_saved_parent, childName)
+            else stringResource(R.string.checkin_thanks, stringResource(emotion.labelRes()).lowercase()),
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
         )

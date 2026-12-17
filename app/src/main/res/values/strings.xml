@@ -37,6 +37,7 @@
     <string name="calm_more_ideas">More ideas</string>
     <string name="calm_exit_cd">I\'m done. Leave Calm Mode.</string>
     <string name="calm_dimmer">🌙 Dimmer</string>
+    <string name="calm_dimmer_cd">Dimmer</string>
     <string name="calm_dimmer_on">Dimmer on</string>
     <string name="calm_feelings_question">How do you feel? (you can skip)</string>
     <string name="calm_feelings_thanks">Thank you for telling me.</string>
@@ -123,6 +124,7 @@
     <string name="checkin_save">Save check-in</string>
     <string name="checkin_change">Pick a different feeling</string>
     <string name="checkin_thanks">Thank you for telling me.\nIt is okay to feel %1$s.</string>
+    <string name="checkin_saved_parent">Saved to %1$s's feelings history.</string>
     <string name="checkin_find_calming">Find something calming</string>
     <string name="feeling_happy">Happy</string>
     <string name="feeling_calm">Calm</string>

@@ -55,6 +55,7 @@ class TurtlenookApplication : Application() {
             container.activityRepository.ensureSeeded()
             container.emotionRepository.applyRetention()
             container.calmEventRepository.applyRetention()
+            com.turtlenook.app.ui.share.CalmPlanPdf.clearOldExports(this@TurtlenookApplication)
         }
     }
 }

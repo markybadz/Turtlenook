@@ -95,6 +95,22 @@ interface ActivityDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(activities: List<CalmingActivityEntity>): List<Long>
 
+    /** Refreshes a built-in activity's wording after an app update. Never touches parents' own activities. */
+    @Query(
+        "UPDATE calming_activity SET title = :title, child_text = :childText, parent_tip = :parentTip, " +
+            "emoji = :emoji, category = :category, interactive_kind = :interactiveKind " +
+            "WHERE seed_key = :seedKey AND owner_parent_id IS NULL"
+    )
+    suspend fun updateBuiltIn(
+        seedKey: String,
+        title: String,
+        childText: String,
+        parentTip: String,
+        emoji: String,
+        category: String,
+        interactiveKind: String,
+    ): Int
+
     @Insert
     suspend fun insert(activity: CalmingActivityEntity): Long
 

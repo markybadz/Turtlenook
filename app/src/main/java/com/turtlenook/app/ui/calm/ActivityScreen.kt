@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -363,7 +364,11 @@ private fun GlitterJar(reduceMotion: Boolean) {
             .fillMaxWidth(0.7f)
             .heightIn(min = 320.dp)
             .pointerInput(Unit) { detectTapGestures { shake() } }
-            .semantics { contentDescription = glitterCd }
+            .semantics {
+                contentDescription = glitterCd
+                // TalkBack users can "shake" with a double tap too.
+                onClick(label = "Shake the jar") { shake(); true }
+            }
     ) {
         if (frame < 0L || shakes < 0) return@Canvas // reading state makes the Canvas redraw each frame
         val pad = size.width * 0.08f
@@ -418,7 +423,7 @@ private fun TraceEight(reduceMotion: Boolean) {
             val p = point(2 * PI * i / steps)
             if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
         }
-        drawPath(path, lineColor.copy(alpha = 0.5f), style = Stroke(width = 18f, cap = StrokeCap.Round))
+        drawPath(path, lineColor.copy(alpha = 0.8f), style = Stroke(width = 18f, cap = StrokeCap.Round))
         drawCircle(dotColor, radius = 26f, center = point(2 * PI * t))
     }
 }
@@ -429,7 +434,8 @@ private fun SoftSound(enabled: Boolean) {
         Text(stringResource(R.string.sound_off), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         return
     }
-    val player = remember { SoftSoundPlayer() }
+    val appContext = LocalContext.current.applicationContext
+    val player = remember { SoftSoundPlayer(appContext) }
     val scope = rememberCoroutineScope()
     var playing by remember { mutableStateOf(false) }
     DisposableEffect(Unit) { onDispose { player.stop() } }
@@ -437,8 +443,8 @@ private fun SoftSound(enabled: Boolean) {
         EmojiIcon("🌊", size = 110)
         Button(
             onClick = {
-                if (playing) player.stop() else player.start(scope)
-                playing = !playing
+                if (player.isPlaying) player.stop() else player.start(scope)
+                playing = player.isPlaying
             },
             modifier = Modifier.heightIn(min = 64.dp),
         ) { Text(stringResource(if (playing) R.string.sound_stop else R.string.sound_play)) }

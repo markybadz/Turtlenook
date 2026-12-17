@@ -204,6 +204,11 @@ class EmotionRepository(private val db: AppDatabase) {
         dao.delete(childId, entryId)
     }
 
+    /** Puts a just-deleted check-in back exactly as it was (same id and time), for "Undo". */
+    suspend fun restore(entry: EmotionEntryEntity) = safeCall("Could not bring the entry back.") {
+        dao.insert(entry)
+    }
+
     /** Keeps only the most recent [RETENTION_DAYS] of check-ins on the device. */
     suspend fun applyRetention() = safeCall("Retention cleanup failed.") {
         dao.deleteOlderThan(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(RETENTION_DAYS))
@@ -219,7 +224,15 @@ class ActivityRepository(private val db: AppDatabase) {
 
     /** Idempotent: inserts any built-in activity that is missing (also picks up new ones after updates). */
     suspend fun ensureSeeded() {
-        dao.insertAll(SeedActivities.toEntities())
+        val seeds = SeedActivities.toEntities()
+        dao.insertAll(seeds)
+        // Existing installs keep their old built-in text unless it is refreshed here, so improved
+        // wording reaches every family. Built-ins can't be edited by parents, so nothing is lost.
+        db.withTransaction {
+            seeds.forEach { a ->
+                dao.updateBuiltIn(a.seedKey!!, a.title, a.childText, a.parentTip, a.emoji, a.category, a.interactiveKind)
+            }
+        }
     }
 
     fun observePlan(childId: Long): Flow<List<PlanActivity>> = dao.observePlan(childId)

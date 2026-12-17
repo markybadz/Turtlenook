@@ -15,6 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -67,6 +69,9 @@ fun ActivityEditScreen(
     var textError by rememberSaveable { mutableStateOf<String?>(null) }
     var formError by rememberSaveable { mutableStateOf<String?>(null) }
     var saving by rememberSaveable { mutableStateOf(false) }
+    // Set when an existing activity could not be loaded: Save must not quietly create a copy.
+    var loadFailed by rememberSaveable { mutableStateOf(false) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val repo = container.activityRepository
 
@@ -75,6 +80,7 @@ fun ActivityEditScreen(
             val a = repo.getActivity(activityId)
             if (a == null || a.ownerParentId != parentId) {
                 formError = "This activity can't be edited."
+                loadFailed = true
             } else {
                 existing = a
                 title = a.title
@@ -142,7 +148,7 @@ fun ActivityEditScreen(
             ChoiceRow(ActivityCategory.entries, category, { it.label }) { category = it }
             ErrorText(formError)
             Button(
-                enabled = !saving,
+                enabled = !saving && !loadFailed,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp),
@@ -173,16 +179,29 @@ fun ActivityEditScreen(
             if (e != null) {
                 OutlinedButton(
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = {
-                        scope.launch {
-                            when (val r = repo.deleteCustom(parentId, e)) {
-                                is Outcome.Ok -> onDone()
-                                is Outcome.Error -> formError = r.message
-                            }
-                        }
-                    },
+                    onClick = { confirmDelete = true },
                 ) { Text("Delete activity", color = MaterialTheme.colorScheme.error) }
             }
         }
+    }
+    val toDelete = existing
+    if (confirmDelete && toDelete != null) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Delete \"${toDelete.title}\"?") },
+            text = { Text("It will be removed from every child's calming plan. This cannot be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    scope.launch {
+                        when (val r = repo.deleteCustom(parentId, toDelete)) {
+                            is Outcome.Ok -> onDone()
+                            is Outcome.Error -> formError = r.message
+                        }
+                    }
+                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+        )
     }
 }

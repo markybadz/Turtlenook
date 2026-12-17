@@ -249,7 +249,9 @@ internal fun DimmerToggle(dim: Boolean, onChange: (Boolean) -> Unit) {
             Text(stringResource(R.string.calm_dimmer_on), modifier = Modifier.padding(start = 6.dp))
         }
     } else {
-        TextButton(onClick = { onChange(true) }, modifier = toggleModifier) {
+        val dimmerCd = stringResource(R.string.calm_dimmer_cd)
+        TextButton(onClick = { onChange(true) }, modifier = toggleModifier.semantics { contentDescription = dimmerCd }) {
+            // The moon emoji is decorative; TalkBack reads "Dimmer" without "crescent moon".
             Text(stringResource(R.string.calm_dimmer))
         }
     }
