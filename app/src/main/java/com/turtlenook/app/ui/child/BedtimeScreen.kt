@@ -1,6 +1,17 @@
 package com.turtlenook.app.ui.child
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.turtlenook.app.ui.calm.CalmSoundPlayer
+import com.turtlenook.app.ui.calm.CalmSoundsPanel
+import com.turtlenook.app.ui.components.navBarsBottomPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
@@ -40,7 +51,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -80,6 +90,11 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
     val current = BedtimeProgress.currentIndex(stepIds, done)
     val reduceMotion = rememberReduceMotion(state.sensory.reduceMotion)
     val listState = rememberLazyListState()
+    val sounds = container.calmSounds
+    var showSounds by rememberSaveable { mutableStateOf(false) }
+    var timerPreset by rememberSaveable { mutableStateOf(false) }
+    // Leaving bedtime ends any sleep sound (it also stops by itself when the sleep timer ends).
+    DisposableEffect(sounds) { onDispose { sounds.stop() } }
 
     // Keep the current step in view as the child moves through the routine.
     LaunchedEffect(current, steps?.size) {
@@ -90,6 +105,7 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
     }
 
     ChildTheme(CalmPalette.LOW_LIGHT) {
+        if (showSounds) SleepSoundsSheet(sounds, onDismiss = { showSounds = false })
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(
                 Modifier
@@ -107,6 +123,25 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
                         ) { Text(stringResource(R.string.bedtime_start_again)) }
                     }
                     FilledTonalButton(onClick = onExit, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_close)) }
+                }
+                if (state.sensory.soundsEnabled) {
+                    val playingNow = sounds.current
+                    OutlinedButton(
+                        onClick = {
+                            // Bedtime sounds default to stopping by themselves after 30 minutes; a grown-up can change it.
+                            if (!timerPreset && sounds.timerMinutes == 0) sounds.setSleepTimer(30)
+                            timerPreset = true
+                            showSounds = true
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp),
+                    ) {
+                        Text(
+                            if (playingNow == null) stringResource(R.string.sleep_sounds_open)
+                            else stringResource(R.string.sleep_sounds_open_playing, stringResource(playingNow.labelRes)),
+                        )
+                    }
                 }
                 if (steps == null) return@Column
                 if (steps.isEmpty()) {
@@ -230,6 +265,33 @@ fun BedtimeScreen(container: AppContainer, state: AppState.Ready, onExit: () -> 
                     ) { Text(stringResource(R.string.action_read_to_me)) }
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SleepSoundsSheet(player: CalmSoundPlayer, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, bottom = navBarsBottomPadding()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                stringResource(R.string.sleep_sounds_title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            CalmSoundsPanel(player = player, soundsEnabled = true, modifier = Modifier.fillMaxWidth())
+            FilledTonalButton(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp),
+            ) { Text(stringResource(R.string.action_close)) }
         }
     }
 }

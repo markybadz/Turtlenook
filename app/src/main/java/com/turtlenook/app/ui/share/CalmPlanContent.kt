@@ -53,7 +53,10 @@ object CalmPlanContent {
                 "Lower noise and light, and reduce the number of people nearby.",
                 "Offer a quiet space or one of the things above. Let $name choose.",
                 "Don't insist on eye contact, talking, breathing or touch.",
-                "Give time to recover. Reconnect gently afterwards. Please never punish a meltdown.",
+                "Please avoid raising your voice, arguing, bargaining, long instructions or holding $name. These can make it bigger.",
+                "$name may shut down instead: go quiet, stop answering or hide. Treat this the same way, with space and patience.",
+                "Give time to recover with no new demands. Reconnect gently afterwards. Please never punish a meltdown.",
+                "Please tell the parent what happened just before, so together you can spot patterns.",
                 "If anyone is in danger, follow your school's safety procedures and contact the parent.",
             ),
         )

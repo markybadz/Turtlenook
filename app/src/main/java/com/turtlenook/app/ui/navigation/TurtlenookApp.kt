@@ -270,7 +270,12 @@ fun TurtlenookApp(container: AppContainer) {
             ActivityScreen(
                 onSpeak = if (s.sensory.readAloud) { text -> container.speaker.speak(text) } else null,
                 quiet = container.speaker.quiet,
-                onQuietChange = { container.speaker.setQuiet(it) },
+                onQuietChange = {
+                    container.speaker.setQuiet(it)
+                    // "Make it quieter" hushes everything: a calming sound fades out too (it can be picked again).
+                    if (it) container.calmSounds.stop()
+                },
+                soundPlayer = container.calmSounds,
                 videos = videos,
                 loading = !loaded,
                 dim = dim,

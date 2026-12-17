@@ -12,6 +12,7 @@ import com.turtlenook.app.data.repository.PinLockoutStore
 import com.turtlenook.app.data.repository.RoutineRepository
 import com.turtlenook.app.data.repository.NeedRepository
 import com.turtlenook.app.ui.components.Speaker
+import com.turtlenook.app.ui.calm.CalmSoundPlayer
 import com.turtlenook.app.data.repository.SessionStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,9 @@ class AppContainer(app: Application) {
 
     /** Created on first use, so the voice engine only starts if a feature needs it. */
     val speaker by lazy { Speaker(app) }
+
+    /** Calming sounds (rain, waves...). One player for the whole app so sounds never overlap. */
+    val calmSounds by lazy { CalmSoundPlayer(app) }
 
     /** Set when the app is opened from the "Calm now" shortcut; the nav host consumes it. */
     val openCalmRequest = kotlinx.coroutines.flow.MutableStateFlow(false)
