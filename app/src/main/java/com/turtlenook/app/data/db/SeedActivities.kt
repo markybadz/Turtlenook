@@ -49,9 +49,10 @@ object SeedActivities {
         ),
         Seed(
             "soft_sound", "Soft sound",
-            "Listen to a soft, steady sound.",
-            "Plays a gentle, steady 'whoosh' generated on the phone. It only works when you turn on " +
-                "sounds in Sensory settings. Start at a low volume.",
+            "Listen to a soft sound, if you want one.",
+            "Rain, ocean waves, a soft whoosh or wind chimes, all made on the phone (no downloads). " +
+                "Each starts very quietly, has three loudness steps and an optional stop timer. " +
+                "It only works when you turn on sounds in Sensory settings.",
             "🌊", C.MUSIC, K.SOFT_SOUND,
         ),
         Seed(

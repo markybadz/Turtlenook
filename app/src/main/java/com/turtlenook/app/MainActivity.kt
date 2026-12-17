@@ -16,6 +16,12 @@ class MainActivity : ComponentActivity() {
         setContent { TurtlenookApp(container) }
     }
 
+    override fun onDestroy() {
+        // Closing the app ends any calming sound; a screen rotation does not.
+        if (isFinishing) (application as TurtlenookApplication).container.calmSounds.stop()
+        super.onDestroy()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleShortcut(intent)
