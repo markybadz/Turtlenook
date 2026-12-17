@@ -50,6 +50,7 @@ fun navBarsBottomPadding(extra: Dp = ListBreathingRoom): Dp =
  * Safe-area padding for the top and sides only. Use on screens whose scrolling content draws
  * under the navigation bar and adds [navBarsBottomPadding] itself.
  */
+@Composable
 fun Modifier.safeTopAndSidesPadding(): Modifier =
     windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
 
