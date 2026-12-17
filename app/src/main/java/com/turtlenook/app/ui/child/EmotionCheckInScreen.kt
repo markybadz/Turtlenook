@@ -41,6 +41,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
+import com.turtlenook.app.R
+import com.turtlenook.app.domain.displayName
+import com.turtlenook.app.ui.components.ListBreathingRoom
+import com.turtlenook.app.ui.components.labelRes
+import com.turtlenook.app.ui.components.promptRes
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.turtlenook.app.AppContainer
@@ -101,12 +109,13 @@ fun EmotionCheckInScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (parentAssisted) "How is $childName feeling?" else "How do you feel?",
+                    if (parentAssisted) stringResource(R.string.checkin_title_parent, displayName(childName))
+                    else stringResource(R.string.checkin_title_child),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onClose, modifier = Modifier.size(56.dp)) {
-                    Icon(Icons.Filled.Close, contentDescription = "Close")
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
                 }
             }
 
@@ -127,12 +136,14 @@ fun EmotionCheckInScreen(
             } else {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
-                    contentPadding = PaddingValues(vertical = 12.dp),
+                    contentPadding = PaddingValues(top = 12.dp, bottom = ListBreathingRoom),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.weight(1f),
                 ) {
                     items(Emotion.entries) { e ->
+                        val prompt = stringResource(e.promptRes())
+                        val isChosen = e == chosen
                         Card(
                             onClick = {
                                 chosen = e
@@ -142,7 +153,10 @@ fun EmotionCheckInScreen(
                             colors = CardDefaults.cardColors(containerColor = e.tint(), contentColor = androidx.compose.ui.graphics.Color(0xFF263033)),
                             modifier = Modifier
                                 .aspectRatio(1.05f)
-                                .semantics(mergeDescendants = true) { contentDescription = e.childPrompt },
+                                .semantics(mergeDescendants = true) {
+                                    contentDescription = prompt
+                                    selected = isChosen
+                                },
                         ) {
                             Column(
                                 Modifier
@@ -152,7 +166,7 @@ fun EmotionCheckInScreen(
                                 verticalArrangement = Arrangement.Center,
                             ) {
                                 FeelingFace(e, Modifier.size(72.dp))
-                                Text(e.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+                                Text(stringResource(e.labelRes()), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
                             }
                         }
                     }
@@ -184,25 +198,25 @@ private fun ParentDetails(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             FeelingFace(emotion, Modifier.size(64.dp))
-            Text(emotion.label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 12.dp))
+            Text(stringResource(emotion.labelRes()), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 12.dp))
         }
-        Text("How big is the feeling? (optional)", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.checkin_size_question), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FeelingSize.entries.forEach { s ->
-                FilterChip(selected = size == s, onClick = { onSize(if (size == s) null else s) }, label = { Text(s.label) })
+                FilterChip(selected = size == s, onClick = { onSize(if (size == s) null else s) }, label = { Text(stringResource(s.labelRes())) }, modifier = Modifier.heightIn(min = 48.dp))
             }
         }
         OutlinedTextField(
             value = note,
             onValueChange = onNote,
-            label = { Text("Short note (optional)") },
-            placeholder = { Text("e.g. after school, noisy bus") },
+            label = { Text(stringResource(R.string.checkin_note_label)) },
+            placeholder = { Text(stringResource(R.string.checkin_note_hint)) },
             modifier = Modifier.fillMaxWidth(),
             minLines = 2,
         )
         ErrorText(error)
-        Button(onClick = onSave, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Save check-in") }
-        OutlinedButton(onClick = onChange, modifier = Modifier.fillMaxWidth()) { Text("Pick a different feeling") }
+        Button(onClick = onSave, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.checkin_save)) }
+        OutlinedButton(onClick = onChange, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.checkin_change)) }
     }
 }
 
@@ -217,15 +231,22 @@ private fun Afterwards(emotion: Emotion, onCalm: () -> Unit, onDone: () -> Unit)
     ) {
         FeelingFace(emotion, Modifier.size(120.dp))
         Text(
-            "Thank you for telling me.\nIt is okay to feel ${emotion.label.lowercase()}.",
+            stringResource(R.string.checkin_thanks, stringResource(emotion.labelRes()).lowercase()),
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
         )
         if (emotion.offerCalm) {
             Button(onClick = onCalm, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
-                Text("Find something calming", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.checkin_find_calming), style = MaterialTheme.typography.titleMedium)
             }
         }
-        OutlinedButton(onClick = onDone, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Done") }
+        OutlinedButton(onClick = onDone, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.action_done)) }
     }
+}
+
+@StringRes
+private fun FeelingSize.labelRes(): Int = when (this) {
+    FeelingSize.LITTLE -> R.string.feeling_size_little
+    FeelingSize.MEDIUM -> R.string.feeling_size_medium
+    FeelingSize.BIG -> R.string.feeling_size_big
 }

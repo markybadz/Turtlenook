@@ -5,4 +5,142 @@
     <string name="tagline">Big Feelings. Small Steps. Better Days.</string>
     <string name="shortcut_calm_short">Calm now</string>
     <string name="shortcut_calm_long">Open Calm Mode now</string>
+
+    <!-- Shared actions and states -->
+    <string name="action_close">Close</string>
+    <string name="action_done">Done</string>
+    <string name="action_im_done">I\'m done</string>
+    <string name="action_ok">OK</string>
+    <string name="action_read_to_me">🔊  Read to me</string>
+    <string name="cd_back">Back</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+
+    <!-- Child home -->
+    <string name="home_greeting">Hi, %1$s</string>
+    <string name="home_help">🛟 Help</string>
+    <string name="home_grown_ups">Grown-ups</string>
+    <string name="home_calm">CALM</string>
+    <string name="home_calm_cd">Calm Mode. Tap to open a quiet, calming space.</string>
+    <string name="home_calm_hint">Tap when feelings get big</string>
+    <string name="home_tile_feelings">How I feel</string>
+    <string name="home_tile_calm_things">My calm things</string>
+    <string name="home_tile_needs">I need…</string>
+    <string name="home_tile_wait">Wait time</string>
+    <string name="home_tile_bedtime">Bedtime</string>
+
+    <!-- Calm Mode and My calm things -->
+    <string name="calm_title_safe">You are safe. Take your time.</string>
+    <string name="calm_title_my_things">My calm things</string>
+    <string name="calm_comfort_hint">🧸 %1$s can help too.</string>
+    <string name="calm_empty">No calming activities are switched on yet. A grown-up can add them in Parent Mode.</string>
+    <string name="calm_more_ideas">More ideas</string>
+    <string name="calm_exit_cd">I\'m done. Leave Calm Mode.</string>
+    <string name="calm_dimmer">🌙 Dimmer</string>
+    <string name="calm_dimmer_on">Dimmer on</string>
+    <string name="calm_feelings_question">How do you feel? (you can skip)</string>
+    <string name="calm_feelings_thanks">Thank you for telling me.</string>
+    <string name="calm_feelings_clear">Clear</string>
+    <string name="calm_feelings_skip">Skip</string>
+
+    <!-- Calming activity -->
+    <string name="activity_unavailable">This activity is not available.</string>
+    <string name="activity_something_else">Something else</string>
+    <string name="activity_take_your_time">Take as long as you need.</string>
+    <string name="activity_comfort_object">Go and get %1$s. Hold it close.</string>
+    <string name="activity_comfort_snack">You can have some %1$s.</string>
+    <string name="activity_video_error">That video could not play. A grown-up can check it.</string>
+    <string name="activity_quiet_turn_on">🔇 Make the app quiet</string>
+    <string name="activity_quiet_turn_off">🔊 Turn voice back on</string>
+    <string name="activity_quiet_is_on">Quiet is on</string>
+    <string name="breathe_in">Breathe in…</string>
+    <string name="breathe_hold">Hold…</string>
+    <string name="breathe_out">Breathe out…</string>
+    <string name="breathe_or_watch">or just watch</string>
+    <string name="breathe_bubble_cd">A bubble slowly getting bigger and smaller</string>
+    <string name="breathe_bubble_still_cd">A still bubble. The words change slowly.</string>
+    <string name="glitter_cd">Glitter jar. Tap to shake it.</string>
+    <string name="trace_eight_cd">A loop shaped like a sideways number eight, with a dot moving slowly around it</string>
+    <string name="sound_off">Sounds are switched off. A grown-up can turn them on.</string>
+    <string name="sound_play">Play soft sound</string>
+    <string name="sound_stop">Stop the sound</string>
+    <string name="sound_starts_quiet">It starts very quietly.</string>
+    <string name="video_time_finished">Video time is finished for now.</string>
+    <string name="video_pick_else">You can pick something else.</string>
+    <string name="video_play_title">▶  %1$s</string>
+    <string name="video_playing_cd">Playing %1$s</string>
+    <string name="video_time_left_cd">Video time left</string>
+    <string name="video_almost_finish">Almost time to finish</string>
+    <string name="video_close">✕  Close video</string>
+
+    <!-- Wait time -->
+    <string name="wait_title">Wait time</string>
+    <string name="wait_question">How long is the wait?</string>
+    <plurals name="wait_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="wait_about_minutes">
+        <item quantity="one">About %1$d minute</item>
+        <item quantity="other">About %1$d minutes</item>
+    </plurals>
+    <string name="wait_almost">Almost there</string>
+    <string name="wait_paused">⏸ Paused</string>
+    <string name="wait_pause">⏸ Pause</string>
+    <string name="wait_resume">▶ Keep going</string>
+    <string name="wait_change">Change time</string>
+    <string name="wait_over">The wait is over.</string>
+    <string name="wait_timer_cd">Wait timer, %1$s left</string>
+    <string name="wait_timer_cd_paused">Wait timer paused, %1$s left</string>
+
+    <!-- Bedtime -->
+    <string name="bedtime_title">Bedtime</string>
+    <string name="bedtime_empty">A grown-up can set up the bedtime steps.</string>
+    <string name="bedtime_goodnight">Goodnight, %1$s.</string>
+    <string name="bedtime_all_done">All the steps are done.</string>
+    <string name="bedtime_back_step">Back a step</string>
+    <string name="bedtime_done_step">Done: %1$s</string>
+    <string name="bedtime_done_last">Done: %1$s (last one)</string>
+    <string name="bedtime_badge_done">Done</string>
+    <string name="bedtime_badge_now">Now</string>
+    <string name="bedtime_step_cd">Step %1$d: %2$s</string>
+    <string name="bedtime_step_cd_now">Step %1$d: %2$s, now</string>
+    <string name="bedtime_step_cd_done">Step %1$d: %2$s, done</string>
+
+    <!-- I need... board -->
+    <string name="needs_title">I need…</string>
+    <string name="needs_empty">A grown-up can set up the buttons.</string>
+    <string name="needs_chosen">I picked this</string>
+    <string name="needs_say_again">🔊  Say it again</string>
+    <string name="needs_back">Back to buttons</string>
+
+    <!-- Feelings check-in -->
+    <string name="checkin_title_child">How do you feel?</string>
+    <string name="checkin_title_parent">How is %1$s feeling?</string>
+    <string name="checkin_size_question">How big is the feeling? (optional)</string>
+    <string name="checkin_note_label">Short note (optional)</string>
+    <string name="checkin_note_hint">e.g. after school, noisy bus</string>
+    <string name="checkin_save">Save check-in</string>
+    <string name="checkin_change">Pick a different feeling</string>
+    <string name="checkin_thanks">Thank you for telling me.\nIt is okay to feel %1$s.</string>
+    <string name="checkin_find_calming">Find something calming</string>
+    <string name="feeling_happy">Happy</string>
+    <string name="feeling_calm">Calm</string>
+    <string name="feeling_sad">Sad</string>
+    <string name="feeling_angry">Angry</string>
+    <string name="feeling_scared">Scared</string>
+    <string name="feeling_frustrated">Frustrated</string>
+    <string name="feeling_tired">Tired</string>
+    <string name="feeling_overwhelmed">Overwhelmed</string>
+    <string name="feeling_prompt_happy">I feel happy</string>
+    <string name="feeling_prompt_calm">I feel calm</string>
+    <string name="feeling_prompt_sad">I feel sad</string>
+    <string name="feeling_prompt_angry">I feel angry</string>
+    <string name="feeling_prompt_scared">I feel scared</string>
+    <string name="feeling_prompt_frustrated">I feel frustrated</string>
+    <string name="feeling_prompt_tired">I feel tired</string>
+    <string name="feeling_prompt_overwhelmed">It is too much</string>
+    <string name="feeling_size_little">A little</string>
+    <string name="feeling_size_medium">Medium</string>
+    <string name="feeling_size_big">A lot</string>
 </resources>

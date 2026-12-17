@@ -1,21 +1,34 @@
 package com.turtlenook.app.ui.calm
 
 import android.app.Activity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
+import com.turtlenook.app.R
+import com.turtlenook.app.ui.components.CalmToolkitGrid
+import com.turtlenook.app.ui.components.DimOverlay
+import com.turtlenook.app.ui.components.promptRes
+import com.turtlenook.app.ui.components.safeTopAndSidesPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -52,12 +65,9 @@ import com.turtlenook.app.domain.CalmPalette
 import com.turtlenook.app.domain.Emotion
 import com.turtlenook.app.domain.InteractiveKind
 import com.turtlenook.app.domain.SelectedBy
-import com.turtlenook.app.ui.components.BigTile
-import com.turtlenook.app.ui.components.EmojiIcon
 import com.turtlenook.app.ui.components.FeelingFace
 import com.turtlenook.app.ui.navigation.AppState
 import com.turtlenook.app.ui.theme.ChildTheme
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Hides the status/navigation bars and keeps the screen on while Calm Mode is open. */
@@ -113,7 +123,8 @@ fun CalmModeScreen(
     val sensory = state.sensory
     val child = state.child
     var dim by rememberSaveable { mutableStateOf(sensory.quietModeDefault) }
-    var thanked by remember { mutableStateOf<Emotion?>(null) }
+    var picked by rememberSaveable { mutableStateOf<Emotion?>(null) }
+    var skippedFeelings by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(showAll) }
     val scope = rememberCoroutineScope()
 
@@ -121,37 +132,30 @@ fun CalmModeScreen(
     val plan by remember(child.id) { container.activityRepository.observePlan(child.id) }
         .collectAsState(initial = null)
 
-    LaunchedEffect(thanked) {
-        if (thanked != null) {
-            delay(2_500); thanked = null
-        }
-    }
-
     if (!showAll) ImmersiveCalmWindow()
 
     val palette = if (dim) CalmPalette.LOW_LIGHT else CalmPalette.fromKey(sensory.palette)
     ChildTheme(palette) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+          Box(Modifier.fillMaxSize()) {
             Column(
                 Modifier
                     .fillMaxSize()
-                    .safeDrawingPadding()
-                    .padding(16.dp)
+                    .safeTopAndSidesPadding()
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp)
             ) {
                 // Top bar: exit is always visible and large. Dim toggle next to it.
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(
-                        onClick = { dim = !dim },
-                        modifier = Modifier.heightIn(min = 56.dp),
-                    ) { Text(if (dim) "☀️ Brighter" else "🌙 Dimmer") }
+                    DimmerToggle(dim) { dim = it }
                     Box(Modifier.weight(1f))
+                    val exitCd = stringResource(R.string.calm_exit_cd)
                     FilledTonalButton(
                         onClick = onExit,
                         shape = CircleShape,
                         modifier = Modifier
                             .heightIn(min = 56.dp)
-                            .semantics { contentDescription = "I'm done. Leave Calm Mode." },
-                    ) { Text("I'm done") }
+                            .semantics { contentDescription = exitCd },
+                    ) { Text(stringResource(R.string.action_im_done)) }
                 }
 
                 val p = plan
@@ -160,96 +164,164 @@ fun CalmModeScreen(
                 val limit = if (dim) 4 else 6
                 val shown = if (expanded) activities else activities.take(limit)
 
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    contentPadding = PaddingValues(vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                CalmToolkitGrid(
+                    activities = shown,
+                    onPick = { onActivity(it.id, dim) },
                     modifier = Modifier.weight(1f),
-                ) {
-                    item(span = { GridItemSpan(2) }) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                if (showAll) "My calm things" else "You are safe. Take your time.",
-                                style = MaterialTheme.typography.headlineSmall,
-                                textAlign = TextAlign.Center,
-                            )
-                            if (child.comfortObject.isNotBlank() && !dim) {
-                                Text(
-                                    "🧸 ${child.comfortObject} can help too.",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    modifier = Modifier.padding(top = 6.dp),
-                                )
-                            }
-                        }
-                    }
-                    if (sensory.showFeelingsInCalm && !dim && !showAll) {
+                    header = {
                         item(span = { GridItemSpan(2) }) {
-                            FeelingsStrip(thanked) { e ->
-                                scope.launch {
-                                    container.emotionRepository.record(child.id, e, null, SelectedBy.CHILD)
-                                    thanked = e
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    stringResource(if (showAll) R.string.calm_title_my_things else R.string.calm_title_safe),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    textAlign = TextAlign.Center,
+                                )
+                                if (child.comfortObject.isNotBlank() && !dim) {
+                                    Text(
+                                        stringResource(R.string.calm_comfort_hint, child.comfortObject),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        modifier = Modifier.padding(top = 6.dp),
+                                    )
                                 }
                             }
                         }
-                    }
-                    if (activities.isEmpty()) {
-                        item(span = { GridItemSpan(2) }) {
-                            Text(
-                                "No calming activities are switched on yet. A grown-up can add them in Parent Mode.",
-                                style = MaterialTheme.typography.bodyLarge,
-                                textAlign = TextAlign.Center,
-                            )
+                        if (sensory.showFeelingsInCalm && !dim && !showAll && !skippedFeelings) {
+                            item(span = { GridItemSpan(2) }) {
+                                FeelingsStrip(
+                                    picked = picked,
+                                    onPick = { e ->
+                                        if (e != picked) {
+                                            picked = e
+                                            scope.launch { container.emotionRepository.record(child.id, e, null, SelectedBy.CHILD) }
+                                        }
+                                    },
+                                    onClear = { picked = null },
+                                    onSkip = { skippedFeelings = true },
+                                )
+                            }
                         }
-                    }
-                    items(shown, key = { it.id }) { a ->
-                        BigTile(label = a.title, onClick = { onActivity(a.id, dim) }) { EmojiIcon(a.emoji, size = 48) }
-                    }
-                    if (!expanded && activities.size > limit) {
-                        item(span = { GridItemSpan(2) }) {
-                            OutlinedButton(
-                                onClick = { expanded = true },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 56.dp),
-                            ) { Text("More ideas") }
+                        if (activities.isEmpty()) {
+                            item(span = { GridItemSpan(2) }) {
+                                Text(
+                                    stringResource(R.string.calm_empty),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
                         }
-                    }
-                }
+                    },
+                    footer = {
+                        if (!expanded && activities.size > limit) {
+                            item(span = { GridItemSpan(2) }) {
+                                OutlinedButton(
+                                    onClick = { expanded = true },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 56.dp),
+                                ) { Text(stringResource(R.string.calm_more_ideas)) }
+                            }
+                        }
+                    },
+                )
             }
+            DimOverlay(dim)
+          }
         }
     }
 }
 
-/** Optional one-row feelings picker inside Calm Mode. Choosing is never required. */
+/**
+ * "Dimmer" switch. Off: moon + "Dimmer". On: tick + "Dimmer on", filled, so the state is shown by
+ * an icon and words as well as colour. Tapping again turns it off.
+ */
 @Composable
-private fun FeelingsStrip(thanked: Emotion?, onPick: (Emotion) -> Unit) {
+internal fun DimmerToggle(dim: Boolean, onChange: (Boolean) -> Unit) {
+    val stateText = stringResource(if (dim) R.string.state_on else R.string.state_off)
+    val toggleModifier = Modifier
+        .heightIn(min = 56.dp)
+        .semantics {
+            role = Role.Switch
+            stateDescription = stateText
+        }
+    if (dim) {
+        FilledTonalButton(onClick = { onChange(false) }, modifier = toggleModifier) {
+            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(stringResource(R.string.calm_dimmer_on), modifier = Modifier.padding(start = 6.dp))
+        }
+    } else {
+        TextButton(onClick = { onChange(true) }, modifier = toggleModifier) {
+            Text(stringResource(R.string.calm_dimmer))
+        }
+    }
+}
+
+/** Calm Mode's feelings strip, in this order: upset-type feelings first, then calm. */
+private val CalmFeelings = listOf(
+    Emotion.OVERWHELMED, Emotion.ANGRY, Emotion.SCARED, Emotion.SAD, Emotion.FRUSTRATED, Emotion.TIRED, Emotion.CALM,
+)
+
+/**
+ * Optional feelings picker inside Calm Mode. Choosing is never required: "Skip" hides it, "Clear"
+ * un-picks. Each face is at least 52dp, and the chosen one gets a ring plus a tick badge.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FeelingsStrip(picked: Emotion?, onPick: (Emotion) -> Unit, onClear: () -> Unit, onSkip: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Text(
-            if (thanked != null) "Thank you for telling me." else "How do you feel? (you can skip)",
+            stringResource(if (picked != null) R.string.calm_feelings_thanks else R.string.calm_feelings_question),
             style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
         )
-        // Upset-type feelings first: these are most likely in Calm Mode.
-        val order = listOf(Emotion.OVERWHELMED, Emotion.ANGRY, Emotion.SCARED, Emotion.SAD, Emotion.FRUSTRATED, Emotion.TIRED)
-        Row(
+        FlowRow(
             Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            order.forEach { e ->
+            CalmFeelings.forEach { e ->
+                val selected = e == picked
+                val label = stringResource(e.promptRes())
                 Box(
                     Modifier
-                        .size(48.dp)
-                        .semantics { contentDescription = e.childPrompt },
+                        .size(52.dp)
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onPick(e) })
+                        .semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center,
                 ) {
-                    FilledTonalButton(
-                        onClick = { onPick(e) },
-                        shape = CircleShape,
-                        contentPadding = PaddingValues(2.dp),
-                        modifier = Modifier.fillMaxSize(),
-                    ) { FeelingFace(e, Modifier.fillMaxSize()) }
+                    FeelingFace(
+                        e,
+                        Modifier
+                            .fillMaxSize()
+                            .padding(if (selected) 0.dp else 4.dp)
+                            .then(
+                                if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                                else Modifier
+                            ),
+                    )
+                    if (selected) {
+                        Icon(
+                            Icons.Filled.CheckCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(20.dp)
+                                .background(MaterialTheme.colorScheme.surface, CircleShape),
+                        )
+                    }
                 }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (picked != null) {
+                TextButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.calm_feelings_clear))
+                }
+            }
+            TextButton(onClick = onSkip, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.calm_feelings_skip))
             }
         }
     }

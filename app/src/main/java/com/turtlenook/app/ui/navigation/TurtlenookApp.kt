@@ -267,6 +267,8 @@ fun TurtlenookApp(container: AppContainer) {
             DisposableEffect(Unit) { onDispose { if (s.sensory.readAloud) container.speaker.stop() } }
             ActivityScreen(
                 onSpeak = if (s.sensory.readAloud) { text -> container.speaker.speak(text) } else null,
+                quiet = container.speaker.quiet,
+                onQuietChange = { container.speaker.setQuiet(it) },
                 videos = videos,
                 loading = !loaded,
                 dim = dim,

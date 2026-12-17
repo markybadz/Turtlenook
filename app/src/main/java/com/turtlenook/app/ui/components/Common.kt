@@ -30,6 +30,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.res.stringResource
+import com.turtlenook.app.R
 
 /** Animal avatars a child can pick. Stored as the emoji itself. No photos are ever collected. */
 val Avatars = listOf("🐢", "🐱", "🐶", "🦊", "🐼", "🐰", "🦉", "🐳", "🦕", "🐝", "🐧", "🦁")
@@ -48,7 +50,7 @@ fun CalmTopBar(title: String, onBack: (() -> Unit)?, actions: @Composable () -> 
         navigationIcon = {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                 }
             }
         },
