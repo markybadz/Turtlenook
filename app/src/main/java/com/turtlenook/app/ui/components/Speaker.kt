@@ -21,11 +21,11 @@ class Speaker(context: Context) : TextToSpeech.OnInitListener {
      * "Make it quieter": while true the app's own voice stays silent everywhere. Reversible, and
      * Compose state so every screen sees the change at once. Lasts until the app is closed.
      */
-    var quiet: Boolean by mutableStateOf(false)
-        private set
+    private var quietState: Boolean by mutableStateOf(false)
+    val quiet: Boolean get() = quietState
 
     fun setQuiet(on: Boolean) {
-        quiet = on
+        quietState = on
         if (on) stop()
     }
 
