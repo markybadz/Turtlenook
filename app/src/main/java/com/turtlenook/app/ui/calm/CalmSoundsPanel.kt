@@ -99,7 +99,7 @@ fun CalmSoundsPanel(
         SectionLabel(stringResource(R.string.sound_how_loud))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), modifier = Modifier.fillMaxWidth()) {
             SoundLevel.entries.forEach { lvl ->
-                ChoiceChip(stringResource(lvl.labelRes), selected = player.level == lvl) { player.setLevel(lvl) }
+                ChoiceChip(stringResource(lvl.labelRes), selected = player.level == lvl) { player.changeLevel(lvl) }
             }
         }
 

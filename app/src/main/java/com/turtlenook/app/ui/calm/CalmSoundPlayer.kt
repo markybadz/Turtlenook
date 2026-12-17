@@ -118,7 +118,7 @@ class CalmSoundPlayer(context: Context) {
         if (timerMinutes > 0) startTimer(timerMinutes)
     }
 
-    fun setLevel(newLevel: SoundLevel) {
+    fun changeLevel(newLevel: SoundLevel) {
         level = newLevel
         if (!fadingOut) targetGain = newLevel.gain
     }
