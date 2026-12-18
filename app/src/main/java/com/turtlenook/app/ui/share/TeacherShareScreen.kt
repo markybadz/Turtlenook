@@ -1,5 +1,8 @@
 package com.turtlenook.app.ui.share
 
+import com.turtlenook.app.domain.displayName
+import com.turtlenook.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,7 +55,7 @@ fun TeacherShareScreen(container: AppContainer, state: AppState.Ready, onBack: (
     val scope = rememberCoroutineScope()
     val sections = CalmPlanContent.build(child, state.sensory, visibleActivities(plan, state.sensory), note, includeNotes)
 
-    Scaffold(topBar = { CalmTopBar("Share calm plan", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.share_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -63,24 +66,23 @@ fun TeacherShareScreen(container: AppContainer, state: AppState.Ready, onBack: (
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Make a one-page PDF for ${child.nickname}'s teacher, therapist or carer, so everyone " +
-                    "uses the same calming plan. Only what you see below is included.",
+                stringResource(R.string.share_intro, displayName(child.nickname)),
                 style = MaterialTheme.typography.bodyMedium,
             )
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it.take(Validation.NOTE_MAX) },
-                label = { Text("Note for the teacher (optional)") },
+                label = { Text(stringResource(R.string.share_note_label)) },
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth(),
             )
             if (state.sensory.parentNotes.isNotBlank()) {
-                ToggleRow("Include my sensory notes", "Your private notes from Sensory settings.", includeNotes) { includeNotes = it }
+                ToggleRow(stringResource(R.string.share_include_notes), stringResource(R.string.share_include_notes_sub), includeNotes) { includeNotes = it }
             }
-            Text("Preview", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.share_preview), style = MaterialTheme.typography.titleMedium)
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${child.nickname}'s calm plan", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.share_plan_heading, displayName(child.nickname)), style = MaterialTheme.typography.titleLarge)
                     sections.forEach { s ->
                         Text(s.heading, style = MaterialTheme.typography.titleSmall)
                         s.lines.forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium) }
@@ -99,15 +101,19 @@ fun TeacherShareScreen(container: AppContainer, state: AppState.Ready, onBack: (
                     scope.launch {
                         try {
                             val file = withContext(Dispatchers.IO) { CalmPlanPdf.create(context, child.nickname, sections) }
-                            CalmPlanPdf.share(context, file, child.nickname)
+                            CalmPlanPdf.share(
+                                context, file,
+                                context.getString(R.string.share_plan_heading, displayName(child.nickname)),
+                                context.getString(R.string.share_chooser_plan),
+                            )
                         } catch (e: Exception) {
                             android.util.Log.e("CalmPlan", "PDF export failed", e)
-                            error = "Could not create the PDF. Please try again."
+                            error = context.getString(R.string.share_pdf_failed)
                         }
                         working = false
                     }
                 },
-            ) { Text(if (working) "Preparing…" else "Create PDF and share") }
+            ) { Text(stringResource(if (working) R.string.share_preparing else R.string.share_create)) }
         }
     }
 }

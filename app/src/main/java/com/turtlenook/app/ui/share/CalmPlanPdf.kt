@@ -85,9 +85,6 @@ object CalmPlanPdf {
         return file
     }
 
-    fun share(context: Context, file: File, childName: String) =
-        share(context, file, "$childName's calm plan", "Share calm plan")
-
     fun share(context: Context, file: File, subject: String, chooserTitle: String) {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val send = Intent(Intent.ACTION_SEND).apply {

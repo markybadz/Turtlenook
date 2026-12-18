@@ -1,5 +1,9 @@
 package com.turtlenook.app.ui.parent
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import com.turtlenook.app.R
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -61,7 +65,7 @@ fun FavouriteVideosSection(
             context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }.isSuccess
         if (!kept) {
-            error = "That video could not be added. Try one saved in your phone's own storage."
+            error = context.getString(R.string.videos_add_failed)
             return@rememberLauncherForActivityResult
         }
         scope.launch {
@@ -77,18 +81,18 @@ fun FavouriteVideosSection(
 
     SectionCard {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Favourite videos", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.videos_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                "For the \"Watch a video\" activity. Pick videos already saved on this phone; nothing is " +
-                    "downloaded or streamed. Turn the activity on in the calming activities list.",
+                stringResource(R.string.videos_intro),
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (videos.isEmpty()) {
-                Text("No videos yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.videos_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            val removeCd = stringResource(R.string.videos_remove_cd)
             videos.forEach { v ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("🎬 ${v.title}", Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.videos_item, v.title), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     TextButton(onClick = {
                         scope.launch {
                             when (val r = repo.removeVideo(childId, v)) {
@@ -96,7 +100,9 @@ fun FavouriteVideosSection(
                                 is Outcome.Error -> error = r.message
                             }
                         }
-                    }) { Text("Remove") }
+                    }, modifier = Modifier.semantics { contentDescription = removeCd.format(v.title) }) {
+                        Text(stringResource(R.string.videos_remove))
+                    }
                 }
             }
             if (videos.size < Validation.VIDEOS_MAX) {
@@ -105,29 +111,30 @@ fun FavouriteVideosSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
-                ) { Text("Add a video from this phone") }
+                ) { Text(stringResource(R.string.videos_add)) }
             }
             ErrorText(error)
-            Text("Time limit", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.videos_time_limit), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
             Text(
-                "A soft bar shows the time left, and the video stops gently when time is up.",
+                stringResource(R.string.videos_time_limit_sub),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            ChoiceRow(Validation.VIDEO_MINUTE_CHOICES, minutes.takeIf { it in Validation.VIDEO_MINUTE_CHOICES } ?: 0, { minuteLabel(it) }) {
+            ChoiceRow(Validation.VIDEO_MINUTE_CHOICES, minutes.takeIf { it in Validation.VIDEO_MINUTE_CHOICES } ?: 0, { minuteLabel(context, it) }) {
                 onMinutesChange(it)
             }
         }
     }
 }
 
-fun minuteLabel(minutes: Int): String = if (minutes == 0) "No limit" else "$minutes min"
+fun minuteLabel(context: Context, minutes: Int): String =
+    if (minutes == 0) context.getString(R.string.videos_no_limit) else context.getString(R.string.videos_minutes, minutes)
 
 private fun displayName(context: Context, uri: Uri): String =
     runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) c.getString(0) else null
         }
-    }.getOrNull()?.substringBeforeLast('.')?.ifBlank { null } ?: "Video"
+    }.getOrNull()?.substringBeforeLast('.')?.ifBlank { null } ?: context.getString(R.string.videos_default_title)
 
 private fun releaseQuietly(context: Context, uri: Uri) {
     runCatching { context.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }

@@ -1,5 +1,9 @@
 package com.turtlenook.app.ui.parent
 
+import com.turtlenook.app.domain.displayName
+import androidx.compose.ui.platform.LocalContext
+import com.turtlenook.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -75,6 +79,7 @@ fun ChildEditScreen(
     var saving by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val res = LocalContext.current.resources
 
     LaunchedEffect(childId) {
         if (childId != null && !loaded) {
@@ -86,14 +91,14 @@ fun ChildEditScreen(
                 comfort = c.comfortObject
                 snack = c.comfortSnack
             } else {
-                formError = "This profile could not be found."
+                formError = res.getString(R.string.child_not_found)
             }
             loaded = true
         }
     }
 
     val isNew = childId == null
-    Scaffold(topBar = { CalmTopBar(if (isNew) "Add your child" else "Edit profile", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(if (isNew) R.string.child_add_title else R.string.child_edit_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -105,14 +110,14 @@ fun ChildEditScreen(
         ) {
             if (isNew) {
                 Text(
-                    "Only a nickname is needed. You can change everything later.",
+                    stringResource(R.string.child_only_nickname),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
             OutlinedTextField(
                 value = nickname,
                 onValueChange = { nickname = it.take(Validation.NICKNAME_MAX + 5); nicknameError = null },
-                label = { Text("Nickname (what your child likes to be called)") },
+                label = { Text(stringResource(R.string.child_nickname_label)) },
                 singleLine = true,
                 isError = nicknameError != null,
                 modifier = Modifier.fillMaxWidth(),
@@ -121,7 +126,7 @@ fun ChildEditScreen(
             OutlinedTextField(
                 value = age,
                 onValueChange = { v -> age = v.filter { it.isDigit() }.take(2); ageError = null },
-                label = { Text("Age (optional)") },
+                label = { Text(stringResource(R.string.child_age_label)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 isError = ageError != null,
@@ -129,8 +134,9 @@ fun ChildEditScreen(
             )
             ErrorText(ageError)
 
-            Text("Pick a picture for your child", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.child_pick_avatar), style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val avatarCd = stringResource(R.string.child_avatar_cd)
                 Avatars.forEach { a ->
                     val sel = a == avatar
                     Surface(
@@ -140,7 +146,7 @@ fun ChildEditScreen(
                         border = if (sel) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
                         modifier = Modifier
                             .size(60.dp)
-                            .semantics { contentDescription = "Avatar $a"; selected = sel },
+                            .semantics { contentDescription = avatarCd.format(a); selected = sel },
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                             EmojiIcon(a, size = 30)
@@ -152,8 +158,8 @@ fun ChildEditScreen(
             OutlinedTextField(
                 value = comfort,
                 onValueChange = { comfort = it.take(Validation.COMFORT_MAX + 5); comfortError = null },
-                label = { Text("Favourite comfort thing (optional)") },
-                placeholder = { Text("e.g. Bunny, blue blanket") },
+                label = { Text(stringResource(R.string.child_comfort_label)) },
+                placeholder = { Text(stringResource(R.string.child_comfort_placeholder)) },
                 singleLine = true,
                 isError = comfortError != null,
                 modifier = Modifier.fillMaxWidth(),
@@ -162,9 +168,9 @@ fun ChildEditScreen(
             OutlinedTextField(
                 value = snack,
                 onValueChange = { snack = it.take(Validation.COMFORT_MAX + 5); snackError = null },
-                label = { Text("Comfort snack or drink (optional)") },
-                placeholder = { Text("e.g. apple slices, warm milk") },
-                supportingText = { Text("Shown in the Comfort snack activity, if you turn it on. Offer it as comfort, not a reward.") },
+                label = { Text(stringResource(R.string.child_snack_label)) },
+                placeholder = { Text(stringResource(R.string.child_snack_placeholder)) },
+                supportingText = { Text(stringResource(R.string.child_snack_support)) },
                 singleLine = true,
                 isError = snackError != null,
                 modifier = Modifier.fillMaxWidth(),
@@ -203,13 +209,13 @@ fun ChildEditScreen(
                         saving = false
                     }
                 },
-            ) { Text(if (isNew) "Save and continue" else "Save") }
+            ) { Text(stringResource(if (isNew) R.string.action_save_continue else R.string.action_save)) }
 
             if (!isNew) {
                 OutlinedButton(
                     onClick = { confirmDelete = true },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Delete this profile", color = MaterialTheme.colorScheme.error) }
+                ) { Text(stringResource(R.string.child_delete), color = MaterialTheme.colorScheme.error) }
             }
         }
     }
@@ -217,8 +223,8 @@ fun ChildEditScreen(
     if (confirmDelete && childId != null) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete $nickname's profile?") },
-            text = { Text("This removes the profile, sensory settings, calming plan and feelings history from this phone. It cannot be undone.") },
+            title = { Text(stringResource(R.string.child_delete_title, displayName(nickname))) },
+            text = { Text(stringResource(R.string.child_delete_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     scope.launch {
@@ -228,9 +234,9 @@ fun ChildEditScreen(
                         }
                         confirmDelete = false
                     }
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

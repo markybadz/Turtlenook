@@ -1,5 +1,11 @@
 package com.turtlenook.app.ui.parent
 
+import com.turtlenook.app.ui.components.navBarsBottomPadding
+import com.turtlenook.app.ui.components.labelRes
+import com.turtlenook.app.domain.displayName
+import androidx.annotation.StringRes
+import com.turtlenook.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
@@ -77,25 +83,25 @@ fun ActivityManagerScreen(
     }
 
     Scaffold(
-        topBar = { CalmTopBar("$childName's calming activities", onBack) },
+        topBar = { CalmTopBar(stringResource(R.string.acts_title, displayName(childName)), onBack) },
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAddCustom,
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text("Add my own") },
+                text = { Text(stringResource(R.string.acts_add_own)) },
             )
         },
     ) { padding ->
         LazyColumn(
-            Modifier.padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+            Modifier.padding(top = padding.calculateTopPadding()),
+            // Room for the floating button plus the navigation bar.
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = navBarsBottomPadding(extra = 96.dp)),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
                 Text(
-                    "Switch on what helps $childName. Activities at the top show first in Calm Mode. " +
-                        "Try new ones on a calm day first.",
+                    stringResource(R.string.acts_intro, displayName(childName)),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -124,19 +130,20 @@ fun ActivityManagerScreen(
 }
 
 /** Explains when a setting elsewhere hides or affects an activity. */
-private fun sensoryNote(item: PlanActivity, s: SensoryPreferenceEntity): String? {
+@StringRes
+private fun sensoryNote(item: PlanActivity, s: SensoryPreferenceEntity): Int? {
     val a = item.activity
     return when {
         a.category == ActivityCategory.BREATHING.name && !s.breathingEnabled ->
-            "Hidden: breathing is switched off in Sensory settings."
+            R.string.acts_note_breathing_off
         a.interactiveKind == InteractiveKind.SOFT_SOUND.name && !s.soundsEnabled ->
-            "Hidden: sounds are switched off in Sensory settings."
+            R.string.acts_note_sounds_off
         a.category == ActivityCategory.PRESSURE.name &&
             SensitivityLevel.fromKey(s.touchSensitivity) == SensitivityLevel.HIGH ->
-            "Your child is touch-sensitive. Some children still like firm pressure; watch how they respond."
+            R.string.acts_note_touch
         a.category == ActivityCategory.MUSIC.name &&
             SensitivityLevel.fromKey(s.soundSensitivity) == SensitivityLevel.HIGH ->
-            "Your child is sound-sensitive. Keep volume low or use headphones."
+            R.string.acts_note_sound
         else -> null
     }
 }
@@ -144,7 +151,7 @@ private fun sensoryNote(item: PlanActivity, s: SensoryPreferenceEntity): String?
 @Composable
 private fun ActivityRow(
     item: PlanActivity,
-    note: String?,
+    @StringRes note: Int?,
     showTip: Boolean,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
@@ -174,7 +181,7 @@ private fun ActivityRow(
                 ) {
                     Text(a.title, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        if (a.isBuiltIn) ActivityCategory.fromKey(a.category).label else "My own activity",
+                        if (a.isBuiltIn) stringResource(ActivityCategory.fromKey(a.category).labelRes()) else stringResource(R.string.acts_my_own),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -182,24 +189,24 @@ private fun ActivityRow(
             }
             Text(a.childText, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
             if (note != null) {
-                Text(note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(top = 4.dp))
+                Text(stringResource(note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(top = 4.dp))
             }
             if (showTip && a.parentTip.isNotBlank()) {
-                Text("Tip: ${a.parentTip}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
+                Text(stringResource(R.string.acts_tip, a.parentTip), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (a.parentTip.isNotBlank()) {
-                    TextButton(onClick = onTip) { Text(if (showTip) "Hide tip" else "Parent tip") }
+                    TextButton(onClick = onTip) { Text(stringResource(if (showTip) R.string.acts_hide_tip else R.string.acts_show_tip)) }
                 }
                 if (onEdit != null) {
-                    IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, contentDescription = "Edit ${a.title}") }
+                    IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.acts_edit_cd, a.title)) }
                 }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
                     IconButton(onClick = { onMove(-1) }, enabled = canMoveUp) {
-                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Move ${a.title} up")
+                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.acts_move_up_cd, a.title))
                     }
                     IconButton(onClick = { onMove(1) }, enabled = canMoveDown) {
-                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Move ${a.title} down")
+                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.acts_move_down_cd, a.title))
                     }
                 }
             }

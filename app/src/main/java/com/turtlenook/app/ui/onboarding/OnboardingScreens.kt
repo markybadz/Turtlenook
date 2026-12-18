@@ -1,5 +1,7 @@
 package com.turtlenook.app.ui.onboarding
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,7 +43,6 @@ import com.turtlenook.app.ui.components.EmojiIcon
 import com.turtlenook.app.ui.components.ErrorText
 import com.turtlenook.app.ui.components.SectionCard
 import kotlinx.coroutines.launch
-import androidx.compose.foundation.clickable
 
 /** Shown once. Explains what Turtlenook is and is not, and asks for the parent's agreement. */
 @Composable
@@ -71,29 +72,28 @@ fun WelcomeScreen(onContinue: () -> Unit) {
                 textAlign = TextAlign.Center,
             )
             Text(
-                "A calm, simple space to help your child name feelings and find what helps them feel " +
-                    "better, set up by you around your child's own sensory needs.",
+                stringResource(R.string.welcome_intro),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Before you start, please read", style = MaterialTheme.typography.titleMedium)
-                    Text(DISCLAIMER, style = MaterialTheme.typography.bodyMedium)
-                    Text(PRIVACY_SUMMARY, style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.welcome_read_first), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.disclaimer), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.privacy_summary), style = MaterialTheme.typography.bodyMedium)
                 }
             }
             Row(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .clickable { agreed = !agreed },
+                    // One TalkBack stop that reads the sentence and says "checkbox, ticked/not ticked".
+                    .toggleable(value = agreed, role = Role.Checkbox, onValueChange = { agreed = it }),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Checkbox(checked = agreed, onCheckedChange = { agreed = it })
+                Checkbox(checked = agreed, onCheckedChange = null)
                 Text(
-                    "I am the parent or legal guardian, I am setting this up for my child, and I understand " +
-                        "this app is a support tool, not medical care.",
+                    stringResource(R.string.welcome_consent),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -103,7 +103,7 @@ fun WelcomeScreen(onContinue: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp),
-            ) { Text("Continue") }
+            ) { Text(stringResource(R.string.action_continue)) }
         }
     }
 }
@@ -121,7 +121,7 @@ fun ParentSetupScreen(container: AppContainer, onDone: () -> Unit, onBack: () ->
     var saving by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    Scaffold(topBar = { CalmTopBar("Set up Parent Mode", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.setup_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -132,14 +132,13 @@ fun ParentSetupScreen(container: AppContainer, onDone: () -> Unit, onBack: () ->
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Parent Mode is where you set up your child's profile and calming activities. " +
-                    "A PIN keeps it separate from Child Mode.",
+                stringResource(R.string.setup_intro),
                 style = MaterialTheme.typography.bodyLarge,
             )
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(Validation.PARENT_NAME_MAX + 5); nameError = null },
-                label = { Text("Your first name or nickname") },
+                label = { Text(stringResource(R.string.setup_name_label)) },
                 singleLine = true,
                 isError = nameError != null,
                 modifier = Modifier.fillMaxWidth(),
@@ -148,7 +147,7 @@ fun ParentSetupScreen(container: AppContainer, onDone: () -> Unit, onBack: () ->
             OutlinedTextField(
                 value = pin,
                 onValueChange = { v -> pin = v.filter { it.isDigit() }.take(Validation.PIN_MAX); pinError = null },
-                label = { Text("Choose a 4–6 digit PIN") },
+                label = { Text(stringResource(R.string.setup_pin_label)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -159,7 +158,7 @@ fun ParentSetupScreen(container: AppContainer, onDone: () -> Unit, onBack: () ->
             OutlinedTextField(
                 value = confirm,
                 onValueChange = { v -> confirm = v.filter { it.isDigit() }.take(Validation.PIN_MAX); confirmError = null },
-                label = { Text("Type the PIN again") },
+                label = { Text(stringResource(R.string.setup_pin_again)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -168,8 +167,7 @@ fun ParentSetupScreen(container: AppContainer, onDone: () -> Unit, onBack: () ->
             )
             ErrorText(confirmError)
             Text(
-                "Tip: choose a PIN your child does not know. If you forget it, you can reset the app, " +
-                    "which erases the data on this phone.",
+                stringResource(R.string.setup_pin_tip),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -194,19 +192,7 @@ fun ParentSetupScreen(container: AppContainer, onDone: () -> Unit, onBack: () ->
                         saving = false
                     }
                 },
-            ) { Text(if (saving) "Saving…" else "Save and continue") }
+            ) { Text(stringResource(if (saving) R.string.action_saving else R.string.action_save_continue)) }
         }
     }
 }
-
-const val DISCLAIMER =
-    "This app is a supportive tool for families. It is not a medical device and does not diagnose, " +
-        "treat, cure or prevent any condition. It does not replace advice or care from doctors, " +
-        "psychologists, occupational therapists or other professionals. Every child is different: " +
-        "choose activities that suit your child and never force any exercise. " +
-        "If anyone is in danger or seriously hurt, call your local emergency number (911 in the Philippines)."
-
-const val PRIVACY_SUMMARY =
-    "Privacy: everything you enter stays on this phone. The app has no ads, no accounts in the cloud, " +
-        "no chat and no public profiles, and it does not use the internet. We only ask for a nickname, " +
-        "never your child's full name or photo."

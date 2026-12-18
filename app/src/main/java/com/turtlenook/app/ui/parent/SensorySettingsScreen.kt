@@ -1,5 +1,10 @@
 package com.turtlenook.app.ui.parent
 
+import com.turtlenook.app.ui.components.labelRes
+import com.turtlenook.app.domain.displayName
+import androidx.compose.ui.platform.LocalContext
+import com.turtlenook.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.imePadding
@@ -58,10 +63,11 @@ fun SensorySettingsScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val res = LocalContext.current.resources
 
     LaunchedEffect(childId) { pref = container.childRepository.getSensory(childId) }
 
-    Scaffold(topBar = { CalmTopBar("$childName's sensory settings", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.sensory_title, displayName(childName)), onBack) }) { padding ->
         val p = pref
         if (p == null) return@Scaffold
         Column(
@@ -75,15 +81,14 @@ fun SensorySettingsScreen(
         ) {
             if (isFirstSetup) {
                 Text(
-                    "Every child is different. Tell us a little about $childName so Calm Mode fits them. " +
-                        "You can change this any time.",
+                    stringResource(R.string.sensory_intro, displayName(childName)),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
             SectionCard {
                 Column {
-                    Text("Sounds", style = MaterialTheme.typography.titleMedium)
-                    ChoiceRow(SensitivityLevel.entries, SensitivityLevel.fromKey(p.soundSensitivity), { it.label }) {
+                    Text(stringResource(R.string.sensory_sounds), style = MaterialTheme.typography.titleMedium)
+                    ChoiceRow(SensitivityLevel.entries, SensitivityLevel.fromKey(p.soundSensitivity), { res.getString(it.labelRes()) }) {
                         pref = p.copy(
                             soundSensitivity = it.name,
                             // Very sound-sensitive children: switch app sounds off automatically.
@@ -91,64 +96,64 @@ fun SensorySettingsScreen(
                         )
                     }
                     ToggleRow(
-                        "Allow soft sounds in Calm Mode",
-                        "Off by default. Nothing plays unless you turn this on.",
+                        stringResource(R.string.sensory_allow_sounds),
+                        stringResource(R.string.sensory_allow_sounds_sub),
                         p.soundsEnabled,
                     ) { pref = p.copy(soundsEnabled = it) }
                 }
             }
             SectionCard {
                 Column {
-                    Text("Light & colour", style = MaterialTheme.typography.titleMedium)
-                    ChoiceRow(SensitivityLevel.entries, SensitivityLevel.fromKey(p.lightSensitivity), { it.label }) {
+                    Text(stringResource(R.string.sensory_light), style = MaterialTheme.typography.titleMedium)
+                    ChoiceRow(SensitivityLevel.entries, SensitivityLevel.fromKey(p.lightSensitivity), { res.getString(it.labelRes()) }) {
                         pref = p.copy(
                             lightSensitivity = it.name,
                             palette = if (it == SensitivityLevel.HIGH) CalmPalette.LOW_LIGHT.name else p.palette,
                         )
                     }
-                    Text("Colours", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-                    ChoiceRow(CalmPalette.entries, CalmPalette.fromKey(p.palette), { it.label }) {
+                    Text(stringResource(R.string.sensory_colours), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                    ChoiceRow(CalmPalette.entries, CalmPalette.fromKey(p.palette), { res.getString(it.labelRes()) }) {
                         pref = p.copy(palette = it.name)
                     }
                 }
             }
             SectionCard {
                 Column {
-                    Text("Touch", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.sensory_touch), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Used to remind you which pressure activities may or may not suit your child.",
+                        stringResource(R.string.sensory_touch_sub),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    ChoiceRow(SensitivityLevel.entries, SensitivityLevel.fromKey(p.touchSensitivity), { it.label }) {
+                    ChoiceRow(SensitivityLevel.entries, SensitivityLevel.fromKey(p.touchSensitivity), { res.getString(it.labelRes()) }) {
                         pref = p.copy(touchSensitivity = it.name)
                     }
                 }
             }
             SectionCard {
                 Column {
-                    Text("Movement & screen", style = MaterialTheme.typography.titleMedium)
-                    ToggleRow("Reduce motion", "Show still pictures instead of moving animations.", p.reduceMotion) {
+                    Text(stringResource(R.string.sensory_movement), style = MaterialTheme.typography.titleMedium)
+                    ToggleRow(stringResource(R.string.sensory_reduce_motion), stringResource(R.string.sensory_reduce_motion_sub), p.reduceMotion) {
                         pref = p.copy(reduceMotion = it)
                     }
-                    ToggleRow("Extra-quiet Calm Mode", "Opens Calm Mode dim, with fewer choices and no extra words.", p.quietModeDefault) {
+                    ToggleRow(stringResource(R.string.sensory_quiet), stringResource(R.string.sensory_quiet_sub), p.quietModeDefault) {
                         pref = p.copy(quietModeDefault = it)
                     }
-                    ToggleRow("Ask 'How do you feel?' in Calm Mode", "Some children prefer not to be asked while upset.", p.showFeelingsInCalm) {
+                    ToggleRow(stringResource(R.string.sensory_ask_feelings), stringResource(R.string.sensory_ask_feelings_sub), p.showFeelingsInCalm) {
                         pref = p.copy(showFeelingsInCalm = it)
                     }
                 }
             }
             SectionCard {
                 Column {
-                    Text("Breathing", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.sensory_breathing), style = MaterialTheme.typography.titleMedium)
                     ToggleRow(
-                        "Offer breathing activities",
-                        "Breathing is always optional. Turn off if it makes your child more upset.",
+                        stringResource(R.string.sensory_offer_breathing),
+                        stringResource(R.string.sensory_offer_breathing_sub),
                         p.breathingEnabled,
                     ) { pref = p.copy(breathingEnabled = it) }
                     if (p.breathingEnabled) {
-                        Text("Pace", style = MaterialTheme.typography.titleSmall)
-                        ChoiceRow(BreathingPace.entries, BreathingPace.fromKey(p.breathingPace), { it.label }) {
+                        Text(stringResource(R.string.sensory_pace), style = MaterialTheme.typography.titleSmall)
+                        ChoiceRow(BreathingPace.entries, BreathingPace.fromKey(p.breathingPace), { res.getString(it.labelRes()) }) {
                             pref = p.copy(breathingPace = it.name)
                         }
                     }
@@ -156,19 +161,19 @@ fun SensorySettingsScreen(
             }
             SectionCard {
                 Column {
-                    Text("Voice", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.sensory_voice), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Uses this phone's own text-to-speech voice. Nothing is recorded or sent anywhere.",
+                        stringResource(R.string.sensory_voice_sub),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     ToggleRow(
-                        "Read to me",
-                        "Shows a button on activity and bedtime cards that reads the words aloud.",
+                        stringResource(R.string.sensory_read_aloud),
+                        stringResource(R.string.sensory_read_aloud_sub),
                         p.readAloud,
                     ) { pref = p.copy(readAloud = it) }
                     ToggleRow(
-                        "\"I need\" buttons talk",
-                        "Each button says its phrase aloud. Turn off for pictures and words only.",
+                        stringResource(R.string.sensory_needs_talk),
+                        stringResource(R.string.sensory_needs_talk_sub),
                         p.needVoice,
                     ) { pref = p.copy(needVoice = it) }
                 }
@@ -179,8 +184,8 @@ fun SensorySettingsScreen(
             OutlinedTextField(
                 value = p.parentNotes,
                 onValueChange = { pref = p.copy(parentNotes = it.take(Validation.NOTE_MAX)) },
-                label = { Text("Notes for yourself (optional)") },
-                placeholder = { Text("e.g. loud hand dryers are hard; likes tight hugs") },
+                label = { Text(stringResource(R.string.sensory_notes_label)) },
+                placeholder = { Text(stringResource(R.string.sensory_notes_placeholder)) },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 2,
             )
@@ -200,7 +205,7 @@ fun SensorySettingsScreen(
                         saving = false
                     }
                 },
-            ) { Text(if (isFirstSetup) "Finish setup" else "Save") }
+            ) { Text(stringResource(if (isFirstSetup) R.string.sensory_finish else R.string.action_save)) }
         }
     }
 }
