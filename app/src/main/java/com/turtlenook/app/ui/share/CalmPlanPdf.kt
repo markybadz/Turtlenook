@@ -85,6 +85,16 @@ object CalmPlanPdf {
         return file
     }
 
+    /**
+     * Removes exported PDFs left in the cache. Called at app start, so a plan or report with
+     * child details never stays on the phone after the parent has shared it. Files under an hour
+     * old are kept, in case the app that received one is still reading it.
+     */
+    fun clearOldExports(context: Context, olderThanMs: Long = 60 * 60 * 1000L) {
+        val cutoff = System.currentTimeMillis() - olderThanMs
+        File(context.cacheDir, "shared").listFiles()?.forEach { if (it.lastModified() < cutoff) it.delete() }
+    }
+
     fun share(context: Context, file: File, childName: String) =
         share(context, file, "$childName's calm plan", "Share calm plan")
 

@@ -182,7 +182,7 @@ private fun ActivityRow(
             }
             Text(a.childText, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
             if (note != null) {
-                Text(note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(top = 4.dp))
+                Text(note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
             }
             if (showTip && a.parentTip.isNotBlank()) {
                 Text("Tip: ${a.parentTip}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))

@@ -39,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -85,16 +86,10 @@ fun ChildHomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                EmojiIcon(state.child.avatarKey, size = 40)
-                Text(
-                    stringResource(R.string.home_greeting, displayName(state.child.nickname)),
-                    style = MaterialTheme.typography.headlineSmall,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 12.dp),
-                )
+            // At large font sizes the greeting and the two grown-up buttons don't fit on one line,
+            // so the buttons move to their own row instead of squashing the child's name.
+            val largeText = LocalDensity.current.fontScale >= 1.3f
+            val grownUpButtons: @Composable () -> Unit = {
                 // Read-only guidance, so no PIN: a parent needs it fast during a hard moment.
                 TextButton(
                     onClick = onMeltdownGuide,
@@ -108,6 +103,21 @@ fun ChildHomeScreen(
                     Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(stringResource(R.string.home_grown_ups), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 4.dp))
                 }
+            }
+            if (largeText) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { grownUpButtons() }
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                EmojiIcon(state.child.avatarKey, size = 40)
+                Text(
+                    stringResource(R.string.home_greeting, displayName(state.child.nickname)),
+                    style = MaterialTheme.typography.headlineSmall,
+                    maxLines = if (largeText) 2 else 1,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 12.dp),
+                )
+                if (!largeText) grownUpButtons()
             }
 
             Spacer(Modifier.size(4.dp))

@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -57,11 +60,43 @@ fun SensorySettingsScreen(
     var pref by remember { mutableStateOf<SensoryPreferenceEntity?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
+    // What was last saved, so leaving with unsaved changes can ask first instead of dropping them.
+    var original by remember { mutableStateOf<SensoryPreferenceEntity?>(null) }
+    var askLeave by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(childId) { pref = container.childRepository.getSensory(childId) }
+    LaunchedEffect(childId) {
+        val loaded = container.childRepository.getSensory(childId)
+        original = loaded
+        pref = loaded
+    }
 
-    Scaffold(topBar = { CalmTopBar("$childName's sensory settings", onBack) }) { padding ->
+    val dirty = pref != null && pref != original
+    fun save(then: () -> Unit) {
+        val p = pref ?: return
+        saving = true
+        scope.launch {
+            when (val r = container.childRepository.saveSensory(p)) {
+                is Outcome.Ok -> { original = p; then() }
+                is Outcome.Error -> error = r.message
+            }
+            saving = false
+        }
+    }
+    BackHandler(enabled = dirty && onBack != null) { askLeave = true }
+    val topBack: (() -> Unit)? = onBack?.let { back -> { if (dirty) askLeave = true else back() } }
+
+    if (askLeave && onBack != null) {
+        AlertDialog(
+            onDismissRequest = { askLeave = false },
+            title = { Text("Keep your changes?") },
+            text = { Text("You changed $childName's sensory settings but have not saved them yet.") },
+            confirmButton = { TextButton(onClick = { askLeave = false; save(onDone) }) { Text("Save") } },
+            dismissButton = { TextButton(onClick = { askLeave = false; onBack() }) { Text("Don't save") } },
+        )
+    }
+
+    Scaffold(topBar = { CalmTopBar("$childName's sensory settings", topBack) }) { padding ->
         val p = pref
         if (p == null) return@Scaffold
         Column(
@@ -190,16 +225,7 @@ fun SensorySettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp),
-                onClick = {
-                    saving = true
-                    scope.launch {
-                        when (val r = container.childRepository.saveSensory(p)) {
-                            is Outcome.Ok -> onDone()
-                            is Outcome.Error -> error = r.message
-                        }
-                        saving = false
-                    }
-                },
+                onClick = { save(onDone) },
             ) { Text(if (isFirstSetup) "Finish setup" else "Save") }
         }
     }
