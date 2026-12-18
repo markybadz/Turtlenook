@@ -94,7 +94,9 @@ Before changing any table after release, add a Room `Migration` so families keep
 - Play Store icon (512×512): `store/turtlenook_play_icon_512.png`.
 - Build `./gradlew bundleRelease` (R8 minify + resource shrinking are on).
 - Target audience includes children → the app is in the **Families** programme: no ads SDK, no
-  analytics SDK, no external links in Child Mode. Turtlenook already meets these.
+  analytics SDK, no external links in Child Mode. Turtlenook already meets these. The manifest also
+  strips `com.google.android.gms.permission.AD_ID`, so no library can add the advertising ID later.
+  Before adding any SDK, check it is on Google's Families self-certified list.
 - **Data safety form:** "No data collected" and "No data shared" are accurate for this build (no internet permission; the calm-plan PDF is only shared when the parent chooses to).
 - A **privacy policy URL** is still required for apps aimed at children. `PRIVACY_POLICY.md` is a draft to host.
 - Store text and screenshots must not claim to treat, cure, diagnose or prevent anything.

@@ -1,8 +1,13 @@
 package com.turtlenook.app.ui.needs
 
 import com.turtlenook.app.domain.displayName
-import com.turtlenook.app.R
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.ui.res.stringResource
+import com.turtlenook.app.R
+import com.turtlenook.app.domain.NeedGroup
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -166,6 +171,7 @@ private fun NeedEditDialog(
     var phrase by remember { mutableStateOf(initial.phrase) }
     var emoji by remember { mutableStateOf(initial.emoji) }
     var photo by remember { mutableStateOf(initial.photoUri) }
+    var group by remember { mutableStateOf(NeedGroup.fromKey(initial.group)) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -199,6 +205,22 @@ private fun NeedEditDialog(
                     label = { Text(stringResource(R.string.needs_phrase_label)) },
                     placeholder = { Text(stringResource(R.string.needs_phrase_placeholder)) },
                 )
+                Text(stringResource(R.string.needs_setup_group), style = MaterialTheme.typography.titleSmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    NeedGroup.entries.forEach { g ->
+                        val sel = g == group
+                        FilterChip(
+                            selected = sel,
+                            onClick = { group = g },
+                            label = { Text(stringResource(g.titleRes())) },
+                            leadingIcon = {
+                                if (sel) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                                else EmojiIcon(g.emoji, 16)
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        )
+                    }
+                }
                 Text(stringResource(R.string.act_picture), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val pictureCd = stringResource(R.string.act_picture_cd)
@@ -235,7 +257,7 @@ private fun NeedEditDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                val updated = initial.copy(label = label, phrase = phrase, emoji = emoji, photoUri = photo)
+                val updated = initial.copy(label = label, phrase = phrase, emoji = emoji, photoUri = photo, group = group.name)
                 scope.launch {
                     when (val r = repo.save(updated)) {
                         is Outcome.Ok -> onSaved(initial, updated)

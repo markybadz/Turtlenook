@@ -59,6 +59,12 @@ class RoutineRepository(private val db: AppDatabase) {
         }
     }
 
+    /** Renames a step, so the words match what this family says (e.g. "Bunny time" for "Comfort thing"). */
+    suspend fun rename(step: RoutineStepEntity, title: String): Outcome<Unit> {
+        Validation.activityTitleError(title)?.let { return Outcome.Error(it) }
+        return safeCall("Could not rename the step.") { dao.upsertAll(listOf(step.copy(title = title.trim()))) }
+    }
+
     suspend fun delete(childId: Long, stepId: Long) = safeCall("Could not delete the step.") { dao.delete(childId, stepId) }
 
     companion object {

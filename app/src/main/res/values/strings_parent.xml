@@ -44,7 +44,6 @@
     <string name="reset_body">For your child\'s privacy, the PIN cannot be recovered. Resetting erases ALL data on this phone (profiles, settings and feelings history) so you can start again.</string>
     <string name="erase_type_label">Type %1$s to confirm</string>
     <string name="erase_confirm">Erase everything</string>
-    <string name="action_cancel">Cancel</string>
     <string name="erase_keyword">ERASE</string>
 
     <!-- Setting labels -->
@@ -66,7 +65,6 @@
     <string name="category_comfort">Comfort &amp; familiar things</string>
     <string name="category_fidget">Hands &amp; fidgets</string>
     <string name="category_music">Music &amp; sounds</string>
-    <string name="action_save">Save</string>
     <string name="action_save_continue">Save and continue</string>
     <string name="action_delete">Delete</string>
 
@@ -184,10 +182,6 @@
     <string name="videos_default_title">Video</string>
 
     <!-- Meltdown guide, About and Parent settings -->
-    <string name="guide_danger_title">If someone is in danger right now</string>
-    <string name="guide_during_title">During a meltdown or shutdown</string>
-    <string name="guide_after_title">Afterwards</string>
-    <string name="guide_help_title">When to seek professional help</string>
     <string name="guide_title">Meltdown guide</string>
     <string name="guide_footer">This is general information for families, not medical advice.</string>
     <string name="about_title">About &amp; privacy</string>
@@ -272,29 +266,6 @@
         <item>Keep bedtime and wake time about the same every day, with weekends no more than an hour later.</item>
         <item>Change one thing at a time and give it about two weeks.</item>
         <item>If your child snores, gasps in sleep, or sleep doesn\'t improve, talk to your child\'s doctor.</item>
-    </string-array>
-    <string-array name="guide_danger_points">
-        <item>Call your local emergency number. In the Philippines dial 911. (US/Canada 911, UK 999, Australia 000.)</item>
-        <item>Move objects that could hurt your child or others, or move other people away.</item>
-        <item>Stay nearby and keep your child within sight if it is safe to do so.</item>
-    </string-array>
-    <string-array name="guide_during_points">
-        <item>Keep yourself calm and slow. Your calm helps more than words.</item>
-        <item>Use very few words. Short, quiet phrases like \"You\'re safe. I\'m here.\" are enough.</item>
-        <item>Lower the input: dim lights, turn off TV or music, reduce people and noise.</item>
-        <item>Give space. Don\'t insist on eye contact, talking, breathing exercises or touch.</item>
-        <item>Offer, don\'t demand: hold out headphones, a comfort object or the quiet place, and let your child choose.</item>
-        <item>A meltdown is not bad behaviour or a choice. It is a sign your child is overwhelmed.</item>
-    </string-array>
-    <string-array name="guide_after_points">
-        <item>Allow rest. Recovery can take a while; quiet time, a drink or a snack can help.</item>
-        <item>Reconnect gently. There is no need to talk about it straight away.</item>
-        <item>Later, notice what happened before (place, time, noise, hunger, tiredness, changes in routine). Spotting patterns helps you plan.</item>
-        <item>Never punish or shame a child for a meltdown.</item>
-    </string-array>
-    <string-array name="guide_help_points">
-        <item>If episodes involve self-injury or aggression, become more frequent or intense, or you are worried, talk to your child\'s doctor, developmental paediatrician, psychologist or occupational therapist.</item>
-        <item>Look after yourself too. Caring through hard moments is tiring; ask for support.</item>
     </string-array>
     <string-array name="about_privacy_points">
         <item>Data stays in this app\'s private storage and is excluded from cloud backup.</item>
