@@ -11,6 +11,8 @@
     <string name="action_done">Done</string>
     <string name="action_im_done">I\'m done</string>
     <string name="action_ok">OK</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
     <string name="action_read_to_me">🔊  Read to me</string>
     <string name="cd_back">Back</string>
     <string name="state_on">On</string>
@@ -63,9 +65,29 @@
     <string name="glitter_cd">Glitter jar. Tap to shake it.</string>
     <string name="trace_eight_cd">A loop shaped like a sideways number eight, with a dot moving slowly around it</string>
     <string name="sound_off">Sounds are switched off. A grown-up can turn them on.</string>
-    <string name="sound_play">Play soft sound</string>
     <string name="sound_stop">Stop the sound</string>
-    <string name="sound_starts_quiet">It starts very quietly.</string>
+    <string name="sound_starts_quiet">Pick a sound if you want one. It starts very quietly.</string>
+    <string name="sound_rain">Rain</string>
+    <string name="sound_ocean">Ocean waves</string>
+    <string name="sound_whoosh">Soft whoosh</string>
+    <string name="sound_chimes">Wind chimes</string>
+    <string name="sound_playing">Playing</string>
+    <string name="sound_tile_cd_playing">%1$s, playing. Tap to stop.</string>
+    <string name="sound_tile_cd">%1$s. Tap to play.</string>
+    <string name="sound_how_loud">How loud?</string>
+    <string name="sound_level_soft">Soft</string>
+    <string name="sound_level_medium">Medium</string>
+    <string name="sound_level_louder">Louder</string>
+    <string name="sound_timer_title">Stop by itself after</string>
+    <string name="sound_timer_off">Keep playing</string>
+    <string name="sound_timer_minutes">%1$d min</string>
+    <plurals name="sound_timer_left">
+        <item quantity="one">Stops by itself in about %1$d minute.</item>
+        <item quantity="other">Stops by itself in about %1$d minutes.</item>
+    </plurals>
+    <string name="sleep_sounds_open">🎵 Sleep sounds</string>
+    <string name="sleep_sounds_open_playing">🎵 Sleep sounds: %1$s</string>
+    <string name="sleep_sounds_title">Sleep sounds</string>
     <string name="video_time_finished">Video time is finished for now.</string>
     <string name="video_pick_else">You can pick something else.</string>
     <string name="video_play_title">▶  %1$s</string>
@@ -107,6 +129,7 @@
     <string name="bedtime_step_cd">Step %1$d: %2$s</string>
     <string name="bedtime_step_cd_now">Step %1$d: %2$s, now</string>
     <string name="bedtime_step_cd_done">Step %1$d: %2$s, done</string>
+    <string name="bedtime_start_again">Start again</string>
 
     <!-- I need... board -->
     <string name="needs_title">I need…</string>
@@ -114,6 +137,16 @@
     <string name="needs_chosen">I picked this</string>
     <string name="needs_say_again">🔊  Say it again</string>
     <string name="needs_back">Back to buttons</string>
+    <string name="needs_group_body">My body</string>
+    <string name="needs_group_people">People</string>
+    <string name="needs_group_answer">Yes and no</string>
+    <string name="needs_setup_group">Group on the board</string>
+
+    <!-- Grown-ups: bedtime routine setup -->
+    <string name="routine_rename">Rename</string>
+    <string name="routine_rename_cd">Rename %1$s</string>
+    <string name="routine_rename_title">Rename this step</string>
+    <string name="routine_rename_label">What your family calls it</string>
 
     <!-- Feelings check-in -->
     <string name="checkin_title_child">How do you feel?</string>

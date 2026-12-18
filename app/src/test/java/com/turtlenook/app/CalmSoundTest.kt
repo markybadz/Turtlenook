@@ -1,0 +1,49 @@
+package com.turtlenook.app
+
+import com.turtlenook.app.ui.calm.ChimesGenerator
+import com.turtlenook.app.ui.calm.OceanGenerator
+import com.turtlenook.app.ui.calm.RainGenerator
+import com.turtlenook.app.ui.calm.SoundGenerator
+import com.turtlenook.app.ui.calm.SoundLevel
+import com.turtlenook.app.ui.calm.WhooshGenerator
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+import kotlin.math.sqrt
+
+class CalmSoundTest {
+    private val generators: Map<String, () -> SoundGenerator> = mapOf(
+        "rain" to { RainGenerator(1) },
+        "ocean" to { OceanGenerator(2) },
+        "whoosh" to { WhooshGenerator(3) },
+        "chimes" to { ChimesGenerator(4) },
+    )
+
+    /** 30 seconds of each sound: never clips, is never silent, and stays gentle on average. */
+    @Test
+    fun soundsStayGentleAndNeverClip() {
+        for ((name, make) in generators) {
+            val g = make()
+            var peak = 0f
+            var sumSq = 0.0
+            val n = 22_050 * 30
+            repeat(n) {
+                val s = g.next()
+                assertTrue("$name produced NaN", !s.isNaN())
+                peak = maxOf(peak, abs(s))
+                sumSq += s * s
+            }
+            val rms = sqrt(sumSq / n)
+            // Even at the loudest step the output stays well inside full scale.
+            assertTrue("$name peak too high: $peak", peak * SoundLevel.LOUDER.gain < 0.97f)
+            assertTrue("$name is silent (rms $rms)", rms > 0.01)
+            assertTrue("$name too loud on average (rms $rms)", rms < 0.6)
+        }
+    }
+
+    @Test
+    fun loudnessStepsRiseAndNeverReachFullVolume() {
+        assertTrue(SoundLevel.entries.all { it.gain < 1f })
+        assertTrue(SoundLevel.SOFT.gain < SoundLevel.MEDIUM.gain && SoundLevel.MEDIUM.gain < SoundLevel.LOUDER.gain)
+    }
+}

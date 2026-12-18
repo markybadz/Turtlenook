@@ -342,10 +342,12 @@ class DataEraser(
     private val db: AppDatabase,
     private val session: SessionStore,
     private val lockout: PinLockoutStore? = null,
+    private val bedtime: BedtimeProgressStore? = null,
 ) {
     suspend fun eraseAll(): Outcome<Unit> = safeCall("Could not erase data.") {
         withContext(Dispatchers.IO) { db.clearAllTables() }
         session.clear()
         lockout?.clear()
+        bedtime?.clear()
     }
 }

@@ -14,7 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import com.turtlenook.app.domain.NeedGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -132,17 +136,29 @@ fun NeedsBoardScreen(container: AppContainer, state: AppState.Ready, onExit: () 
                     Text(stringResource(R.string.needs_empty), style = MaterialTheme.typography.titleMedium)
                     return@Column
                 }
+                // Body needs, people needs and quick answers each get a heading (picture + words) and
+                // their own tile colour, so the difference never relies on colour alone.
+                val groups = buttons.groupBy { NeedGroup.fromKey(it.group) }
+                val showHeadings = groups.size > 1
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 150.dp),
                     contentPadding = PaddingValues(bottom = navBarsBottomPadding()),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    items(buttons, key = { it.id }) { b ->
+                  NeedGroup.entries.forEach { group ->
+                    val inGroup = groups[group] ?: return@forEach
+                    if (showHeadings) {
+                        item(key = "group_${group.name}", span = { GridItemSpan(maxLineSpan) }) {
+                            NeedGroupHeading(group)
+                        }
+                    }
+                    items(inGroup, key = { it.id }) { b ->
+                        val (tileBg, tileFg) = groupColors(group)
                         Card(
                             onClick = { choose(b) },
                             shape = RoundedCornerShape(24.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                            colors = CardDefaults.cardColors(containerColor = tileBg, contentColor = tileFg),
                             modifier = Modifier
                                 .aspectRatio(1f)
                                 .semantics { contentDescription = b.phrase },
@@ -159,6 +175,7 @@ fun NeedsBoardScreen(container: AppContainer, state: AppState.Ready, onExit: () 
                             }
                         }
                     }
+                  }
                 }
             }
         }
@@ -172,5 +189,38 @@ internal fun NeedPicture(b: NeedButtonEntity, modifier: Modifier, emojiSize: Int
         UriImage(photo, modifier.clip(RoundedCornerShape(16.dp))) { Box(modifier, contentAlignment = Alignment.Center) { EmojiIcon(b.emoji, emojiSize) } }
     } else {
         Box(modifier, contentAlignment = Alignment.Center) { EmojiIcon(b.emoji, emojiSize) }
+    }
+}
+
+@Composable
+private fun groupColors(group: NeedGroup): Pair<Color, Color> = when (group) {
+    NeedGroup.BODY -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+    NeedGroup.PEOPLE -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+    NeedGroup.ANSWER -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+}
+
+@androidx.annotation.StringRes
+internal fun NeedGroup.titleRes(): Int = when (this) {
+    NeedGroup.BODY -> R.string.needs_group_body
+    NeedGroup.PEOPLE -> R.string.needs_group_people
+    NeedGroup.ANSWER -> R.string.needs_group_answer
+}
+
+/** Section heading on the board: the group's picture plus its name, read as a heading by TalkBack. */
+@Composable
+private fun NeedGroupHeading(group: NeedGroup) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp)
+            .semantics { heading() },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        EmojiIcon(group.emoji, size = 24)
+        Text(
+            stringResource(group.titleRes()),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 8.dp),
+        )
     }
 }

@@ -1,5 +1,9 @@
 package com.turtlenook.app.ui.parent
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.res.stringResource
+import com.turtlenook.app.R
+import com.turtlenook.app.data.db.RoutineStepEntity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -60,6 +64,8 @@ fun BedtimeRoutineScreen(container: AppContainer, childId: Long, childName: Stri
     var newTitle by rememberSaveable { mutableStateOf("") }
     var newEmoji by rememberSaveable { mutableStateOf(RoutineRepository.EMOJI_CHOICES.first()) }
     var error by remember { mutableStateOf<String?>(null) }
+    var renaming by remember { mutableStateOf<RoutineStepEntity?>(null) }
+    var renameError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     Scaffold(topBar = { CalmTopBar("$childName's bedtime routine", onBack) }) { padding ->
@@ -93,6 +99,11 @@ fun BedtimeRoutineScreen(container: AppContainer, childId: Long, childName: Stri
                                 .weight(1f)
                                 .padding(horizontal = 10.dp))
                             Switch(checked = s.enabled, onCheckedChange = null)
+                        }
+                        val renameCd = stringResource(R.string.routine_rename_cd, s.title)
+                        TextButton(onClick = { renaming = s },
+                            modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = renameCd }) {
+                            Text(stringResource(R.string.routine_rename))
                         }
                         TextButton(enabled = i > 0, onClick = { scope.launch { repo.move(childId, s.id, -1) } },
                             modifier = Modifier.semantics { contentDescription = "Move ${s.title} up" }) { Text("↑") }
@@ -150,6 +161,52 @@ fun BedtimeRoutineScreen(container: AppContainer, childId: Long, childName: Stri
             }
         }
     }
+
+    renaming?.let { step ->
+        RenameStepDialog(
+            step = step,
+            error = renameError,
+            onDismiss = { renaming = null; renameError = null },
+            onSave = { title ->
+                scope.launch {
+                    when (val r = repo.rename(step, title)) {
+                        is Outcome.Ok -> { renaming = null; renameError = null }
+                        is Outcome.Error -> renameError = r.message
+                    }
+                }
+            },
+        )
+    }
+}
+
+/** Lets a grown-up change a step's words to what the family really says. The picture stays. */
+@Composable
+private fun RenameStepDialog(step: RoutineStepEntity, error: String?, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var title by rememberSaveable(step.id) { mutableStateOf(step.title) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.routine_rename_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it.take(Validation.ACTIVITY_TITLE_MAX + 5) },
+                    label = { Text(stringResource(R.string.routine_rename_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                ErrorText(error)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(title) }, enabled = title.isNotBlank(), modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
 }
 
 /** General sleep-routine guidance in our own words. Not medical advice. */
