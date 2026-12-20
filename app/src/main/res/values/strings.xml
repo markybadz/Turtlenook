@@ -13,7 +13,6 @@
     <string name="action_ok">OK</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
-    <string name="action_delete">Delete</string>
     <string name="action_read_to_me">🔊  Read to me</string>
     <string name="cd_back">Back</string>
     <string name="state_on">On</string>
