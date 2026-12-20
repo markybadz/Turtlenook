@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grown-ups (Parent Mode), onboarding and share screens. Child screens are in strings.xml. -->
+<resources>
+
+    <!-- Parent Mode home -->
+    <string name="parent_title">Parent Mode</string>
+    <string name="parent_hello">Hello, %1$s</string>
+    <string name="parent_choose_child">Choose whose settings to change:</string>
+    <string name="parent_add_child">Add child</string>
+    <string name="parent_back_to_child">Back to Child Mode</string>
+    <string name="menu_meltdown">Meltdown guide</string>
+    <string name="menu_meltdown_sub">One-tap help for a hard moment, and emergencies</string>
+    <string name="menu_profile">%1$s\'s profile</string>
+    <string name="menu_profile_sub">Nickname, avatar, comfort object</string>
+    <string name="menu_sensory">Sensory settings</string>
+    <string name="menu_sensory_sub">Sound, light, motion, colours, breathing</string>
+    <string name="menu_activities">Calming activities</string>
+    <string name="menu_activities_sub">Choose, order and add your own</string>
+    <string name="menu_needs">\"I need\" buttons</string>
+    <string name="menu_needs_sub">Talking picture buttons for %1$s</string>
+    <string name="menu_bedtime">Bedtime routine</string>
+    <string name="menu_bedtime_sub">Picture steps for bedtime, and sleep tips</string>
+    <string name="menu_checkin">Check in for %1$s</string>
+    <string name="menu_checkin_sub">Help your child pick a feeling</string>
+    <string name="menu_history">Feelings history</string>
+    <string name="menu_history_sub">Daily check-ins from the last 14 days</string>
+    <string name="menu_share">Share calm plan</string>
+    <string name="menu_share_sub">A PDF for %1$s\'s teacher or carer</string>
+    <string name="menu_report">Report for therapist</string>
+    <string name="menu_report_sub">A PDF of check-ins and Calm Mode use over a period</string>
+    <string name="menu_about">About &amp; privacy</string>
+    <string name="menu_about_sub">What this app is and is not</string>
+    <string name="menu_settings">Parent settings</string>
+    <string name="menu_settings_sub">Change PIN, erase data</string>
+
+    <!-- PIN gate and erase -->
+    <string name="pin_title">Grown-ups only</string>
+    <string name="pin_prompt">Enter your parent PIN</string>
+    <string name="pin_wait">Too many tries. Please wait %1$s.</string>
+    <string name="pin_wrong">That PIN is not right. %1$s left.</string>
+    <string name="pin_unlock">Unlock</string>
+    <string name="pin_forgot">Forgot PIN?</string>
+    <string name="reset_title">Reset the app?</string>
+    <string name="reset_body">For your child\'s privacy, the PIN cannot be recovered. Resetting erases ALL data on this phone (profiles, settings and feelings history) so you can start again.</string>
+    <string name="erase_type_label">Type %1$s to confirm</string>
+    <string name="erase_confirm">Erase everything</string>
+    <string name="erase_keyword">ERASE</string>
+
+    <!-- Setting labels -->
+    <string name="sensitivity_low">Seeks it / not bothered</string>
+    <string name="sensitivity_medium">Sometimes sensitive</string>
+    <string name="sensitivity_high">Very sensitive</string>
+    <string name="palette_soft_sky">Soft sky</string>
+    <string name="palette_gentle_green">Gentle green</string>
+    <string name="palette_warm_sand">Warm sand</string>
+    <string name="palette_low_light">Low light (dim)</string>
+    <string name="pace_slow">Slow (5 s)</string>
+    <string name="pace_medium">Medium (4 s)</string>
+    <string name="pace_quick">Quicker (3 s)</string>
+    <string name="category_breathing">Breathing</string>
+    <string name="category_visual">Watch &amp; look</string>
+    <string name="category_pressure">Deep pressure &amp; squeeze</string>
+    <string name="category_movement">Movement</string>
+    <string name="category_quiet">Quiet &amp; less noise</string>
+    <string name="category_comfort">Comfort &amp; familiar things</string>
+    <string name="category_fidget">Hands &amp; fidgets</string>
+    <string name="category_music">Music &amp; sounds</string>
+    <string name="action_save_continue">Save and continue</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Child profile -->
+    <string name="child_not_found">This profile could not be found.</string>
+    <string name="child_add_title">Add your child</string>
+    <string name="child_edit_title">Edit profile</string>
+    <string name="child_only_nickname">Only a nickname is needed. You can change everything later.</string>
+    <string name="child_nickname_label">Nickname (what your child likes to be called)</string>
+    <string name="child_age_label">Age (optional)</string>
+    <string name="child_pick_avatar">Pick a picture for your child</string>
+    <string name="child_avatar_cd">Avatar %1$s</string>
+    <string name="child_comfort_label">Favourite comfort thing (optional)</string>
+    <string name="child_comfort_placeholder">e.g. Bunny, blue blanket</string>
+    <string name="child_snack_label">Comfort snack or drink (optional)</string>
+    <string name="child_snack_placeholder">e.g. apple slices, warm milk</string>
+    <string name="child_snack_support">Shown in the Comfort snack activity, if you turn it on. Offer it as comfort, not a reward.</string>
+    <string name="child_delete">Delete this profile</string>
+    <string name="child_delete_title">Delete %1$s\'s profile?</string>
+    <string name="child_delete_body">This removes the profile, sensory settings, calming plan and feelings history from this phone. It cannot be undone.</string>
+
+    <!-- Sensory settings -->
+    <string name="sensory_title">%1$s\'s sensory settings</string>
+    <string name="sensory_intro">Every child is different. Tell us a little about %1$s so Calm Mode fits them. You can change this any time.</string>
+    <string name="sensory_sounds">Sounds</string>
+    <string name="sensory_allow_sounds">Allow soft sounds in Calm Mode</string>
+    <string name="sensory_allow_sounds_sub">Off by default. Nothing plays unless you turn this on.</string>
+    <string name="sensory_light">Light &amp; colour</string>
+    <string name="sensory_colours">Colours</string>
+    <string name="sensory_touch">Touch</string>
+    <string name="sensory_touch_sub">Used to remind you which pressure activities may or may not suit your child.</string>
+    <string name="sensory_movement">Movement &amp; screen</string>
+    <string name="sensory_reduce_motion">Reduce motion</string>
+    <string name="sensory_reduce_motion_sub">Show still pictures instead of moving animations.</string>
+    <string name="sensory_quiet">Extra-quiet Calm Mode</string>
+    <string name="sensory_quiet_sub">Opens Calm Mode dim, with fewer choices and no extra words.</string>
+    <string name="sensory_ask_feelings">Ask \'How do you feel?\' in Calm Mode</string>
+    <string name="sensory_ask_feelings_sub">Some children prefer not to be asked while upset.</string>
+    <string name="sensory_breathing">Breathing</string>
+    <string name="sensory_offer_breathing">Offer breathing activities</string>
+    <string name="sensory_offer_breathing_sub">Breathing is always optional. Turn off if it makes your child more upset.</string>
+    <string name="sensory_pace">Pace</string>
+    <string name="sensory_voice">Voice</string>
+    <string name="sensory_voice_sub">Uses this phone\'s own text-to-speech voice. Nothing is recorded or sent anywhere.</string>
+    <string name="sensory_read_aloud">Read to me</string>
+    <string name="sensory_read_aloud_sub">Shows a button on activity and bedtime cards that reads the words aloud.</string>
+    <string name="sensory_needs_talk">\"I need\" buttons talk</string>
+    <string name="sensory_needs_talk_sub">Each button says its phrase aloud. Turn off for pictures and words only.</string>
+    <string name="sensory_notes_label">Notes for yourself (optional)</string>
+    <string name="sensory_notes_placeholder">e.g. loud hand dryers are hard; likes tight hugs</string>
+    <string name="sensory_finish">Finish setup</string>
+
+    <!-- Calming activities (parent) -->
+    <string name="acts_title">%1$s\'s calming activities</string>
+    <string name="acts_add_own">Add my own</string>
+    <string name="acts_intro">Switch on what helps %1$s. Activities at the top show first in Calm Mode. Try new ones on a calm day first.</string>
+    <string name="acts_note_breathing_off">Hidden: breathing is switched off in Sensory settings.</string>
+    <string name="acts_note_sounds_off">Hidden: sounds are switched off in Sensory settings.</string>
+    <string name="acts_note_touch">Your child is touch-sensitive. Some children still like firm pressure; watch how they respond.</string>
+    <string name="acts_note_sound">Your child is sound-sensitive. Keep volume low or use headphones.</string>
+    <string name="acts_my_own">My own activity</string>
+    <string name="acts_tip">Tip: %1$s</string>
+    <string name="acts_hide_tip">Hide tip</string>
+    <string name="acts_show_tip">Parent tip</string>
+    <string name="acts_edit_cd">Edit %1$s</string>
+    <string name="acts_move_up_cd">Move %1$s up</string>
+    <string name="acts_move_down_cd">Move %1$s down</string>
+    <string name="act_edit_cant">This activity can\'t be edited.</string>
+    <string name="act_add_title">Add an activity</string>
+    <string name="act_edit_title">Edit activity</string>
+    <string name="act_edit_intro">Write it the way you would say it to your child: short, kind and concrete. Invite, don\'t instruct (\"You can…\").</string>
+    <string name="act_name_label">Name (e.g. Fish tank)</string>
+    <string name="act_text_label">What your child sees (optional)</string>
+    <string name="act_text_placeholder">e.g. You can watch the fish swim slowly.</string>
+    <string name="act_picture">Picture</string>
+    <string name="act_picture_cd">Picture %1$s</string>
+    <string name="act_type">Type</string>
+    <string name="act_delete">Delete activity</string>
+
+    <!-- Feelings history -->
+    <string name="history_title">%1$s\'s feelings</string>
+    <string name="history_intro">All feelings are okay. This list helps you notice patterns, like times of day or situations that are harder. Check-ins older than %1$d days are removed automatically.</string>
+    <string name="history_empty">No check-ins in the last 14 days yet.</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="history_with_parent">with parent</string>
+    <string name="history_by_child">by child</string>
+    <string name="history_delete_cd">Delete this check-in</string>
+
+    <!-- Bedtime routine (parent) -->
+    <string name="bedroutine_title">%1$s\'s bedtime routine</string>
+    <string name="bedroutine_intro">%1$s opens this from the Bedtime button and goes through the switched-on steps, one at a time, in a dim screen. Keep it short and in the same order every night.</string>
+    <string name="move_up_cd">Move %1$s up</string>
+    <string name="move_down_cd">Move %1$s down</string>
+    <string name="delete_item_cd">Delete %1$s</string>
+    <string name="bedroutine_add">Add a step</string>
+    <string name="bedroutine_step_label">Step name</string>
+    <string name="bedroutine_step_placeholder">e.g. Glass of water, Say goodnight to Bunny</string>
+    <string name="bedroutine_add_button">Add step</string>
+    <string name="bedroutine_sleep_tips">Sleep tips</string>
+
+    <!-- Favourite videos -->
+    <string name="videos_add_failed">That video could not be added. Try one saved in your phone\'s own storage.</string>
+    <string name="videos_title">Favourite videos</string>
+    <string name="videos_intro">For the \"Watch a video\" activity. Pick videos already saved on this phone; nothing is downloaded or streamed. Turn the activity on in the calming activities list.</string>
+    <string name="videos_empty">No videos yet.</string>
+    <string name="videos_item">🎬 %1$s</string>
+    <string name="videos_remove">Remove</string>
+    <string name="videos_remove_cd">Remove %1$s</string>
+    <string name="videos_add">Add a video from this phone</string>
+    <string name="videos_time_limit">Time limit</string>
+    <string name="videos_time_limit_sub">A soft bar shows the time left, and the video stops gently when time is up.</string>
+    <string name="videos_no_limit">No limit</string>
+    <string name="videos_minutes">%1$d min</string>
+    <string name="videos_default_title">Video</string>
+
+    <!-- Meltdown guide, About and Parent settings -->
+    <string name="guide_title">Meltdown guide</string>
+    <string name="guide_footer">This is general information for families, not medical advice.</string>
+    <string name="about_title">About &amp; privacy</string>
+    <string name="about_version">%1$s %2$s</string>
+    <string name="about_what">This app is a personalised emotional-regulation and daily support companion for autistic children and their families. It is not a meditation app and not a treatment.</string>
+    <string name="about_important">Important</string>
+    <string name="about_privacy">Your privacy</string>
+    <string name="about_approach">Our approach</string>
+    <string name="settings_title">Parent settings</string>
+    <string name="settings_change_pin">Change PIN</string>
+    <string name="settings_current_pin">Current PIN</string>
+    <string name="settings_new_pin">New PIN (4–6 digits)</string>
+    <string name="settings_new_pin_again">New PIN again</string>
+    <string name="settings_pin_changed">PIN changed.</string>
+    <string name="settings_erase">Erase all data</string>
+    <string name="settings_erase_sub">Removes the parent account, all child profiles, settings and feelings history from this phone.</string>
+    <string name="settings_erase_title">Erase all data?</string>
+    <string name="settings_erase_body">This cannot be undone.</string>
+
+    <!-- Welcome and parent setup -->
+    <string name="disclaimer">This app is a supportive tool for families. It is not a medical device and does not diagnose, treat, cure or prevent any condition. It does not replace advice or care from doctors, psychologists, occupational therapists or other professionals. Every child is different: choose activities that suit your child and never force any exercise. If anyone is in danger or seriously hurt, call your local emergency number (911 in the Philippines).</string>
+    <string name="privacy_summary">Privacy: everything you enter stays on this phone. The app has no ads, no accounts in the cloud, no chat and no public profiles, and it does not use the internet. We only ask for a nickname, never your child\'s full name or photo.</string>
+    <string name="welcome_intro">A calm, simple space to help your child name feelings and find what helps them feel better, set up by you around your child\'s own sensory needs.</string>
+    <string name="welcome_read_first">Before you start, please read</string>
+    <string name="welcome_consent">I am the parent or legal guardian, I am setting this up for my child, and I understand this app is a support tool, not medical care.</string>
+    <string name="action_continue">Continue</string>
+    <string name="setup_title">Set up Parent Mode</string>
+    <string name="setup_intro">Parent Mode is where you set up your child\'s profile and calming activities. A PIN keeps it separate from Child Mode.</string>
+    <string name="setup_name_label">Your first name or nickname</string>
+    <string name="setup_pin_label">Choose a 4–6 digit PIN</string>
+    <string name="setup_pin_again">Type the PIN again</string>
+    <string name="setup_pin_tip">Tip: choose a PIN your child does not know. If you forget it, you can reset the app, which erases the data on this phone.</string>
+    <string name="action_saving">Saving…</string>
+
+    <!-- "I need" buttons (parent) -->
+    <string name="needs_setup_title">%1$s\'s \"I need\" buttons</string>
+    <string name="needs_setup_intro">Picture buttons %1$s can tap to tell you what they need. Each one shows the phrase in big letters and can say it aloud (see Sensory settings, Voice). Use your own photos for the things %1$s knows best.</string>
+    <string name="action_edit">Edit</string>
+    <string name="needs_add">Add a button</string>
+    <string name="needs_photo_failed">That picture could not be used. Try one saved on this phone.</string>
+    <string name="needs_new_title">New button</string>
+    <string name="needs_edit_title">Edit button</string>
+    <string name="needs_label_label">Label on the button</string>
+    <string name="needs_phrase_label">What it says</string>
+    <string name="needs_phrase_placeholder">e.g. I want my blue cup.</string>
+    <string name="needs_use_photo">Use a photo</string>
+    <string name="needs_change_photo">Change photo</string>
+    <string name="needs_remove_photo">Remove</string>
+    <string name="needs_remove_photo_cd">Remove photo</string>
+    <string name="needs_delete">Delete this button</string>
+
+    <!-- Share calm plan and therapist report -->
+    <string name="share_title">Share calm plan</string>
+    <string name="share_intro">Make a one-page PDF for %1$s\'s teacher, therapist or carer, so everyone uses the same calming plan. Only what you see below is included.</string>
+    <string name="share_note_label">Note for the teacher (optional)</string>
+    <string name="share_include_notes">Include my sensory notes</string>
+    <string name="share_include_notes_sub">Your private notes from Sensory settings.</string>
+    <string name="share_preview">Preview</string>
+    <string name="share_plan_heading">%1$s\'s calm plan</string>
+    <string name="share_pdf_failed">Could not create the PDF. Please try again.</string>
+    <string name="share_create">Create PDF and share</string>
+    <string name="share_preparing">Preparing…</string>
+    <string name="share_chooser_plan">Share calm plan</string>
+    <string name="share_chooser_report">Share report</string>
+    <string name="report_title">Report for therapist</string>
+    <string name="report_intro">A PDF of what was recorded in the app for %1$s: feelings check-ins, Calm Mode use, sensory settings and the current calm plan. It stays on this phone until you share it.</string>
+    <string name="report_period">Period</string>
+    <string name="report_last_days">Last %1$d days</string>
+    <string name="report_note_label">Notes for the therapist (optional)</string>
+    <string name="report_note_placeholder">e.g. new school term started; sleep has been harder</string>
+    <string name="report_heading">%1$s: report for therapist</string>
+    <string name="report_loading">Loading…</string>
+
+    <!-- Lists -->
+    <string-array name="sleep_tips">
+        <item>Start the routine 15 to 30 minutes before bed and keep it under an hour.</item>
+        <item>Same steps, same order, every night, with every grown-up who does bedtime.</item>
+        <item>Do the steps in the bedroom where you can, apart from bath and teeth. If a bath winds your child up, move it earlier.</item>
+        <item>A cool, quiet, dark room helps. A dim night light is fine. Steady white noise suits some children.</item>
+        <item>Check pyjama and bedding textures, and whether your child prefers light or heavy covers.</item>
+        <item>Avoid screens, exciting shows, loud music and rough play in the last hour.</item>
+        <item>Keep bedtime and wake time about the same every day, with weekends no more than an hour later.</item>
+        <item>Change one thing at a time and give it about two weeks.</item>
+        <item>If your child snores, gasps in sleep, or sleep doesn\'t improve, talk to your child\'s doctor.</item>
+    </string-array>
+    <string-array name="about_privacy_points">
+        <item>Data stays in this app\'s private storage and is excluded from cloud backup.</item>
+        <item>Feelings check-ins are deleted automatically after 90 days.</item>
+        <item>You can delete a child\'s profile, or erase everything, in Parent settings.</item>
+        <item>No ads, no tracking, no in-app chat, no public profiles.</item>
+    </string-array>
+    <string-array name="about_approach_points">
+        <item>Every child is different, so you choose the activities.</item>
+        <item>Nothing is forced: breathing, sounds and check-ins are all optional.</item>
+        <item>No scores or penalties for feelings. All feelings are okay.</item>
+        <item>Calm, predictable screens with no flashing.</item>
+    </string-array>
+
+    <!-- Plurals -->
+    <plurals name="minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <plurals name="tries">
+        <item quantity="one">%d try</item>
+        <item quantity="other">%d tries</item>
+    </plurals>
+</resources>

@@ -1,8 +1,10 @@
 package com.turtlenook.app.ui.parent
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.ui.res.stringResource
+import com.turtlenook.app.domain.displayName
+import androidx.compose.ui.res.stringArrayResource
 import com.turtlenook.app.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.AlertDialog
 import com.turtlenook.app.data.db.RoutineStepEntity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -67,8 +69,12 @@ fun BedtimeRoutineScreen(container: AppContainer, childId: Long, childName: Stri
     var renaming by remember { mutableStateOf<RoutineStepEntity?>(null) }
     var renameError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val upCd = stringResource(R.string.move_up_cd)
+    val downCd = stringResource(R.string.move_down_cd)
+    val deleteCd = stringResource(R.string.delete_item_cd)
+    val pictureCd = stringResource(R.string.act_picture_cd)
 
-    Scaffold(topBar = { CalmTopBar("$childName's bedtime routine", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.bedroutine_title, displayName(childName)), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -79,8 +85,7 @@ fun BedtimeRoutineScreen(container: AppContainer, childId: Long, childName: Stri
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                "$childName opens this from the Bedtime button and goes through the switched-on steps, one at a time, " +
-                    "in a dim screen. Keep it short and in the same order every night.",
+                stringResource(R.string.bedroutine_intro, displayName(childName)),
                 style = MaterialTheme.typography.bodyMedium,
             )
             steps.forEachIndexed { i, s ->
@@ -106,21 +111,21 @@ fun BedtimeRoutineScreen(container: AppContainer, childId: Long, childName: Stri
                             Text(stringResource(R.string.routine_rename))
                         }
                         TextButton(enabled = i > 0, onClick = { scope.launch { repo.move(childId, s.id, -1) } },
-                            modifier = Modifier.semantics { contentDescription = "Move ${s.title} up" }) { Text("↑") }
+                            modifier = Modifier.semantics { contentDescription = upCd.format(s.title) }) { Text("↑") }
                         TextButton(enabled = i < steps.size - 1, onClick = { scope.launch { repo.move(childId, s.id, 1) } },
-                            modifier = Modifier.semantics { contentDescription = "Move ${s.title} down" }) { Text("↓") }
+                            modifier = Modifier.semantics { contentDescription = downCd.format(s.title) }) { Text("↓") }
                         TextButton(onClick = { scope.launch { repo.delete(childId, s.id) } },
-                            modifier = Modifier.semantics { contentDescription = "Delete ${s.title}" }) { Text("✕") }
+                            modifier = Modifier.semantics { contentDescription = deleteCd.format(s.title) }) { Text("✕") }
                     }
                 }
             }
 
-            Text("Add a step", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.bedroutine_add), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
             OutlinedTextField(
                 value = newTitle,
                 onValueChange = { newTitle = it.take(Validation.ACTIVITY_TITLE_MAX + 5); error = null },
-                label = { Text("Step name") },
-                placeholder = { Text("e.g. Glass of water, Say goodnight to Bunny") },
+                label = { Text(stringResource(R.string.bedroutine_step_label)) },
+                placeholder = { Text(stringResource(R.string.bedroutine_step_placeholder)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -134,7 +139,7 @@ fun BedtimeRoutineScreen(container: AppContainer, childId: Long, childName: Stri
                         border = if (sel) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
                         modifier = Modifier
                             .size(48.dp)
-                            .semantics { contentDescription = "Picture $e"; selected = sel },
+                            .semantics { contentDescription = pictureCd.format(e); selected = sel },
                     ) { Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { EmojiIcon(e, size = 24) } }
                 }
             }
@@ -151,12 +156,12 @@ fun BedtimeRoutineScreen(container: AppContainer, childId: Long, childName: Stri
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
-            ) { Text("Add step") }
+            ) { Text(stringResource(R.string.bedroutine_add_button)) }
 
             SectionCard(Modifier.padding(top = 8.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Sleep tips", style = MaterialTheme.typography.titleMedium)
-                    SLEEP_TIPS.forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium) }
+                    Text(stringResource(R.string.bedroutine_sleep_tips), style = MaterialTheme.typography.titleMedium)
+                    stringArrayResource(R.array.sleep_tips).forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium) }
                 }
             }
         }
@@ -208,16 +213,3 @@ private fun RenameStepDialog(step: RoutineStepEntity, error: String?, onDismiss:
         },
     )
 }
-
-/** General sleep-routine guidance in our own words. Not medical advice. */
-private val SLEEP_TIPS = listOf(
-    "Start the routine 15 to 30 minutes before bed and keep it under an hour.",
-    "Same steps, same order, every night, with every grown-up who does bedtime.",
-    "Do the steps in the bedroom where you can, apart from bath and teeth. If a bath winds your child up, move it earlier.",
-    "A cool, quiet, dark room helps. A dim night light is fine. Steady white noise suits some children.",
-    "Check pyjama and bedding textures, and whether your child prefers light or heavy covers.",
-    "Avoid screens, exciting shows, loud music and rough play in the last hour.",
-    "Keep bedtime and wake time about the same every day, with weekends no more than an hour later.",
-    "Change one thing at a time and give it about two weeks.",
-    "If your child snores, gasps in sleep, or sleep doesn't improve, talk to your child's doctor.",
-)

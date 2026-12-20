@@ -1,5 +1,9 @@
 package com.turtlenook.app.ui.parent
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import com.turtlenook.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -48,6 +52,7 @@ fun PinGateScreen(container: AppContainer, onUnlocked: () -> Unit, onBack: () ->
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var showReset by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val res = LocalContext.current.resources
     val locked = lockout.isLocked(now)
 
     // Tick once a second while locked so the countdown updates.
@@ -59,7 +64,7 @@ fun PinGateScreen(container: AppContainer, onUnlocked: () -> Unit, onBack: () ->
         now = System.currentTimeMillis()
     }
 
-    Scaffold(topBar = { CalmTopBar("Grown-ups only", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.pin_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -70,12 +75,17 @@ fun PinGateScreen(container: AppContainer, onUnlocked: () -> Unit, onBack: () ->
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("Enter your parent PIN", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.pin_prompt), style = MaterialTheme.typography.titleLarge)
             PinPad(value = pin, maxLength = Validation.PIN_MAX, enabled = !locked && !checking, onChange = { pin = it; error = null })
             if (locked) {
                 val secs = lockout.secondsLeft(now)
-                val wait = if (secs >= 120) "${(secs + 59) / 60} minutes" else "$secs seconds"
-                Text("Too many tries. Please wait $wait.", color = MaterialTheme.colorScheme.error)
+                val wait = if (secs >= 120) {
+                    val mins = ((secs + 59) / 60).toInt()
+                    pluralStringResource(R.plurals.minutes, mins, mins)
+                } else {
+                    pluralStringResource(R.plurals.seconds, secs.toInt(), secs.toInt())
+                }
+                Text(stringResource(R.string.pin_wait, wait), color = MaterialTheme.colorScheme.error)
             }
             ErrorText(error)
             Button(
@@ -95,23 +105,28 @@ fun PinGateScreen(container: AppContainer, onUnlocked: () -> Unit, onBack: () ->
                         } else {
                             val nowLocked = lockout.recordFailure(t)
                             container.pinLockoutStore.save(lockout.state)
-                            error = if (nowLocked) null else "That PIN is not right. ${lockout.attemptsLeft()} tries left."
+                            val left = lockout.attemptsLeft()
+                            error = if (nowLocked) null else res.getString(
+                                R.string.pin_wrong,
+                                res.getQuantityString(R.plurals.tries, left, left),
+                            )
                             now = t
                         }
                         pin = ""
                         checking = false
                     }
                 },
-            ) { Text("Unlock") }
-            TextButton(onClick = { showReset = true }) { Text("Forgot PIN?") }
+            ) { Text(stringResource(R.string.pin_unlock)) }
+            TextButton(onClick = { showReset = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.pin_forgot))
+            }
         }
     }
 
     if (showReset) {
         EraseAllDialog(
-            title = "Reset the app?",
-            body = "For your child's privacy, the PIN cannot be recovered. Resetting erases ALL data on this " +
-                "phone (profiles, settings and feelings history) so you can start again.",
+            title = stringResource(R.string.reset_title),
+            body = stringResource(R.string.reset_body),
             // Anyone can open this without the PIN, so make a curious child wait before erasing is possible.
             waitSeconds = FORGOT_PIN_WAIT_SECONDS,
             onDismiss = { showReset = false },
@@ -135,6 +150,7 @@ private const val FORGOT_PIN_WAIT_SECONDS = 15
 @Composable
 fun EraseAllDialog(title: String, body: String, onDismiss: () -> Unit, onConfirm: () -> Unit, waitSeconds: Int = 0) {
     var typed by remember { mutableStateOf("") }
+    val keyword = stringResource(R.string.erase_keyword)
     var secondsLeft by remember { mutableIntStateOf(waitSeconds) }
     LaunchedEffect(Unit) {
         while (secondsLeft > 0) {
@@ -151,12 +167,12 @@ fun EraseAllDialog(title: String, body: String, onDismiss: () -> Unit, onConfirm
                 OutlinedTextField(
                     value = typed,
                     onValueChange = { typed = it.take(10) },
-                    label = { Text("Type ERASE to confirm") },
+                    label = { Text(stringResource(R.string.erase_type_label, keyword)) },
                     singleLine = true,
                 )
                 if (secondsLeft > 0) {
                     Text(
-                        "For safety, you can erase in $secondsLeft seconds.",
+                        stringResource(R.string.erase_wait, secondsLeft),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -164,10 +180,10 @@ fun EraseAllDialog(title: String, body: String, onDismiss: () -> Unit, onConfirm
             }
         },
         confirmButton = {
-            TextButton(enabled = secondsLeft <= 0 && typed.trim().equals("ERASE", ignoreCase = true), onClick = onConfirm) {
-                Text("Erase everything", color = MaterialTheme.colorScheme.error)
+            TextButton(enabled = secondsLeft <= 0 && typed.trim().equals(keyword, ignoreCase = true), onClick = onConfirm) {
+                Text(stringResource(R.string.erase_confirm), color = MaterialTheme.colorScheme.error)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

@@ -1,5 +1,8 @@
 package com.turtlenook.app.ui.parent
 
+import com.turtlenook.app.ui.components.BulletList
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,8 +38,6 @@ import com.turtlenook.app.domain.Validation
 import com.turtlenook.app.ui.components.CalmTopBar
 import com.turtlenook.app.ui.components.ErrorText
 import com.turtlenook.app.ui.components.SectionCard
-import com.turtlenook.app.ui.onboarding.DISCLAIMER
-import com.turtlenook.app.ui.onboarding.PRIVACY_SUMMARY
 import kotlinx.coroutines.launch
 
 internal data class GuideSection(val title: String, val points: List<String>)
@@ -154,7 +155,7 @@ internal val SafetyGuide = listOf(
 
 @Composable
 fun SafetyScreen(onBack: () -> Unit) {
-    Scaffold(topBar = { CalmTopBar("Meltdown guide", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.guide_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -168,12 +169,12 @@ fun SafetyScreen(onBack: () -> Unit) {
                 SectionCard {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(section.title, style = MaterialTheme.typography.titleMedium)
-                        section.points.forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium) }
+                        BulletList(section.points.toTypedArray())
                     }
                 }
             }
             Text(
-                "This is general information for families, not medical advice.",
+                stringResource(R.string.guide_footer),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -183,7 +184,7 @@ fun SafetyScreen(onBack: () -> Unit) {
 
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
-    Scaffold(topBar = { CalmTopBar("About & privacy", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.about_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -195,38 +196,29 @@ fun AboutScreen(onBack: () -> Unit) {
         ) {
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("${stringResource(R.string.app_name)} ${BuildConfigInfo.VERSION}", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.about_version, stringResource(R.string.app_name), BuildConfigInfo.VERSION), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.promise))
                     Text(stringResource(R.string.tagline))
-                    Text(
-                        "This app is a personalised emotional-regulation and daily support companion for " +
-                            "autistic children and their families. It is not a meditation app and not a treatment."
-                    )
+                    Text(stringResource(R.string.about_what))
                 }
             }
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Important", style = MaterialTheme.typography.titleMedium)
-                    Text(DISCLAIMER)
+                    Text(stringResource(R.string.about_important), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.disclaimer))
                 }
             }
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Your privacy", style = MaterialTheme.typography.titleMedium)
-                    Text(PRIVACY_SUMMARY)
-                    Text("• Data stays in this app's private storage and is excluded from cloud backup.")
-                    Text("• Feelings check-ins are deleted automatically after 90 days.")
-                    Text("• You can delete a child's profile, or erase everything, in Parent settings.")
-                    Text("• No ads, no tracking, no in-app chat, no public profiles.")
+                    Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.privacy_summary))
+                    BulletList(stringArrayResource(R.array.about_privacy_points))
                 }
             }
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Our approach", style = MaterialTheme.typography.titleMedium)
-                    Text("• Every child is different, so you choose the activities.")
-                    Text("• Nothing is forced: breathing, sounds and check-ins are all optional.")
-                    Text("• No scores or penalties for feelings. All feelings are okay.")
-                    Text("• Calm, predictable screens with no flashing.")
+                    Text(stringResource(R.string.about_approach), style = MaterialTheme.typography.titleMedium)
+                    BulletList(stringArrayResource(R.array.about_approach_points))
                 }
             }
         }
@@ -242,8 +234,9 @@ fun ParentSettingsScreen(container: AppContainer, onBack: () -> Unit, onErased: 
     var error by remember { mutableStateOf<String?>(null) }
     var showErase by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val res = LocalContext.current.resources
 
-    Scaffold(topBar = { CalmTopBar("Parent settings", onBack) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.settings_title), onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -253,11 +246,11 @@ fun ParentSettingsScreen(container: AppContainer, onBack: () -> Unit, onErased: 
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Change PIN", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_change_pin), style = MaterialTheme.typography.titleMedium)
             listOf(
-                Triple("Current PIN", current) { v: String -> current = v },
-                Triple("New PIN (4–6 digits)", newPin) { v: String -> newPin = v },
-                Triple("New PIN again", confirm) { v: String -> confirm = v },
+                Triple(stringResource(R.string.settings_current_pin), current) { v: String -> current = v },
+                Triple(stringResource(R.string.settings_new_pin), newPin) { v: String -> newPin = v },
+                Triple(stringResource(R.string.settings_new_pin_again), confirm) { v: String -> confirm = v },
             ).forEach { (label, value, set) ->
                 OutlinedTextField(
                     value = value,
@@ -283,28 +276,28 @@ fun ParentSettingsScreen(container: AppContainer, onBack: () -> Unit, onErased: 
                     scope.launch {
                         when (val r = container.parentRepository.changePin(current, newPin)) {
                             is Outcome.Ok -> {
-                                message = "PIN changed."; current = ""; newPin = ""; confirm = ""
+                                message = res.getString(R.string.settings_pin_changed); current = ""; newPin = ""; confirm = ""
                             }
                             is Outcome.Error -> error = r.message
                         }
                     }
                 },
-            ) { Text("Change PIN") }
+            ) { Text(stringResource(R.string.settings_change_pin)) }
 
-            Text("Erase all data", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
+            Text(stringResource(R.string.settings_erase), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
             Text(
-                "Removes the parent account, all child profiles, settings and feelings history from this phone.",
+                stringResource(R.string.settings_erase_sub),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            OutlinedButton(onClick = { showErase = true }, modifier = Modifier.fillMaxWidth()) {
-                Text("Erase all data", color = MaterialTheme.colorScheme.error)
+            OutlinedButton(onClick = { showErase = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.settings_erase), color = MaterialTheme.colorScheme.error)
             }
         }
     }
     if (showErase) {
         EraseAllDialog(
-            title = "Erase all data?",
-            body = "This cannot be undone.",
+            title = stringResource(R.string.settings_erase_title),
+            body = stringResource(R.string.settings_erase_body),
             onDismiss = { showErase = false },
             onConfirm = {
                 scope.launch {

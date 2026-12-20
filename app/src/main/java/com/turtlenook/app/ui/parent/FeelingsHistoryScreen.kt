@@ -1,5 +1,11 @@
 package com.turtlenook.app.ui.parent
 
+import com.turtlenook.app.ui.components.navBarsBottomPadding
+import com.turtlenook.app.ui.components.labelRes
+import com.turtlenook.app.domain.displayName
+import com.turtlenook.app.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -59,37 +65,41 @@ fun FeelingsHistoryScreen(container: AppContainer, childId: Long, childName: Str
         .collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    val deletedMsg = stringResource(R.string.history_deleted)
+    val undoLabel = stringResource(R.string.history_undo)
     val zone = ZoneId.systemDefault()
     val byDay = entries.groupBy { Instant.ofEpochMilli(it.createdAt).atZone(zone).toLocalDate() }
     val today = LocalDate.now(zone)
     val dayFmt = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
 
     Scaffold(
-        topBar = { CalmTopBar("$childName's feelings", onBack) },
+        topBar = { CalmTopBar(stringResource(R.string.history_title, displayName(childName)), onBack) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(
-            Modifier.padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            Modifier.padding(top = padding.calculateTopPadding()),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = navBarsBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
                 Text(
-                    "All feelings are okay. This list helps you notice patterns, like times of day or " +
-                        "situations that are harder. Check-ins older than ${com.turtlenook.app.data.repository.EmotionRepository.RETENTION_DAYS} days are removed automatically.",
+                    stringResource(
+                        R.string.history_intro,
+                        com.turtlenook.app.data.repository.EmotionRepository.RETENTION_DAYS.toInt(),
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             if (entries.isEmpty()) {
-                item { SectionCard { Text("No check-ins in the last 14 days yet.") } }
+                item { SectionCard { Text(stringResource(R.string.history_empty)) } }
             }
             byDay.forEach { (day, list) ->
                 item(key = day.toString()) {
                     SectionCard {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             val heading = when (day) {
-                                today -> "Today"
-                                today.minusDays(1) -> "Yesterday"
+                                today -> stringResource(R.string.history_today)
+                                today.minusDays(1) -> stringResource(R.string.history_yesterday)
                                 else -> day.format(dayFmt)
                             }
                             Text(heading, style = MaterialTheme.typography.titleMedium)
@@ -99,7 +109,7 @@ fun FeelingsHistoryScreen(container: AppContainer, childId: Long, childName: Str
                                     scope.launch {
                                         container.emotionRepository.delete(childId, e.id)
                                         // A mistaken tap is easy to undo; nothing is lost silently.
-                                        val r = snackbar.showSnackbar("Check-in deleted", actionLabel = "Undo", withDismissAction = true)
+                                        val r = snackbar.showSnackbar(deletedMsg, actionLabel = undoLabel, withDismissAction = true)
                                         if (r == SnackbarResult.ActionPerformed) container.emotionRepository.restore(e)
                                     }
                                 }
@@ -119,10 +129,11 @@ private fun DaySummary(list: List<EmotionEntryEntity>) {
     // FlowRow wraps instead of clipping when the font size is large.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         counts.entries.sortedByDescending { it.value }.forEach { (emotion, n) ->
+            // TalkBack reads "Happy, 2 times" instead of an unnamed "times 2".
+            val faceCd = pluralStringResource(R.plurals.history_face_cd, n, stringResource(emotion.labelRes()), n)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                // TalkBack reads "Happy, 2 times" instead of an unnamed "times 2".
-                modifier = Modifier.clearAndSetSemantics { contentDescription = "${emotion.label}, $n ${if (n == 1) "time" else "times"}" },
+                modifier = Modifier.clearAndSetSemantics { contentDescription = faceCd },
             ) {
                 FeelingFace(emotion, Modifier.size(24.dp))
                 Text(" ×$n", style = MaterialTheme.typography.bodyMedium)
@@ -135,8 +146,8 @@ private fun DaySummary(list: List<EmotionEntryEntity>) {
 private fun EntryRow(e: EmotionEntryEntity, onDelete: () -> Unit) {
     val emotion = Emotion.fromKey(e.emotion) ?: return
     val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(e.createdAt))
-    val size = FeelingSize.fromKey(e.feelingSize)?.label
-    val who = if (e.selectedBy == SelectedBy.PARENT.name) "with parent" else "by child"
+    val size = FeelingSize.fromKey(e.feelingSize)?.let { stringResource(it.labelRes()) }
+    val who = stringResource(if (e.selectedBy == SelectedBy.PARENT.name) R.string.history_with_parent else R.string.history_by_child)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         FeelingFace(emotion, Modifier.size(36.dp).clearAndSetSemantics { })
         Column(
@@ -144,10 +155,10 @@ private fun EntryRow(e: EmotionEntryEntity, onDelete: () -> Unit) {
                 .weight(1f)
                 .padding(start = 12.dp)
         ) {
-            Text(listOfNotNull(emotion.label, size?.lowercase()).joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
+            Text(listOfNotNull(stringResource(emotion.labelRes()), size?.lowercase()).joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
             Text("$time · $who", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (e.note.isNotBlank()) Text(e.note, style = MaterialTheme.typography.bodyMedium)
         }
-        IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = "Delete this check-in") }
+        IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.history_delete_cd)) }
     }
 }

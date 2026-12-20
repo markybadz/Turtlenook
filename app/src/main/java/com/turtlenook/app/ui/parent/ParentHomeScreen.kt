@@ -1,5 +1,11 @@
 package com.turtlenook.app.ui.parent
 
+import com.turtlenook.app.domain.displayName
+import com.turtlenook.app.ui.components.navBarsBottomPadding
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.layout.PaddingValues
+import com.turtlenook.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,50 +56,56 @@ fun ParentHomeScreen(
     onExit: () -> Unit,
 ) {
     val child = state.child
+    val name = displayName(child.nickname)
     val menu = listOf(
-        ParentMenuItem("🛟", "Meltdown guide", "One-tap help for a hard moment, and emergencies", onSafety),
-        ParentMenuItem("🧒", "${child.nickname}'s profile", "Nickname, avatar, comfort object", onEditChild),
-        ParentMenuItem("🎛️", "Sensory settings", "Sound, light, motion, colours, breathing", onSensory),
-        ParentMenuItem("🧰", "Calming activities", "Choose, order and add your own", onActivities),
-        ParentMenuItem("🙋", "\"I need\" buttons", "Talking picture buttons for ${child.nickname}", onNeeds),
-        ParentMenuItem("🌙", "Bedtime routine", "Picture steps for bedtime, and sleep tips", onBedtime),
-        ParentMenuItem("🙂", "Check in for ${child.nickname}", "Help your child pick a feeling", onCheckInForChild),
-        ParentMenuItem("📅", "Feelings history", "Daily check-ins from the last 14 days", onHistory),
-        ParentMenuItem("🏫", "Share calm plan", "A PDF for ${child.nickname}'s teacher or carer", onShare),
-        ParentMenuItem("📋", "Report for therapist", "A PDF of check-ins and Calm Mode use over a period", onReport),
-        ParentMenuItem("ℹ️", "About & privacy", "What this app is and is not", onAbout),
-        ParentMenuItem("⚙️", "Parent settings", "Change PIN, erase data", onSettings),
+        ParentMenuItem("🛟", stringResource(R.string.menu_meltdown), stringResource(R.string.menu_meltdown_sub), onSafety),
+        ParentMenuItem("🧒", stringResource(R.string.menu_profile, name), stringResource(R.string.menu_profile_sub), onEditChild),
+        ParentMenuItem("🎛️", stringResource(R.string.menu_sensory), stringResource(R.string.menu_sensory_sub), onSensory),
+        ParentMenuItem("🧰", stringResource(R.string.menu_activities), stringResource(R.string.menu_activities_sub), onActivities),
+        ParentMenuItem("🙋", stringResource(R.string.menu_needs), stringResource(R.string.menu_needs_sub, name), onNeeds),
+        ParentMenuItem("🌙", stringResource(R.string.menu_bedtime), stringResource(R.string.menu_bedtime_sub), onBedtime),
+        ParentMenuItem("🙂", stringResource(R.string.menu_checkin, name), stringResource(R.string.menu_checkin_sub), onCheckInForChild),
+        ParentMenuItem("📅", stringResource(R.string.menu_history), stringResource(R.string.menu_history_sub), onHistory),
+        ParentMenuItem("🏫", stringResource(R.string.menu_share), stringResource(R.string.menu_share_sub, name), onShare),
+        ParentMenuItem("📋", stringResource(R.string.menu_report), stringResource(R.string.menu_report_sub), onReport),
+        ParentMenuItem("ℹ️", stringResource(R.string.menu_about), stringResource(R.string.menu_about_sub), onAbout),
+        ParentMenuItem("⚙️", stringResource(R.string.menu_settings), stringResource(R.string.menu_settings_sub), onSettings),
     )
-    Scaffold(topBar = { CalmTopBar("Parent Mode", onBack = onExit) }) { padding ->
+    Scaffold(topBar = { CalmTopBar(stringResource(R.string.parent_title), onBack = onExit) }) { padding ->
         LazyColumn(
-            Modifier.padding(padding),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+            Modifier.padding(top = padding.calculateTopPadding()),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = navBarsBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Text("Hello, ${state.parent.displayName}", style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.parent_hello, state.parent.displayName), style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    androidx.compose.ui.res.stringResource(com.turtlenook.app.R.string.promise),
+                    stringResource(R.string.promise),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                Text("Choose whose settings to change:", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.parent_choose_child), style = MaterialTheme.typography.bodyMedium)
             }
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(state.children, key = { it.id }) { c ->
+                        val selected = c.id == child.id
                         FilterChip(
-                            selected = c.id == child.id,
+                            selected = selected,
                             onClick = { onSelectChild(c.id) },
-                            label = { Text("${c.avatarKey}  ${c.nickname}") },
+                            label = { Text("${c.avatarKey}  ${displayName(c.nickname)}") },
+                            // Tick as well as colour shows which child is chosen.
+                            leadingIcon = if (selected) ({ Icon(Icons.Filled.Check, contentDescription = null) }) else null,
+                            modifier = Modifier.heightIn(min = 48.dp),
                         )
                     }
                     item {
                         FilterChip(
                             selected = false,
                             onClick = onAddChild,
-                            label = { Text("Add child") },
+                            label = { Text(stringResource(R.string.parent_add_child)) },
                             leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                            modifier = Modifier.heightIn(min = 48.dp),
                         )
                     }
                 }
@@ -122,7 +134,7 @@ fun ParentHomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 56.dp),
-                ) { Text("Back to Child Mode") }
+                ) { Text(stringResource(R.string.parent_back_to_child)) }
             }
         }
     }

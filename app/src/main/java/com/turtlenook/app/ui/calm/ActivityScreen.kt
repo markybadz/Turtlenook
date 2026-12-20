@@ -331,6 +331,7 @@ private fun GlitterJar(reduceMotion: Boolean) {
     val outline = MaterialTheme.colorScheme.primary
 
     val glitterCd = stringResource(R.string.glitter_cd)
+    val glitterAction = stringResource(R.string.glitter_shake_action)
 
     fun shake() {
         flakes.forEach {
@@ -370,7 +371,7 @@ private fun GlitterJar(reduceMotion: Boolean) {
             .semantics {
                 contentDescription = glitterCd
                 // TalkBack users can "shake" with a double tap too.
-                onClick(label = "Shake the jar") { shake(); true }
+                onClick(label = glitterAction) { shake(); true }
             }
     ) {
         if (frame < 0L || shakes < 0) return@Canvas // reading state makes the Canvas redraw each frame
