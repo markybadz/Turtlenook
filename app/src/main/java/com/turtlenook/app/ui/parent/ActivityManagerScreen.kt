@@ -189,7 +189,7 @@ private fun ActivityRow(
             }
             Text(a.childText, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
             if (note != null) {
-                Text(stringResource(note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(top = 4.dp))
+                Text(stringResource(note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
             }
             if (showTip && a.parentTip.isNotBlank()) {
                 Text(stringResource(R.string.acts_tip, a.parentTip), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))

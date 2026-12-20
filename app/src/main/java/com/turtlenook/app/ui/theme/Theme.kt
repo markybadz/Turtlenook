@@ -39,6 +39,13 @@ private val ParentScheme = lightColorScheme(
     errorContainer = Color(0xFFF7E0DB),
 )
 
+/*
+ * Child palettes set their own muted error colours. Without them Material falls back to its
+ * bright red (#B3261E), which can feel alarming to a child. Both pass 4.5:1 on their backgrounds.
+ */
+private val SoftError = Color(0xFF9A4F45)
+private val SoftErrorContainer = Color(0xFFF3DED9)
+
 fun childScheme(palette: CalmPalette): ColorScheme = when (palette) {
     CalmPalette.SOFT_SKY -> lightColorScheme(
         primary = Color(0xFF4F7C8A), onPrimary = Color.White,
@@ -47,6 +54,7 @@ fun childScheme(palette: CalmPalette): ColorScheme = when (palette) {
         tertiaryContainer = Color(0xFFF5E9D6), onTertiaryContainer = Color(0xFF45341C),
         background = Color(0xFFF3F7F9), surface = Color(0xFFF3F7F9),
         surfaceVariant = Color(0xFFE3EDF1), onSurfaceVariant = Color(0xFF3E4B50),
+        error = SoftError, onError = Color.White, errorContainer = SoftErrorContainer, onErrorContainer = Color(0xFF3E1C17),
     )
     CalmPalette.GENTLE_GREEN -> lightColorScheme(
         primary = Color(0xFF557A5E), onPrimary = Color.White,
@@ -55,6 +63,7 @@ fun childScheme(palette: CalmPalette): ColorScheme = when (palette) {
         tertiaryContainer = Color(0xFFF1EBD9), onTertiaryContainer = Color(0xFF3F3720),
         background = Color(0xFFF4F7F2), surface = Color(0xFFF4F7F2),
         surfaceVariant = Color(0xFFE4ECE2), onSurfaceVariant = Color(0xFF414B42),
+        error = SoftError, onError = Color.White, errorContainer = SoftErrorContainer, onErrorContainer = Color(0xFF3E1C17),
     )
     CalmPalette.WARM_SAND -> lightColorScheme(
         primary = Color(0xFF8A6A4A), onPrimary = Color.White,
@@ -63,6 +72,7 @@ fun childScheme(palette: CalmPalette): ColorScheme = when (palette) {
         tertiaryContainer = Color(0xFFE2EAE6), onTertiaryContainer = Color(0xFF26352E),
         background = Color(0xFFFAF6F1), surface = Color(0xFFFAF6F1),
         surfaceVariant = Color(0xFFF0E8DF), onSurfaceVariant = Color(0xFF4E453C),
+        error = SoftError, onError = Color.White, errorContainer = SoftErrorContainer, onErrorContainer = Color(0xFF3E1C17),
     )
     CalmPalette.LOW_LIGHT -> darkColorScheme(
         primary = Color(0xFF9DB8C0), onPrimary = Color(0xFF15282E),
@@ -72,6 +82,8 @@ fun childScheme(palette: CalmPalette): ColorScheme = when (palette) {
         background = Color(0xFF15191B), surface = Color(0xFF15191B),
         surfaceVariant = Color(0xFF23292C), onSurfaceVariant = Color(0xFFB7C1C4),
         onBackground = Color(0xFFD5DBDD), onSurface = Color(0xFFD5DBDD),
+        error = Color(0xFFE0A79C), onError = Color(0xFF3E1C17),
+        errorContainer = Color(0xFF4A2C27), onErrorContainer = Color(0xFFF3DAD5),
     )
 }
 

@@ -39,6 +39,7 @@
     <string name="calm_more_ideas">More ideas</string>
     <string name="calm_exit_cd">I\'m done. Leave Calm Mode.</string>
     <string name="calm_dimmer">🌙 Dimmer</string>
+    <string name="calm_dimmer_cd">Dimmer</string>
     <string name="calm_dimmer_on">Dimmer on</string>
     <string name="calm_feelings_question">How do you feel? (you can skip)</string>
     <string name="calm_feelings_thanks">Thank you for telling me.</string>
@@ -61,6 +62,7 @@
     <string name="breathe_or_watch">or just watch</string>
     <string name="breathe_bubble_cd">A bubble slowly getting bigger and smaller</string>
     <string name="breathe_bubble_still_cd">A still bubble. The words change slowly.</string>
+    <string name="glitter_shake_action">Shake the jar</string>
     <string name="glitter_cd">Glitter jar. Tap to shake it.</string>
     <string name="trace_eight_cd">A loop shaped like a sideways number eight, with a dot moving slowly around it</string>
     <string name="sound_off">Sounds are switched off. A grown-up can turn them on.</string>
@@ -156,6 +158,7 @@
     <string name="checkin_save">Save check-in</string>
     <string name="checkin_change">Pick a different feeling</string>
     <string name="checkin_thanks">Thank you for telling me.\nIt is okay to feel %1$s.</string>
+    <string name="checkin_saved_parent">Saved to %1$s\'s feelings history.</string>
     <string name="checkin_find_calming">Find something calming</string>
     <string name="feeling_happy">Happy</string>
     <string name="feeling_calm">Calm</string>
@@ -176,4 +179,16 @@
     <string name="feeling_size_little">A little</string>
     <string name="feeling_size_medium">Medium</string>
     <string name="feeling_size_big">A lot</string>
+    <string name="history_deleted">Check-in deleted</string>
+    <string name="history_undo">Undo</string>
+    <plurals name="history_face_cd">
+        <item quantity="one">%1$s, %2$d time</item>
+        <item quantity="other">%1$s, %2$d times</item>
+    </plurals>
+    <string name="erase_wait">For safety, you can erase in %1$d seconds.</string>
+    <string name="act_delete_confirm_title">Delete \"%1$s\"?</string>
+    <string name="act_delete_confirm_body">It will be removed from every child\'s calming plan. This cannot be undone.</string>
+    <string name="sensory_keep_title">Keep your changes?</string>
+    <string name="sensory_keep_body">You changed %1$s\'s sensory settings but have not saved them yet.</string>
+    <string name="sensory_keep_discard">Don\'t save</string>
 </resources>

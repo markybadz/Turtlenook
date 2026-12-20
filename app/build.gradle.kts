@@ -42,6 +42,8 @@ android {
     }
     buildFeatures {
         compose = true
+        // Lets the About screen read versionName, so the label can't drift from the real version.
+        buildConfig = true
     }
 }
 

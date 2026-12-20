@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -126,6 +127,8 @@ fun PinGateScreen(container: AppContainer, onUnlocked: () -> Unit, onBack: () ->
         EraseAllDialog(
             title = stringResource(R.string.reset_title),
             body = stringResource(R.string.reset_body),
+            // Anyone can open this without the PIN, so make a curious child wait before erasing is possible.
+            waitSeconds = FORGOT_PIN_WAIT_SECONDS,
             onDismiss = { showReset = false },
             onConfirm = {
                 scope.launch {
@@ -137,11 +140,24 @@ fun PinGateScreen(container: AppContainer, onUnlocked: () -> Unit, onBack: () ->
     }
 }
 
-/** Two-step confirmation: the parent must type ERASE. Prevents accidental taps by a child. */
+/** How long "Forgot PIN?" makes you wait before the erase button works. */
+private const val FORGOT_PIN_WAIT_SECONDS = 15
+
+/**
+ * Two-step confirmation: the parent must type ERASE. Prevents accidental taps by a child.
+ * With [waitSeconds] > 0 the erase button also stays off for that long, with a visible countdown.
+ */
 @Composable
-fun EraseAllDialog(title: String, body: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+fun EraseAllDialog(title: String, body: String, onDismiss: () -> Unit, onConfirm: () -> Unit, waitSeconds: Int = 0) {
     var typed by remember { mutableStateOf("") }
     val keyword = stringResource(R.string.erase_keyword)
+    var secondsLeft by remember { mutableIntStateOf(waitSeconds) }
+    LaunchedEffect(Unit) {
+        while (secondsLeft > 0) {
+            delay(1_000)
+            secondsLeft--
+        }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -154,10 +170,17 @@ fun EraseAllDialog(title: String, body: String, onDismiss: () -> Unit, onConfirm
                     label = { Text(stringResource(R.string.erase_type_label, keyword)) },
                     singleLine = true,
                 )
+                if (secondsLeft > 0) {
+                    Text(
+                        stringResource(R.string.erase_wait, secondsLeft),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         },
         confirmButton = {
-            TextButton(enabled = typed.trim().equals(keyword, ignoreCase = true), onClick = onConfirm) {
+            TextButton(enabled = secondsLeft <= 0 && typed.trim().equals(keyword, ignoreCase = true), onClick = onConfirm) {
                 Text(stringResource(R.string.erase_confirm), color = MaterialTheme.colorScheme.error)
             }
         },
