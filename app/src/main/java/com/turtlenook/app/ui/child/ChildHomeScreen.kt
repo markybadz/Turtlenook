@@ -53,6 +53,7 @@ import com.turtlenook.app.domain.displayName
 import com.turtlenook.app.ui.components.BigTile
 import com.turtlenook.app.ui.components.EmojiIcon
 import com.turtlenook.app.ui.components.FeelingFace
+import com.turtlenook.app.ui.components.gentleAppear
 import com.turtlenook.app.ui.components.navBarsBottomPadding
 import com.turtlenook.app.ui.components.rememberReduceMotion
 import com.turtlenook.app.ui.components.safeTopAndSidesPadding
@@ -131,7 +132,7 @@ fun ChildHomeScreen(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 BigTile(
                     label = stringResource(R.string.home_tile_feelings),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).gentleAppear(1, reduceMotion),
                     container = MaterialTheme.colorScheme.secondaryContainer,
                     content = MaterialTheme.colorScheme.onSecondaryContainer,
                     onClick = onFeelings,
@@ -140,7 +141,7 @@ fun ChildHomeScreen(
                 }
                 BigTile(
                     label = stringResource(R.string.home_tile_calm_things),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).gentleAppear(2, reduceMotion),
                     container = MaterialTheme.colorScheme.tertiaryContainer,
                     content = MaterialTheme.colorScheme.onTertiaryContainer,
                     onClick = onMyCalmThings,
@@ -149,14 +150,14 @@ fun ChildHomeScreen(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 BigTile(
                     label = stringResource(R.string.home_tile_needs),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).gentleAppear(3, reduceMotion),
                     container = MaterialTheme.colorScheme.primaryContainer,
                     content = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = onNeeds,
                 ) { EmojiIcon("🙋", size = 44) }
                 BigTile(
                     label = stringResource(R.string.home_tile_wait),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).gentleAppear(4, reduceMotion),
                     container = MaterialTheme.colorScheme.secondaryContainer,
                     content = MaterialTheme.colorScheme.onSecondaryContainer,
                     onClick = onWait,
@@ -164,7 +165,7 @@ fun ChildHomeScreen(
             }
             BigTile(
                 label = stringResource(R.string.home_tile_bedtime),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().gentleAppear(5, reduceMotion),
                 container = MaterialTheme.colorScheme.surfaceVariant,
                 content = MaterialTheme.colorScheme.onSurfaceVariant,
                 onClick = onBedtime,

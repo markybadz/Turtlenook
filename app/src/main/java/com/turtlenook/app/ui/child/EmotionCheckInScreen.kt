@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -33,6 +35,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
+import com.turtlenook.app.ui.components.gentleAppear
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -86,6 +90,7 @@ fun EmotionCheckInScreen(
     // Guards against a fast double tap saving the same feeling twice.
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val reduceMotion = com.turtlenook.app.ui.components.rememberReduceMotion(false)
 
     fun save(emotion: Emotion) {
         if (saving || saved) return
@@ -148,8 +153,14 @@ fun EmotionCheckInScreen(
                     modifier = Modifier.weight(1f),
                 ) {
                     items(Emotion.entries) { e ->
+                        val index = Emotion.entries.indexOf(e)
                         val prompt = stringResource(e.promptRes())
                         val isChosen = e == chosen
+                        val chosenScale by androidx.compose.animation.core.animateFloatAsState(
+                            targetValue = if (isChosen && !reduceMotion) 1.05f else 1f,
+                            animationSpec = androidx.compose.animation.core.tween(300),
+                            label = "feelingChosen",
+                        )
                         Card(
                             onClick = {
                                 if (!saving) {
@@ -160,21 +171,33 @@ fun EmotionCheckInScreen(
                             shape = RoundedCornerShape(24.dp),
                             colors = CardDefaults.cardColors(containerColor = e.tint(), contentColor = androidx.compose.ui.graphics.Color(0xFF263033)),
                             modifier = Modifier
+                                .gentleAppear(index, reduceMotion)
+                                .graphicsLayer { scaleX = chosenScale; scaleY = chosenScale }
                                 .aspectRatio(1.05f)
                                 .semantics(mergeDescendants = true) {
                                     contentDescription = prompt
                                     selected = isChosen
                                 },
                         ) {
-                            Column(
-                                Modifier
-                                    .fillMaxSize()
-                                    .padding(12.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                            ) {
-                                FeelingFace(e, Modifier.size(72.dp))
-                                Text(stringResource(e.labelRes()), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+                            Box(Modifier.fillMaxSize()) {
+                                Column(
+                                    Modifier
+                                        .fillMaxSize()
+                                        .padding(12.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center,
+                                ) {
+                                    FeelingFace(e, Modifier.size(72.dp))
+                                    Text(stringResource(e.labelRes()), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+                                }
+                                if (isChosen) {
+                                    // Not colour alone: a checkmark also marks the chosen feeling.
+                                    Icon(
+                                        Icons.Filled.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(24.dp),
+                                    )
+                                }
                             }
                         }
                     }
