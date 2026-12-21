@@ -19,6 +19,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -68,12 +75,22 @@ fun BigTile(
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val still = rememberReduceMotion(false)
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed && !still) 0.96f else 1f,
+        animationSpec = tween(150),
+        label = "tilePress",
+    )
     Card(
         modifier = modifier
+            .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
             .heightIn(min = 96.dp)
             .semantics(mergeDescendants = true) { contentDescription = label },
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
+        interactionSource = interaction,
         onClick = onClick,
     ) {
         Column(

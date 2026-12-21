@@ -137,7 +137,20 @@ fun TurtlenookApp(container: AppContainer) {
     val ready = state as? AppState.Ready
     val childPalette = ready?.let { CalmPalette.fromKey(it.sensory.palette) } ?: CalmPalette.SOFT_SKY
 
-    NavHost(navController, startDestination = start) {
+    // Soft cross-fades between screens; instant when reduced motion is on.
+    val stillNav = com.turtlenook.app.ui.components.rememberReduceMotion(ready?.sensory?.reduceMotion ?: false)
+    val fadeIn = if (stillNav) androidx.compose.animation.EnterTransition.None
+        else androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(300))
+    val fadeOut = if (stillNav) androidx.compose.animation.ExitTransition.None
+        else androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200))
+    NavHost(
+        navController,
+        startDestination = start,
+        enterTransition = { fadeIn },
+        exitTransition = { fadeOut },
+        popEnterTransition = { fadeIn },
+        popExitTransition = { fadeOut },
+    ) {
         // ---------- Onboarding ----------
         composable(Routes.WELCOME) {
             ParentTheme { WelcomeScreen(onContinue = { navController.navigate(Routes.PARENT_SETUP) }) }

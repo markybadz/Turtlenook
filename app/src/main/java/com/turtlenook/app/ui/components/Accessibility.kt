@@ -1,5 +1,6 @@
 package com.turtlenook.app.ui.components
 
+import androidx.compose.ui.graphics.graphicsLayer
 import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -82,4 +83,23 @@ fun Emotion.promptRes(): Int = when (this) {
     Emotion.FRUSTRATED -> R.string.feeling_prompt_frustrated
     Emotion.TIRED -> R.string.feeling_prompt_tired
     Emotion.OVERWHELMED -> R.string.feeling_prompt_overwhelmed
+}
+
+/**
+ * Soft entrance: fades in while drifting up a few dp, staggered by [index]. Does nothing (shows
+ * immediately) when reduced motion is on. Slow and small on purpose, so it never startles.
+ */
+@Composable
+fun Modifier.gentleAppear(index: Int, reduceMotion: Boolean): Modifier {
+    if (reduceMotion) return this
+    val progress = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(index * 70L)
+        progress.animateTo(1f, androidx.compose.animation.core.tween(450, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    }
+    val lift = with(androidx.compose.ui.platform.LocalDensity.current) { 16.dp.toPx() }
+    return this.graphicsLayer {
+        alpha = progress.value
+        translationY = (1f - progress.value) * lift
+    }
 }
