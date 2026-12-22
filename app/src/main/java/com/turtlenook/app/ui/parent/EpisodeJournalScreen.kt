@@ -70,6 +70,8 @@ fun EpisodeJournalScreen(container: AppContainer, childId: Long, childName: Stri
     val deletedMsg = stringResource(R.string.history_deleted)
     val undoLabel = stringResource(R.string.history_undo)
     var adding by remember { mutableStateOf(false) }
+    val triggerLabels = EpisodeTrigger.entries.associateWith { stringResource(it.labelRes()) }
+    val helpLabels = EpisodeHelp.entries.associateWith { stringResource(it.labelRes()) }
     val parsed = remember(entries) {
         entries.map { EpisodeCodec.decode<EpisodeTrigger>(it.triggers) to EpisodeCodec.decode<EpisodeHelp>(it.helped) }
     }
@@ -101,13 +103,13 @@ fun EpisodeJournalScreen(container: AppContainer, childId: Long, childName: Stri
                             val helps = EpisodeSummary.top(parsed.map { it.second })
                             if (triggers.isNotEmpty()) {
                                 Text(
-                                    stringResource(R.string.ep_top_triggers, triggers.joinToString(", ") { (t, n) -> "${stringResource(t.labelRes())} ($n)" }),
+                                    stringResource(R.string.ep_top_triggers, triggers.joinToString(", ") { (t, n) -> "${triggerLabels.getValue(t)} ($n)" }),
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
                             }
                             if (helps.isNotEmpty()) {
                                 Text(
-                                    stringResource(R.string.ep_top_helps, helps.joinToString(", ") { (h, n) -> "${stringResource(h.labelRes())} ($n)" }),
+                                    stringResource(R.string.ep_top_helps, helps.joinToString(", ") { (h, n) -> "${helpLabels.getValue(h)} ($n)" }),
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
                             }
@@ -118,7 +120,7 @@ fun EpisodeJournalScreen(container: AppContainer, childId: Long, childName: Stri
             if (entries.isEmpty()) item { SectionCard { Text(stringResource(R.string.ep_empty)) } }
             items(entries, key = { it.id }) { e ->
                 SectionCard {
-                    EntryCard(e) {
+                    EntryCard(e, triggerLabels, helpLabels) {
                         scope.launch {
                             repo.delete(childId, e.id)
                             val r = snackbar.showSnackbar(deletedMsg, actionLabel = undoLabel, withDismissAction = true)
@@ -140,7 +142,7 @@ fun EpisodeJournalScreen(container: AppContainer, childId: Long, childName: Stri
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EntryCard(e: EpisodeEntity, onDelete: () -> Unit) {
+private fun EntryCard(e: EpisodeEntity, triggerLabels: Map<EpisodeTrigger, String>, helpLabels: Map<EpisodeHelp, String>, onDelete: () -> Unit) {
     val whenText = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(e.createdAt))
     val triggers = EpisodeCodec.decode<EpisodeTrigger>(e.triggers)
     val helps = EpisodeCodec.decode<EpisodeHelp>(e.helped)
@@ -148,10 +150,10 @@ private fun EntryCard(e: EpisodeEntity, onDelete: () -> Unit) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(whenText, style = MaterialTheme.typography.titleSmall)
             if (triggers.isNotEmpty()) {
-                Text(stringResource(R.string.ep_top_triggers, triggers.joinToString(", ") { stringResource(it.labelRes()) }), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.ep_top_triggers, triggers.joinToString(", ") { triggerLabels.getValue(it) }), style = MaterialTheme.typography.bodyMedium)
             }
             if (helps.isNotEmpty()) {
-                Text(stringResource(R.string.ep_top_helps, helps.joinToString(", ") { stringResource(it.labelRes()) }), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.ep_top_helps, helps.joinToString(", ") { helpLabels.getValue(it) }), style = MaterialTheme.typography.bodyMedium)
             }
             if (e.calmMinutes > 0) Text(stringResource(R.string.ep_minutes_line, e.calmMinutes), style = MaterialTheme.typography.bodyMedium)
             if (e.note.isNotBlank()) Text(e.note, style = MaterialTheme.typography.bodyMedium)
