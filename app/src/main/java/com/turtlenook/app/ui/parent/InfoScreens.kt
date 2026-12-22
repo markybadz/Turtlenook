@@ -221,6 +221,12 @@ fun AboutScreen(onBack: () -> Unit) {
                     BulletList(stringArrayResource(R.array.about_approach_points))
                 }
             }
+            SectionCard {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(R.string.about_music), style = MaterialTheme.typography.titleMedium)
+                    BulletList(stringArrayResource(R.array.about_music_points))
+                }
+            }
         }
     }
 }

@@ -72,14 +72,14 @@ fun CalmSoundsPanel(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(R.string.sound_starts_quiet), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
 
-        // Two groups: calming music first, then nature sounds.
-        listOf(
-            R.string.sound_group_music to CalmSound.entries.filter { it.isMusic },
-            R.string.sound_group_sounds to CalmSound.entries.filterNot { it.isMusic },
-        ).forEach { (titleRes, group) ->
-            SectionLabel(stringResource(titleRes))
-            if (group.firstOrNull()?.isMusic == true) PlayAllTile(player)
-            group.chunked(2).forEach { pair ->
+        // The list is long, so while something plays the Stop button is also at the top.
+        if (current != null) StopButton(player)
+        PlayAllTile(player)
+
+        // Music groups first, then nature sounds.
+        SoundGroup.entries.forEach { group ->
+            SectionLabel(stringResource(group.titleRes))
+            CalmSound.entries.filter { it.group == group }.chunked(2).forEach { pair ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     pair.forEach { sound ->
                         SoundTile(
@@ -96,15 +96,7 @@ fun CalmSoundsPanel(
         }
 
         if (current != null) {
-            Button(
-                onClick = { player.stop() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 64.dp),
-            ) {
-                Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(22.dp))
-                Text(stringResource(R.string.sound_stop), modifier = Modifier.padding(start = 6.dp))
-            }
+            StopButton(player)
         }
 
         SectionLabel(stringResource(R.string.sound_how_loud))
@@ -138,6 +130,19 @@ fun CalmSoundsPanel(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun StopButton(player: CalmSoundPlayer) {
+    Button(
+        onClick = { player.stop() },
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp),
+    ) {
+        Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(22.dp))
+        Text(stringResource(R.string.sound_stop), modifier = Modifier.padding(start = 6.dp))
     }
 }
 
