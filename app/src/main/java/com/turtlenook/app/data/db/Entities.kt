@@ -287,3 +287,28 @@ data class FirstThenEntity(
 ) {
     val isSet: Boolean get() = firstLabel.isNotBlank() && thenLabel.isNotBlank()
 }
+
+/**
+ * One hard moment written down by a parent or guardian, to spot patterns. [triggers] and [helped]
+ * hold comma-separated [com.turtlenook.app.domain.EpisodeTrigger] / [com.turtlenook.app.domain.EpisodeHelp]
+ * names. [calmMinutes] is 0 when unknown. Added in v8.
+ */
+@Entity(
+    tableName = "episode",
+    foreignKeys = [ForeignKey(
+        entity = ChildProfileEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["child_id"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index(value = ["child_id", "created_at"])],
+)
+data class EpisodeEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "child_id") val childId: Long,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    val triggers: String = "",
+    val helped: String = "",
+    @ColumnInfo(name = "calm_minutes") val calmMinutes: Int = 0,
+    val note: String = "",
+)

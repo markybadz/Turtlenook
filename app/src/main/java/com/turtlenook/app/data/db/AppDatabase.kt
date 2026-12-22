@@ -20,8 +20,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         RoutineStepEntity::class,
         NeedButtonEntity::class,
         FirstThenEntity::class,
+        EpisodeEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -35,6 +36,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun routineDao(): RoutineDao
     abstract fun needDao(): NeedDao
     abstract fun firstThenDao(): FirstThenDao
+    abstract fun episodeDao(): EpisodeDao
 
     companion object {
         const val NAME = "turtlenook.db"
@@ -42,7 +44,7 @@ abstract class AppDatabase : RoomDatabase() {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME)
                 // Always add a real Migration when the schema changes, so families never lose data on update.
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                 .build()
 
         /** v2: comfort snack, video time limit, and the parent's chosen on-device videos. */
@@ -124,6 +126,20 @@ abstract class AppDatabase : RoomDatabase() {
                         "PRIMARY KEY(`child_id`), " +
                         "FOREIGN KEY(`child_id`) REFERENCES `child_profile`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
                 )
+            }
+        }
+
+        /** v8: the parents'/guardians' episode journal. */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `episode` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `child_id` INTEGER NOT NULL, " +
+                        "`created_at` INTEGER NOT NULL, `triggers` TEXT NOT NULL, `helped` TEXT NOT NULL, " +
+                        "`calm_minutes` INTEGER NOT NULL, `note` TEXT NOT NULL, " +
+                        "FOREIGN KEY(`child_id`) REFERENCES `child_profile`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_episode_child_id_created_at` ON `episode` (`child_id`, `created_at`)")
             }
         }
     }

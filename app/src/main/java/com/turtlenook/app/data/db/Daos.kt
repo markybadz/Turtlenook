@@ -239,3 +239,18 @@ interface FirstThenDao {
     @Query("SELECT COUNT(*) FROM first_then WHERE first_photo = :uri OR then_photo = :uri")
     suspend fun countByPhoto(uri: String): Int
 }
+
+@Dao
+interface EpisodeDao {
+    @Query("SELECT * FROM episode WHERE child_id = :childId ORDER BY created_at DESC")
+    fun observe(childId: Long): Flow<List<EpisodeEntity>>
+
+    @Upsert
+    suspend fun upsert(item: EpisodeEntity)
+
+    @Query("DELETE FROM episode WHERE id = :id AND child_id = :childId")
+    suspend fun delete(childId: Long, id: Long)
+
+    @Query("DELETE FROM episode WHERE created_at < :before")
+    suspend fun deleteOlderThan(before: Long): Int
+}
