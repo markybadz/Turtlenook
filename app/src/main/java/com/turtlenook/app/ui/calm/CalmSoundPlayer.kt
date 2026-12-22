@@ -32,6 +32,9 @@ enum class CalmSound(val emoji: String, @StringRes val labelRes: Int, val isMusi
     LULLABY("🎶", R.string.music_lullaby, isMusic = true),
     SOFT_PIANO("🎹", R.string.music_soft_piano, isMusic = true),
     DREAMY("🌙", R.string.music_dreamy, isMusic = true),
+    BRAHMS_LULLABY("🧸", R.string.music_brahms_lullaby, isMusic = true),
+    TWINKLE("⭐", R.string.music_twinkle, isMusic = true),
+    GYMNOPEDIE("🕊️", R.string.music_gymnopedie, isMusic = true),
     RAIN("🌧️", R.string.sound_rain),
     OCEAN("🌊", R.string.sound_ocean),
     WHOOSH("🌬️", R.string.sound_whoosh),
@@ -222,6 +225,9 @@ class CalmSoundPlayer(context: Context) {
             CalmSound.LULLABY -> LullabyGenerator(seed)
             CalmSound.SOFT_PIANO -> SoftPianoGenerator(seed)
             CalmSound.DREAMY -> DreamyGenerator(seed)
+            CalmSound.BRAHMS_LULLABY -> BrahmsLullabyGenerator(seed)
+            CalmSound.TWINKLE -> TwinkleGenerator(seed)
+            CalmSound.GYMNOPEDIE -> GymnopedieGenerator(seed)
         }
     }
 }

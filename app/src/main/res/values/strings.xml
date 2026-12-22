@@ -70,9 +70,12 @@
     <string name="sound_starts_quiet">Pick music or a sound if you want one. It starts very quietly.</string>
     <string name="sound_group_music">Calm music</string>
     <string name="sound_group_sounds">Calm sounds</string>
-    <string name="music_lullaby">Lullaby</string>
+    <string name="music_lullaby">Music box</string>
     <string name="music_soft_piano">Soft piano</string>
     <string name="music_dreamy">Dreamy</string>
+    <string name="music_brahms_lullaby">Brahms\' Lullaby</string>
+    <string name="music_twinkle">Twinkle, Twinkle</string>
+    <string name="music_gymnopedie">Gymnopédie</string>
     <string name="sound_rain">Rain</string>
     <string name="sound_ocean">Ocean waves</string>
     <string name="sound_whoosh">Soft whoosh</string>

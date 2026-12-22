@@ -50,7 +50,7 @@ object SeedActivities {
         Seed(
             "soft_sound", "Music and sounds",
             "Listen to calm music or a soft sound, if you want one.",
-            "Three calm tunes (Lullaby, Soft piano, Dreamy) and four sounds (rain, ocean waves, a soft whoosh, " +
+            "Calm tunes (including Brahms' Lullaby, Twinkle Twinkle and Satie's Gymnopédie) and four sounds (rain, ocean waves, a soft whoosh, " +
                 "wind chimes), all made on the phone, original, with no downloads. " +
                 "Each starts very quietly, has three loudness steps and an optional stop timer. " +
                 "Nothing plays until your child taps a sound. You can switch sounds off in Sensory settings.",
