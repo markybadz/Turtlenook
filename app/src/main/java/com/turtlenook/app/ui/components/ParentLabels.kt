@@ -51,3 +51,31 @@ fun FeelingSize.labelRes(): Int = when (this) {
     FeelingSize.MEDIUM -> R.string.feeling_size_medium
     FeelingSize.BIG -> R.string.feeling_size_big
 }
+
+@StringRes
+fun com.turtlenook.app.domain.EpisodeTrigger.labelRes(): Int = when (this) {
+    com.turtlenook.app.domain.EpisodeTrigger.NOISE -> R.string.ep_trigger_noise
+    com.turtlenook.app.domain.EpisodeTrigger.CROWD -> R.string.ep_trigger_crowd
+    com.turtlenook.app.domain.EpisodeTrigger.CHANGE -> R.string.ep_trigger_change
+    com.turtlenook.app.domain.EpisodeTrigger.TRANSITION -> R.string.ep_trigger_transition
+    com.turtlenook.app.domain.EpisodeTrigger.WAITING -> R.string.ep_trigger_waiting
+    com.turtlenook.app.domain.EpisodeTrigger.HUNGRY -> R.string.ep_trigger_hungry
+    com.turtlenook.app.domain.EpisodeTrigger.TIRED -> R.string.ep_trigger_tired
+    com.turtlenook.app.domain.EpisodeTrigger.SCREEN_END -> R.string.ep_trigger_screen_end
+    com.turtlenook.app.domain.EpisodeTrigger.NOT_HEARD -> R.string.ep_trigger_not_heard
+    com.turtlenook.app.domain.EpisodeTrigger.PAIN -> R.string.ep_trigger_pain
+    com.turtlenook.app.domain.EpisodeTrigger.OTHER -> R.string.ep_other
+}
+
+@StringRes
+fun com.turtlenook.app.domain.EpisodeHelp.labelRes(): Int = when (this) {
+    com.turtlenook.app.domain.EpisodeHelp.QUIET_SPACE -> R.string.ep_help_quiet
+    com.turtlenook.app.domain.EpisodeHelp.FEWER_WORDS -> R.string.ep_help_fewer_words
+    com.turtlenook.app.domain.EpisodeHelp.CALM_MODE -> R.string.ep_help_calm_mode
+    com.turtlenook.app.domain.EpisodeHelp.MUSIC_OR_SOUNDS -> R.string.ep_help_music
+    com.turtlenook.app.domain.EpisodeHelp.CHILD_ASKED_HUG -> R.string.ep_help_hug
+    com.turtlenook.app.domain.EpisodeHelp.SNACK_OR_WATER -> R.string.ep_help_snack
+    com.turtlenook.app.domain.EpisodeHelp.TIME -> R.string.ep_help_time
+    com.turtlenook.app.domain.EpisodeHelp.FAVOURITE_THING -> R.string.ep_help_favourite
+    com.turtlenook.app.domain.EpisodeHelp.OTHER -> R.string.ep_other
+}
