@@ -144,3 +144,132 @@ internal class DreamyGenerator(seed: Long) : ScoreGenerator(seed, bpm = 15.0, vo
         }
     }
 }
+
+/*
+ * Well-known tunes whose compositions are long in the public domain (the composers died more than
+ * 100 years ago), arranged here for the app's own synthesiser. No recording is used, so there is no
+ * performer's copyright either.
+ */
+
+/** One note of a tune: MIDI note (0 = rest) and length in beats. */
+internal data class N(val note: Int, val beats: Double)
+
+/** Plays a melody plus accompaniment written in beats, on a 16th-note grid, then loops. */
+internal open class TuneGenerator(
+    seed: Long,
+    bpm: Double,
+    melody: List<N>,
+    /** Accompaniment: (beat, MIDI note, level). */
+    accompaniment: List<Triple<Double, Int, Double>>,
+    private val melodyLevel: Double,
+    private val melodyRing: Double,
+    private val bell: Boolean,
+    outGain: Double,
+) : ScoreGenerator(seed, bpm * 4, voices = 10, outGain = outGain) {
+    private val events: Map<Int, List<Pair<Int, Double>>>
+    private val loopTicks: Int
+    private val accTicks = HashSet<Int>()
+
+    init {
+        val map = HashMap<Int, MutableList<Pair<Int, Double>>>()
+        var t = 0
+        for (n in melody) {
+            if (n.note > 0) map.getOrPut(t) { mutableListOf() }.add(n.note to melodyLevel)
+            t += (n.beats * 4).toInt()
+        }
+        for ((beat, note, level) in accompaniment) {
+            val tick = (beat * 4).toInt()
+            map.getOrPut(tick) { mutableListOf() }.add(note to -level) // negative marks accompaniment
+        }
+        loopTicks = maxOf(t, (accompaniment.maxOfOrNull { it.first } ?: 0.0).times(4).toInt() + 1)
+        events = map
+    }
+
+    override fun onBeat(beat: Int) {
+        val list = events[beat % loopTicks] ?: return
+        for ((note, level) in list) {
+            if (level >= 0) {
+                if (bell) play(note, level, melodyRing, 0.004, 0.05, 0.12, 4.2)
+                else play(note, level, melodyRing, 0.006, 0.35, 0.12)
+            } else {
+                play(note, -level, 2.6, 0.02, 0.2, 0.0)
+            }
+        }
+    }
+}
+
+/** Builds (beat, note, level) entries: one chord per bar, on the given beats of the bar. */
+private fun barChords(chords: List<IntArray>, beatsPerBar: Int, onBeats: List<Int>, level: Double, startBeat: Double = 0.0) =
+    chords.flatMapIndexed { bar, notes ->
+        onBeats.flatMap { b -> notes.map { Triple(startBeat + bar * beatsPerBar + b, it, level) } }
+    }
+
+/** Brahms, "Wiegenlied" (Lullaby), Op. 49 No. 4 (1868). Music box, 3/4. */
+internal class BrahmsLullabyGenerator(seed: Long) : TuneGenerator(
+    seed, bpm = 72.0,
+    melody = listOf(
+        N(76, .5), N(76, .5),
+        N(79, 2.0), N(76, .5), N(76, .5),
+        N(79, 2.0), N(76, .5), N(79, .5),
+        N(84, 1.0), N(83, 1.5), N(81, .5),
+        N(81, 1.0), N(79, 1.0), N(74, .5), N(76, .5),
+        N(77, 1.0), N(74, 1.0), N(74, .5), N(76, .5),
+        N(77, 2.0), N(74, .5), N(77, .5),
+        N(83, .75), N(81, .25), N(79, 1.0), N(83, 1.0),
+        N(84, 2.0), N(72, .5), N(72, .5),
+        N(84, 2.0), N(81, .5), N(77, .5),
+        N(79, 2.0), N(76, .5), N(72, .5),
+        N(77, 1.0), N(79, 1.0), N(81, 1.0),
+        N(79, 2.0), N(72, .5), N(72, .5),
+        N(84, 2.0), N(81, .5), N(77, .5),
+        N(79, 2.0), N(76, .5), N(72, .5),
+        N(77, 1.0), N(76, 1.0), N(74, 1.0),
+        N(72, 3.0), N(0, 2.0),
+    ),
+    // Low notes on the first beat of each bar (after the 1-beat pickup): C C G G G G G C | F C F C F C G C
+    accompaniment = listOf(48, 48, 43, 43, 43, 43, 43, 48, 41, 48, 41, 48, 41, 48, 43, 48, 48)
+        .mapIndexed { bar, n -> Triple(1.0 + bar * 3, n, 0.09) },
+    melodyLevel = 0.17, melodyRing = 1.3, bell = true, outGain = 1.5,
+)
+
+/** "Twinkle, Twinkle, Little Star" (French melody, 1761). Soft piano, slow. */
+internal class TwinkleGenerator(seed: Long) : TuneGenerator(
+    seed, bpm = 66.0,
+    melody = run {
+        val a = listOf(72, 72, 79, 79, 81, 81, 79, 0, 77, 77, 76, 76, 74, 74, 72, 0)
+        val b = listOf(79, 79, 77, 77, 76, 76, 74, 0, 79, 79, 77, 77, 76, 76, 74, 0)
+        (a + b + a).map { N(it, 1.0) }
+    },
+    // One chord every two beats (C, F or G), following the tune.
+    accompaniment = barChords(
+        run {
+            val a = listOf(0, 0, 1, 0, 1, 0, 2, 0)
+            val b = listOf(0, 1, 0, 2, 0, 1, 0, 2)
+            (a + b + a).map { arrayOf(intArrayOf(48, 55), intArrayOf(53, 57), intArrayOf(43, 50))[it] }
+        },
+        beatsPerBar = 2, onBeats = listOf(0), level = 0.07,
+    ),
+    melodyLevel = 0.15, melodyRing = 1.8, bell = false, outGain = 1.4,
+)
+
+/** Satie, "Gymnopédie No. 1" (1888), opening, slow and gentle. Soft piano, 3/4. */
+internal class GymnopedieGenerator(seed: Long) : TuneGenerator(
+    seed, bpm = 70.0,
+    melody = listOf(
+        // 4 bars of the rocking chords alone, then the melody.
+        N(0, 12.0),
+        N(0, 1.0), N(78, 1.0), N(81, 1.0),
+        N(79, 1.0), N(78, 1.0), N(73, 1.0),
+        N(71, 1.0), N(73, 1.0), N(74, 1.0),
+        N(69, 3.0),
+        N(66, 9.0),
+        N(0, 3.0),
+    ),
+    // Bass on beat 1, chord on beat 2, alternating Gmaj7 and Dmaj7 every bar (12 bars).
+    accompaniment = (0 until 12).flatMap { bar ->
+        val start = bar * 3.0
+        if (bar % 2 == 0) listOf(Triple(start, 43, 0.10), Triple(start + 1, 59, 0.05), Triple(start + 1, 62, 0.05), Triple(start + 1, 66, 0.05))
+        else listOf(Triple(start, 38, 0.10), Triple(start + 1, 57, 0.05), Triple(start + 1, 61, 0.05), Triple(start + 1, 66, 0.05))
+    },
+    melodyLevel = 0.15, melodyRing = 2.4, bell = false, outGain = 1.5,
+)
