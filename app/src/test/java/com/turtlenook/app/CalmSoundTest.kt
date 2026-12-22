@@ -1,6 +1,10 @@
 package com.turtlenook.app
 
 import com.turtlenook.app.ui.calm.BrahmsLullabyGenerator
+import com.turtlenook.app.ui.calm.CanonGenerator
+import com.turtlenook.app.ui.calm.FrereJacquesGenerator
+import com.turtlenook.app.ui.calm.GreensleevesGenerator
+import com.turtlenook.app.ui.calm.OdeToJoyGenerator
 import com.turtlenook.app.ui.calm.ChimesGenerator
 import com.turtlenook.app.ui.calm.GymnopedieGenerator
 import com.turtlenook.app.ui.calm.TwinkleGenerator
@@ -29,6 +33,10 @@ class CalmSoundTest {
         "brahms lullaby" to { BrahmsLullabyGenerator(8) },
         "twinkle" to { TwinkleGenerator(9) },
         "gymnopedie" to { GymnopedieGenerator(10) },
+        "canon" to { CanonGenerator(11) },
+        "greensleeves" to { GreensleevesGenerator(12) },
+        "frere jacques" to { FrereJacquesGenerator(13) },
+        "ode to joy" to { OdeToJoyGenerator(14) },
     )
 
     /** 30 seconds of each sound: never clips, is never silent, and stays gentle on average. */
