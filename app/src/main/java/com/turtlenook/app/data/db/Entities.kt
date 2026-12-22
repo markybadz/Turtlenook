@@ -68,8 +68,8 @@ data class SensoryPreferenceEntity(
     /** Breathing is always optional; parents can hide it completely. */
     @ColumnInfo(name = "breathing_enabled") val breathingEnabled: Boolean = true,
     @ColumnInfo(name = "breathing_pace") val breathingPace: String = "MEDIUM",
-    /** Off by default: no sound plays unless a parent turns this on. */
-    @ColumnInfo(name = "sounds_enabled") val soundsEnabled: Boolean = false,
+    /** On by default, but nothing plays until the child taps a sound. Parents can switch sounds off. */
+    @ColumnInfo(name = "sounds_enabled") val soundsEnabled: Boolean = true,
     /** Show the "How do you feel?" row inside Calm Mode. */
     @ColumnInfo(name = "show_feelings_in_calm") val showFeelingsInCalm: Boolean = true,
     @ColumnInfo(name = "parent_notes") val parentNotes: String = "",

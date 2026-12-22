@@ -24,8 +24,14 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** The calming sounds. All are made on the phone, so there are no audio files and no downloads. */
-enum class CalmSound(val emoji: String, @StringRes val labelRes: Int) {
+/**
+ * The calming sounds and music. All are made on the phone, so there are no audio files, no
+ * downloads and nothing to license. [isMusic] puts it in the Music group of the picker.
+ */
+enum class CalmSound(val emoji: String, @StringRes val labelRes: Int, val isMusic: Boolean = false) {
+    LULLABY("🎶", R.string.music_lullaby, isMusic = true),
+    SOFT_PIANO("🎹", R.string.music_soft_piano, isMusic = true),
+    DREAMY("🌙", R.string.music_dreamy, isMusic = true),
     RAIN("🌧️", R.string.sound_rain),
     OCEAN("🌊", R.string.sound_ocean),
     WHOOSH("🌬️", R.string.sound_whoosh),
@@ -213,6 +219,9 @@ class CalmSoundPlayer(context: Context) {
             CalmSound.OCEAN -> OceanGenerator(seed)
             CalmSound.WHOOSH -> WhooshGenerator(seed)
             CalmSound.CHIMES -> ChimesGenerator(seed)
+            CalmSound.LULLABY -> LullabyGenerator(seed)
+            CalmSound.SOFT_PIANO -> SoftPianoGenerator(seed)
+            CalmSound.DREAMY -> DreamyGenerator(seed)
         }
     }
 }
