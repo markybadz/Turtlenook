@@ -273,3 +273,89 @@ internal class GymnopedieGenerator(seed: Long) : TuneGenerator(
     },
     melodyLevel = 0.15, melodyRing = 2.4, bell = false, outGain = 1.5,
 )
+
+/** Pachelbel, Canon in D (about 1680): the famous slow chord pattern with its falling melody. Soft piano. */
+internal class CanonGenerator(seed: Long) : TuneGenerator(
+    seed, bpm = 60.0,
+    melody = run {
+        val high = listOf(78, 76, 74, 73, 71, 69, 71, 73) // F# E D C# B A B C#
+        val low = listOf(74, 73, 71, 69, 67, 66, 67, 64)  // D C# B A G F# G E
+        listOf(N(0, 16.0)) + (high + low + high).map { N(it, 2.0) }
+    },
+    // D A Bm F#m G D G A, two beats each: bass on the first beat, a soft chord on the second. Four times round.
+    accompaniment = run {
+        val bass = intArrayOf(50, 45, 47, 42, 43, 38, 43, 45)
+        val chords = arrayOf(
+            intArrayOf(62, 66, 69), intArrayOf(61, 64, 69), intArrayOf(62, 66, 71), intArrayOf(61, 66, 69),
+            intArrayOf(62, 67, 71), intArrayOf(62, 66, 69), intArrayOf(62, 67, 71), intArrayOf(61, 64, 69),
+        )
+        (0 until 32).flatMap { i ->
+            val k = i % 8
+            val start = i * 2.0
+            listOf(Triple(start, bass[k], 0.10)) + chords[k].map { Triple(start + 1, it, 0.035) }
+        }
+    },
+    melodyLevel = 0.14, melodyRing = 2.6, bell = false, outGain = 1.4,
+)
+
+/** "Greensleeves" (English folk tune, 16th century), in a gentle 6/8. Soft piano. Beats here are eighth notes. */
+internal class GreensleevesGenerator(seed: Long) : TuneGenerator(
+    seed, bpm = 150.0,
+    melody = listOf(
+        N(69, 1.0),
+        N(72, 2.0), N(74, 1.0), N(76, 1.5), N(77, .5), N(76, 1.0),
+        N(74, 2.0), N(71, 1.0), N(67, 1.5), N(69, .5), N(71, 1.0),
+        N(72, 2.0), N(69, 1.0), N(69, 1.5), N(68, .5), N(69, 1.0),
+        N(71, 2.0), N(68, 1.0), N(64, 2.0), N(69, 1.0),
+        N(72, 2.0), N(74, 1.0), N(76, 1.5), N(77, .5), N(76, 1.0),
+        N(74, 2.0), N(71, 1.0), N(67, 1.5), N(69, .5), N(71, 1.0),
+        N(72, 1.5), N(71, .5), N(69, 1.0), N(68, 1.5), N(66, .5), N(68, 1.0),
+        N(69, 3.0), N(69, 2.0), N(0, 6.0),
+    ),
+    // Low notes at the start of each bar (after the pickup): Am G Am E Am G Am(E) Am, plus a soft fifth.
+    accompaniment = listOf(45, 43, 45, 40, 45, 43, 45, 45, 45).flatMapIndexed { bar, n ->
+        listOf(Triple(1.0 + bar * 6, n, 0.09), Triple(1.0 + bar * 6 + 3, n + 7, 0.04))
+    },
+    melodyLevel = 0.15, melodyRing = 1.8, bell = false, outGain = 1.2,
+)
+
+/** "Frère Jacques" (French round, 18th century), slow, with a second voice joining as a round. Music box. */
+internal class FrereJacquesGenerator(seed: Long) : TuneGenerator(
+    seed, bpm = 60.0,
+    melody = frereJacques(0),
+    // The same tune an octave lower, starting two bars later and wrapping round, so the round never stops.
+    accompaniment = run {
+        var t = 8.0
+        frereJacques(-12).mapNotNull { n ->
+            val at = t % 32.0
+            t += n.beats
+            if (n.note > 0) Triple(at, n.note, 0.08) else null
+        }
+    },
+    melodyLevel = 0.15, melodyRing = 1.3, bell = true, outGain = 1.5,
+)
+
+private fun frereJacques(shift: Int): List<N> {
+    val c = 72 + shift; val d = 74 + shift; val e = 76 + shift; val f = 77 + shift
+    val g = 79 + shift; val a = 81 + shift; val lowG = 67 + shift
+    val bar1 = listOf(N(c, 1.0), N(d, 1.0), N(e, 1.0), N(c, 1.0))
+    val bar3 = listOf(N(e, 1.0), N(f, 1.0), N(g, 2.0))
+    val bar5 = listOf(N(g, .5), N(a, .5), N(g, .5), N(f, .5), N(e, 1.0), N(c, 1.0))
+    val bar7 = listOf(N(c, 1.0), N(lowG, 1.0), N(c, 2.0))
+    return bar1 + bar1 + bar3 + bar3 + bar5 + bar5 + bar7 + bar7
+}
+
+/** Beethoven, "Ode to Joy" from Symphony No. 9 (1824), played slowly. Music box. */
+internal class OdeToJoyGenerator(seed: Long) : TuneGenerator(
+    seed, bpm = 60.0,
+    melody = run {
+        val a = listOf(76, 76, 77, 79, 79, 77, 76, 74, 72, 72, 74, 76).map { N(it, 1.0) }
+        a + listOf(N(76, 1.5), N(74, .5), N(74, 2.0)) +
+            a + listOf(N(74, 1.5), N(72, .5), N(72, 2.0)) + listOf(N(0, 4.0))
+    },
+    // One low note and its fifth per bar: C G C G C G C C, then a resting bar.
+    accompaniment = listOf(48, 43, 48, 43, 48, 43, 48, 48, 48).flatMapIndexed { bar, n ->
+        listOf(Triple(bar * 4.0, n, 0.09), Triple(bar * 4.0 + 2, n + 7, 0.04))
+    },
+    melodyLevel = 0.16, melodyRing = 1.4, bell = true, outGain = 1.5,
+)

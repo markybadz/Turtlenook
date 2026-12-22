@@ -35,6 +35,10 @@ enum class CalmSound(val emoji: String, @StringRes val labelRes: Int, val isMusi
     BRAHMS_LULLABY("🧸", R.string.music_brahms_lullaby, isMusic = true),
     TWINKLE("⭐", R.string.music_twinkle, isMusic = true),
     GYMNOPEDIE("🕊️", R.string.music_gymnopedie, isMusic = true),
+    CANON("🎻", R.string.music_canon, isMusic = true),
+    GREENSLEEVES("🍃", R.string.music_greensleeves, isMusic = true),
+    FRERE_JACQUES("🔔", R.string.music_frere_jacques, isMusic = true),
+    ODE_TO_JOY("☀️", R.string.music_ode_to_joy, isMusic = true),
     RAIN("🌧️", R.string.sound_rain),
     OCEAN("🌊", R.string.sound_ocean),
     WHOOSH("🌬️", R.string.sound_whoosh),
@@ -80,14 +84,51 @@ class CalmSoundPlayer(context: Context) {
     var timerMinutes: Int by mutableStateOf(0)
         private set
 
+    /** True while "Play all music" moves through the calm tunes one after another. */
+    var playlistOn: Boolean by mutableStateOf(false)
+        private set
+    private var playlistJob: Job? = null
+
     /** Bumped for every new sound, so a replaced sound's clean-up never touches the new one. */
     @Volatile private var generation = 0
     @Volatile private var targetGain = 0f
     @Volatile private var fadingOut = false
 
+    /** Plays one sound or tune (and ends "Play all music" if it was on). */
     fun play(sound: CalmSound) {
+        endPlaylist()
+        playOne(sound, keepTimer = false)
+    }
+
+    /**
+     * Plays every calm tune in turn, about [PLAYLIST_TRACK_MS] each, fading between them, and starts
+     * again from the top. The sleep timer, if set, still ends it.
+     */
+    fun playAllMusic() {
+        endPlaylist()
+        val tunes = CalmSound.entries.filter { it.isMusic }
+        playlistOn = true
+        playlistJob = scope.launch {
+            var i = 0
+            while (isActive) {
+                playOne(tunes[i], keepTimer = i > 0)
+                delay(PLAYLIST_TRACK_MS)
+                fadingOut = true
+                playJob?.join()
+                i = (i + 1) % tunes.size
+            }
+        }
+    }
+
+    private fun endPlaylist() {
+        playlistOn = false
+        playlistJob?.cancel()
+        playlistJob = null
+    }
+
+    private fun playOne(sound: CalmSound, keepTimer: Boolean) {
         if (current == sound && playJob?.isActive == true && !fadingOut) return
-        stopNow()
+        stopNow(keepTimer)
         if (!requestFocus()) return
         val track = buildTrack() ?: return
         current = sound
@@ -124,7 +165,7 @@ class CalmSoundPlayer(context: Context) {
             }
             if (gen == generation) onEnded()
         }
-        if (timerMinutes > 0) startTimer(timerMinutes)
+        if (timerMinutes > 0 && !(keepTimer && timerEndsAt != null)) startTimer(timerMinutes)
     }
 
     fun changeLevel(newLevel: SoundLevel) {
@@ -142,15 +183,18 @@ class CalmSoundPlayer(context: Context) {
 
     /** Fades the sound out gently. */
     fun stop() {
+        endPlaylist()
         timerJob?.cancel()
         timerEndsAt = null
         if (playJob?.isActive == true) fadingOut = true else onEnded()
     }
 
-    private fun stopNow() {
+    private fun stopNow(keepTimer: Boolean = false) {
         generation++
-        timerJob?.cancel()
-        timerEndsAt = null
+        if (!keepTimer) {
+            timerJob?.cancel()
+            timerEndsAt = null
+        }
         playJob?.cancel()
         playJob = null
         current = null
@@ -161,8 +205,9 @@ class CalmSoundPlayer(context: Context) {
 
     private fun onEnded() {
         current = null
-        timerEndsAt = null
         fadingOut = false
+        // Between playlist tunes the sleep timer keeps running.
+        if (!playlistOn) timerEndsAt = null
         focusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
         focusRequest = null
     }
@@ -173,6 +218,7 @@ class CalmSoundPlayer(context: Context) {
         timerEndsAt = System.currentTimeMillis() + ms
         timerJob = scope.launch {
             delay(ms)
+            endPlaylist()
             timerEndsAt = null
             fadingOut = true
         }
@@ -212,6 +258,8 @@ class CalmSoundPlayer(context: Context) {
     companion object {
         const val SAMPLE_RATE = 22_050
         val TIMER_CHOICES = listOf(0, 10, 20, 30)
+        /** How long each tune plays in "Play all music" before the next one. */
+        const val PLAYLIST_TRACK_MS = 150_000L
         private val ATTRIBUTES: AudioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -228,6 +276,10 @@ class CalmSoundPlayer(context: Context) {
             CalmSound.BRAHMS_LULLABY -> BrahmsLullabyGenerator(seed)
             CalmSound.TWINKLE -> TwinkleGenerator(seed)
             CalmSound.GYMNOPEDIE -> GymnopedieGenerator(seed)
+            CalmSound.CANON -> CanonGenerator(seed)
+            CalmSound.GREENSLEEVES -> GreensleevesGenerator(seed)
+            CalmSound.FRERE_JACQUES -> FrereJacquesGenerator(seed)
+            CalmSound.ODE_TO_JOY -> OdeToJoyGenerator(seed)
         }
     }
 }

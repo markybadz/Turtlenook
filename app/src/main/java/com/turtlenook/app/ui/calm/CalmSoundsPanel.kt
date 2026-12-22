@@ -78,6 +78,7 @@ fun CalmSoundsPanel(
             R.string.sound_group_sounds to CalmSound.entries.filterNot { it.isMusic },
         ).forEach { (titleRes, group) ->
             SectionLabel(stringResource(titleRes))
+            if (group.firstOrNull()?.isMusic == true) PlayAllTile(player)
             group.chunked(2).forEach { pair ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     pair.forEach { sound ->
@@ -165,6 +166,40 @@ private fun SoundTile(sound: CalmSound, playing: Boolean, onToggle: (Boolean) ->
                     Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(stringResource(R.string.sound_playing), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 4.dp))
                 }
+            }
+        }
+    }
+}
+
+/** "Play all music": the calm tunes one after another. State shown with an icon and words, not colour alone. */
+@Composable
+private fun PlayAllTile(player: CalmSoundPlayer) {
+    val on = player.playlistOn
+    val playingName = player.current?.let { stringResource(it.labelRes) }
+    val cd = if (on) stringResource(R.string.music_play_all_cd_on) else stringResource(R.string.music_play_all_cd)
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+        border = if (on) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 72.dp)
+            .toggleable(value = on, role = Role.Switch, onValueChange = { if (it) player.playAllMusic() else player.stop() })
+            .clearAndSetSemantics { contentDescription = cd },
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            EmojiIcon("🎵", size = 36)
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text(stringResource(R.string.music_play_all), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (on && playingName != null) stringResource(R.string.music_play_all_now, playingName)
+                    else stringResource(R.string.music_play_all_sub),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            if (on) {
+                Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(22.dp))
+                Text(stringResource(R.string.sound_playing), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 4.dp))
             }
         }
     }
