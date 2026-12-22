@@ -6,6 +6,9 @@ import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import android.media.MediaPlayer
+import android.os.SystemClock
+import androidx.annotation.RawRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,31 +21,76 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 
+/** Headings in the picker, in the order they are shown. */
+enum class SoundGroup(@StringRes val titleRes: Int) {
+    TUNES(R.string.sound_group_music),
+    PIANO(R.string.sound_group_piano),
+    UKULELE(R.string.sound_group_ukulele),
+    AMBIENT(R.string.sound_group_ambient),
+    NATURE(R.string.sound_group_sounds),
+}
+
 /**
- * The calming sounds and music. All are made on the phone, so there are no audio files, no
- * downloads and nothing to license. [isMusic] puts it in the Music group of the picker.
+ * The calming sounds and music. Entries without a [recording] are made on the phone. The others are
+ * free-licence recordings bundled in res/raw, so everything works offline. Their sources and licences
+ * are in docs/MUSIC_CREDITS.md and on the About screen; keep both up to date when adding one.
  */
-enum class CalmSound(val emoji: String, @StringRes val labelRes: Int, val isMusic: Boolean = false) {
-    LULLABY("🎶", R.string.music_lullaby, isMusic = true),
-    SOFT_PIANO("🎹", R.string.music_soft_piano, isMusic = true),
-    DREAMY("🌙", R.string.music_dreamy, isMusic = true),
-    BRAHMS_LULLABY("🧸", R.string.music_brahms_lullaby, isMusic = true),
-    TWINKLE("⭐", R.string.music_twinkle, isMusic = true),
-    GYMNOPEDIE("🕊️", R.string.music_gymnopedie, isMusic = true),
-    CANON("🎻", R.string.music_canon, isMusic = true),
-    GREENSLEEVES("🍃", R.string.music_greensleeves, isMusic = true),
-    FRERE_JACQUES("🔔", R.string.music_frere_jacques, isMusic = true),
-    ODE_TO_JOY("☀️", R.string.music_ode_to_joy, isMusic = true),
+enum class CalmSound(
+    val emoji: String,
+    @StringRes val labelRes: Int,
+    val group: SoundGroup = SoundGroup.NATURE,
+    @RawRes val recording: Int? = null,
+) {
+    LULLABY("🎶", R.string.music_lullaby, SoundGroup.TUNES),
+    SOFT_PIANO("🎹", R.string.music_soft_piano, SoundGroup.TUNES),
+    DREAMY("🌙", R.string.music_dreamy, SoundGroup.TUNES),
+    BRAHMS_LULLABY("🧸", R.string.music_brahms_lullaby, SoundGroup.TUNES),
+    TWINKLE("⭐", R.string.music_twinkle, SoundGroup.TUNES),
+    GYMNOPEDIE("🕊️", R.string.music_gymnopedie, SoundGroup.TUNES),
+    CANON("🎻", R.string.music_canon, SoundGroup.TUNES),
+    GREENSLEEVES("🍃", R.string.music_greensleeves, SoundGroup.TUNES),
+    FRERE_JACQUES("🔔", R.string.music_frere_jacques, SoundGroup.TUNES),
+    ODE_TO_JOY("☀️", R.string.music_ode_to_joy, SoundGroup.TUNES),
+    BACH_ARIA("🎹", R.string.music_bach_aria, SoundGroup.PIANO, R.raw.bach_aria),
+    BACH_PRELUDE_1("🌅", R.string.music_bach_prelude_1, SoundGroup.PIANO, R.raw.bach_prelude_1),
+    BACH_PRELUDE_4("🌧️", R.string.music_bach_prelude_4, SoundGroup.PIANO, R.raw.bach_prelude_4),
+    BACH_PRELUDE_9("🌼", R.string.music_bach_prelude_9, SoundGroup.PIANO, R.raw.bach_prelude_9),
+    BACH_PRELUDE_12("🍂", R.string.music_bach_prelude_12, SoundGroup.PIANO, R.raw.bach_prelude_12),
+    BACH_PRELUDE_16("🌿", R.string.music_bach_prelude_16, SoundGroup.PIANO, R.raw.bach_prelude_16),
+    BACH_PRELUDE_22("🌌", R.string.music_bach_prelude_22, SoundGroup.PIANO, R.raw.bach_prelude_22),
+    BACH_VARIATION_7("🦋", R.string.music_bach_variation_7, SoundGroup.PIANO, R.raw.bach_variation_7),
+    BACH_VARIATION_13("☁️", R.string.music_bach_variation_13, SoundGroup.PIANO, R.raw.bach_variation_13),
+    BACH_VARIATION_15("🌲", R.string.music_bach_variation_15, SoundGroup.PIANO, R.raw.bach_variation_15),
+    BACH_VARIATION_18("🐦", R.string.music_bach_variation_18, SoundGroup.PIANO, R.raw.bach_variation_18),
+    BACH_VARIATION_21("🌾", R.string.music_bach_variation_21, SoundGroup.PIANO, R.raw.bach_variation_21),
+    BACH_CLOSING_ARIA("🌙", R.string.music_bach_closing_aria, SoundGroup.PIANO, R.raw.bach_closing_aria),
+    CHOPIN_NOCTURNE_2("🌃", R.string.music_chopin_nocturne_2, SoundGroup.PIANO, R.raw.chopin_nocturne_2),
+    CHOPIN_NOCTURNE_8("✨", R.string.music_chopin_nocturne_8, SoundGroup.PIANO, R.raw.chopin_nocturne_8),
+    CHOPIN_NOCTURNE_15("🌠", R.string.music_chopin_nocturne_15, SoundGroup.PIANO, R.raw.chopin_nocturne_15),
+    CHOPIN_PRELUDE_6("🍃", R.string.music_chopin_prelude_6, SoundGroup.PIANO, R.raw.chopin_prelude_6),
+    CHOPIN_PRELUDE_13("🌷", R.string.music_chopin_prelude_13, SoundGroup.PIANO, R.raw.chopin_prelude_13),
+    UKULELE_FLOATING_TEMPLE("🏯", R.string.music_ukulele_floating_temple, SoundGroup.UKULELE, R.raw.ukulele_floating_temple),
+    UKULELE_TIME_GAP("⏳", R.string.music_ukulele_time_gap, SoundGroup.UKULELE, R.raw.ukulele_time_gap),
+    UKULELE_ON_THE_ROAD("👣", R.string.music_ukulele_on_the_road, SoundGroup.UKULELE, R.raw.ukulele_on_the_road),
+    UKULELE_HOP("🐇", R.string.music_ukulele_hop, SoundGroup.UKULELE, R.raw.ukulele_hop),
+    AMBIENT_HOPE("🌈", R.string.music_ambient_hope, SoundGroup.AMBIENT, R.raw.ambient_hope),
+    AMBIENT_CHILL_OUT("🛋️", R.string.music_ambient_chill_out, SoundGroup.AMBIENT, R.raw.ambient_chill_out),
+    AMBIENT_DESERT("🏜️", R.string.music_ambient_desert, SoundGroup.AMBIENT, R.raw.ambient_desert),
     RAIN("🌧️", R.string.sound_rain),
     OCEAN("🌊", R.string.sound_ocean),
     WHOOSH("🌬️", R.string.sound_whoosh),
     CHIMES("🎐", R.string.sound_chimes),
+    ;
+
+    val isMusic: Boolean get() = group != SoundGroup.NATURE
 }
 
 /** Three gentle loudness steps. Even "Louder" stays below full volume, and the phone's own volume still applies. */
@@ -53,7 +101,8 @@ enum class SoundLevel(val gain: Float, @StringRes val labelRes: Int) {
 }
 
 /**
- * Plays one calming sound at a time, generated on the device with [AudioTrack].
+ * Plays one calming sound at a time: generated on the device with [AudioTrack], or a bundled
+ * recording with [MediaPlayer].
  *
  * - Always fades in over a few seconds and fades out when stopped, so nothing is sudden.
  * - One instance for the whole app (in AppContainer), so two sounds never overlap.
@@ -63,7 +112,8 @@ enum class SoundLevel(val gain: Float, @StringRes val labelRes: Int) {
  * State is Compose state, so screens update when the sound changes or the timer ends.
  */
 class CalmSoundPlayer(context: Context) {
-    private val audioManager = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val appContext = context.applicationContext
+    private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var playJob: Job? = null
     private var timerJob: Job? = null
@@ -101,8 +151,9 @@ class CalmSoundPlayer(context: Context) {
     }
 
     /**
-     * Plays every calm tune in turn, about [PLAYLIST_TRACK_MS] each, fading between them, and starts
-     * again from the top. The sleep timer, if set, still ends it.
+     * Plays all the music in turn, fading between tunes, and starts again from the top. Recordings
+     * play to their end; the phone's own tunes never end, so they get [PLAYLIST_TRACK_MS] each.
+     * The sleep timer, if set, still ends it.
      */
     fun playAllMusic() {
         endPlaylist()
@@ -110,11 +161,18 @@ class CalmSoundPlayer(context: Context) {
         playlistOn = true
         playlistJob = scope.launch {
             var i = 0
+            var started = false
             while (isActive) {
-                playOne(tunes[i], keepTimer = i > 0)
-                delay(PLAYLIST_TRACK_MS)
-                fadingOut = true
+                val startedAt = SystemClock.elapsedRealtime()
+                playOne(tunes[i], keepTimer = started, loop = false)
+                started = true
+                if (tunes[i].recording == null) {
+                    delay(PLAYLIST_TRACK_MS)
+                    fadingOut = true
+                }
                 playJob?.join()
+                // If a tune could not start, wait a little instead of racing through the list.
+                if (SystemClock.elapsedRealtime() - startedAt < 1_000) delay(1_000)
                 i = (i + 1) % tunes.size
             }
         }
@@ -126,11 +184,64 @@ class CalmSoundPlayer(context: Context) {
         playlistJob = null
     }
 
-    private fun playOne(sound: CalmSound, keepTimer: Boolean) {
+    private fun playOne(sound: CalmSound, keepTimer: Boolean, loop: Boolean = true) {
         if (current == sound && playJob?.isActive == true && !fadingOut) return
         stopNow(keepTimer)
         if (!requestFocus()) return
-        val track = buildTrack() ?: return
+        val started = if (sound.recording != null) playRecording(sound, sound.recording, loop) else playGenerated(sound)
+        if (!started) {
+            onEnded()
+            return
+        }
+        if (timerMinutes > 0 && !(keepTimer && timerEndsAt != null)) startTimer(timerMinutes)
+    }
+
+    /** Plays a bundled recording with the same fades as [playGenerated]. Repeats if [loop]. */
+    private fun playRecording(sound: CalmSound, @RawRes res: Int, loop: Boolean): Boolean {
+        val player = try {
+            MediaPlayer.create(appContext, res, ATTRIBUTES, audioManager.generateAudioSessionId())
+        } catch (e: Exception) {
+            android.util.Log.w("Turtlenook", "Recording unavailable", e)
+            null
+        } ?: return false
+        current = sound
+        targetGain = level.gain
+        fadingOut = false
+        val gen = ++generation
+        playJob = scope.launch {
+            val finished = AtomicBoolean(false)
+            var gain = 0f
+            try {
+                player.isLooping = loop
+                player.setOnCompletionListener { finished.set(true) }
+                player.setOnErrorListener { _, _, _ -> finished.set(true); true }
+                player.setVolume(0f, 0f)
+                player.start()
+                while (isActive && !finished.get()) {
+                    val target = if (fadingOut) 0f else targetGain
+                    gain = when {
+                        gain < target -> minOf(target, gain + FADE_STEP_MS / 4_000f)
+                        gain > target -> maxOf(target, gain - FADE_STEP_MS / 2_500f)
+                        else -> gain
+                    }
+                    player.setVolume(gain, gain)
+                    if (fadingOut && gain <= 0f) break
+                    delay(FADE_STEP_MS)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("Turtlenook", "Recording stopped", e)
+            } finally {
+                runCatching { player.release() }
+            }
+            if (gen == generation) onEnded()
+        }
+        return true
+    }
+
+    private fun playGenerated(sound: CalmSound): Boolean {
+        val track = buildTrack() ?: return false
         current = sound
         targetGain = level.gain
         fadingOut = false
@@ -165,7 +276,7 @@ class CalmSoundPlayer(context: Context) {
             }
             if (gen == generation) onEnded()
         }
-        if (timerMinutes > 0 && !(keepTimer && timerEndsAt != null)) startTimer(timerMinutes)
+        return true
     }
 
     fun changeLevel(newLevel: SoundLevel) {
@@ -258,12 +369,17 @@ class CalmSoundPlayer(context: Context) {
     companion object {
         const val SAMPLE_RATE = 22_050
         val TIMER_CHOICES = listOf(0, 10, 20, 30)
-        /** How long each tune plays in "Play all music" before the next one. */
+        /** How long each of the phone's own tunes plays in "Play all music" before the next one. */
         const val PLAYLIST_TRACK_MS = 150_000L
-        private val ATTRIBUTES: AudioAttributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_MEDIA)
-            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-            .build()
+        /** How often a recording's volume moves while it fades. */
+        private const val FADE_STEP_MS = 40L
+        // Lazy, so unit tests on the JVM can use generatorFor without Android's audio classes.
+        private val ATTRIBUTES: AudioAttributes by lazy {
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build()
+        }
 
         fun generatorFor(sound: CalmSound, seed: Long = System.nanoTime()): SoundGenerator = when (sound) {
             CalmSound.RAIN -> RainGenerator(seed)
@@ -280,6 +396,7 @@ class CalmSoundPlayer(context: Context) {
             CalmSound.GREENSLEEVES -> GreensleevesGenerator(seed)
             CalmSound.FRERE_JACQUES -> FrereJacquesGenerator(seed)
             CalmSound.ODE_TO_JOY -> OdeToJoyGenerator(seed)
+            else -> error("${sound.name} is a recording, not a generated sound")
         }
     }
 }

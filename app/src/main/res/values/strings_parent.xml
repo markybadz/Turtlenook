@@ -189,6 +189,7 @@
     <string name="about_what">This app is a personalised emotional-regulation and daily support companion for autistic children and their families. It is not a meditation app and not a treatment.</string>
     <string name="about_important">Important</string>
     <string name="about_privacy">Your privacy</string>
+    <string name="about_music">Music credits</string>
     <string name="about_approach">Our approach</string>
     <string name="settings_title">Parent settings</string>
     <string name="settings_change_pin">Change PIN</string>
@@ -272,6 +273,13 @@
         <item>Feelings check-ins are deleted automatically after 90 days.</item>
         <item>You can delete a child\'s profile, or erase everything, in Parent settings.</item>
         <item>No ads, no tracking, no in-app chat, no public profiles.</item>
+    </string-array>
+    <string-array name="about_music_points">
+        <item>Bach piano: Kimiko Ishizaka. Goldberg Variations (Open Goldberg Variations, CC0) and preludes from The Well-Tempered Clavier, Book 1 (Open Well-Tempered Clavier, CC BY 4.0, creativecommons.org/licenses/by/4.0).</item>
+        <item>Chopin piano: from Musopen\'s Complete Chopin Collection (CC0).</item>
+        <item>Ukulele and dreamy music: Monplaisir and Komiku, loyaltyfreakmusic.com (CC0).</item>
+        <item>We converted the recordings to smaller mono files and evened out their volume. The musicians do not endorse this app.</item>
+        <item>All other tunes and sounds are made by the app itself.</item>
     </string-array>
     <string-array name="about_approach_points">
         <item>Every child is different, so you choose the activities.</item>

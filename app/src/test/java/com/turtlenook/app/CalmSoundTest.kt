@@ -1,6 +1,9 @@
 package com.turtlenook.app
 
 import com.turtlenook.app.ui.calm.BrahmsLullabyGenerator
+import com.turtlenook.app.ui.calm.CalmSound
+import com.turtlenook.app.ui.calm.CalmSoundPlayer
+import com.turtlenook.app.ui.calm.SoundGroup
 import com.turtlenook.app.ui.calm.CanonGenerator
 import com.turtlenook.app.ui.calm.FrereJacquesGenerator
 import com.turtlenook.app.ui.calm.GreensleevesGenerator
@@ -59,6 +62,15 @@ class CalmSoundTest {
             assertTrue("$name is silent (rms $rms)", rms > 0.01)
             assertTrue("$name too loud on average (rms $rms)", rms < 0.6)
         }
+    }
+
+    /** Every entry is either a recording or has a generator, and recordings are never used twice. */
+    @Test
+    fun everySoundCanBePlayed() {
+        CalmSound.entries.filter { it.recording == null }.forEach { CalmSoundPlayer.generatorFor(it, seed = 1).next() }
+        val recordings = CalmSound.entries.mapNotNull { it.recording }
+        assertTrue(recordings.isNotEmpty() && recordings.size == recordings.toSet().size)
+        assertTrue(SoundGroup.entries.all { g -> CalmSound.entries.any { it.group == g } })
     }
 
     @Test
