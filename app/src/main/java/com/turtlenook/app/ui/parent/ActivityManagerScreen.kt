@@ -54,6 +54,7 @@ import com.turtlenook.app.domain.InteractiveKind
 import com.turtlenook.app.domain.SensitivityLevel
 import com.turtlenook.app.ui.components.CalmTopBar
 import com.turtlenook.app.ui.components.EmojiIcon
+import com.turtlenook.app.ui.components.ActivityPicture
 import kotlinx.coroutines.launch
 
 /**
@@ -173,7 +174,7 @@ private fun ActivityRow(
                 Modifier.toggleable(value = item.enabled, role = Role.Switch, onValueChange = onToggle),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                EmojiIcon(a.emoji, size = 30)
+                ActivityPicture(a, size = 40.dp, emojiSize = 30)
                 Column(
                     Modifier
                         .weight(1f)

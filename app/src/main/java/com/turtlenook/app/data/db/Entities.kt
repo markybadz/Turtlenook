@@ -125,6 +125,8 @@ data class CalmingActivityEntity(
     val category: String,
     @ColumnInfo(name = "interactive_kind") val interactiveKind: String = "NONE",
     @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+    /** The family's own picture for an activity a parent created. Added in v9. */
+    @ColumnInfo(name = "photo_uri") val photoUri: String? = null,
 ) {
     val isBuiltIn: Boolean get() = ownerParentId == null
 }

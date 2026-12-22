@@ -2,6 +2,13 @@ package com.turtlenook.app.ui.parent
 
 import com.turtlenook.app.ui.components.labelRes
 import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.draw.clip
+import com.turtlenook.app.ui.components.UriImage
 import com.turtlenook.app.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.imePadding
@@ -79,6 +86,26 @@ fun ActivityEditScreen(
     val scope = rememberCoroutineScope()
     val res = LocalContext.current.resources
     val repo = container.activityRepository
+    var photo by rememberSaveable { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val photoFailedMsg = stringResource(R.string.needs_photo_failed)
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) {
+            val ok = runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }.isSuccess
+            if (ok) photo = uri.toString() else formError = photoFailedMsg
+        }
+    }
+    fun releaseIfUnused(uri: String?) {
+        if (uri == null) return
+        // appScope, so it still finishes after this screen closes.
+        container.appScope.launch {
+            if (!repo.photoStillUsed(uri)) {
+                runCatching { context.contentResolver.releasePersistableUriPermission(Uri.parse(uri), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            }
+        }
+    }
 
     LaunchedEffect(activityId) {
         if (activityId != null) {
@@ -91,6 +118,7 @@ fun ActivityEditScreen(
                 title = a.title
                 text = a.childText
                 emoji = a.emoji
+                photo = a.photoUri
                 category = ActivityCategory.fromKey(a.category)
             }
         }
@@ -133,9 +161,9 @@ fun ActivityEditScreen(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val pictureCd = stringResource(R.string.act_picture_cd)
                 ActivityEmojis.forEach { e ->
-                    val sel = e == emoji
+                    val sel = e == emoji && photo == null
                     Surface(
-                        onClick = { emoji = e },
+                        onClick = { emoji = e; photo = null },
                         shape = RoundedCornerShape(14.dp),
                         color = if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                         border = if (sel) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
@@ -146,6 +174,19 @@ fun ActivityEditScreen(
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                             EmojiIcon(e, size = 28)
                         }
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { picker.launch(arrayOf("image/*")) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(if (photo == null) R.string.needs_use_photo else R.string.needs_change_photo))
+                }
+                val shown = photo
+                if (shown != null) {
+                    UriImage(shown, Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))) { EmojiIcon(emoji, size = 28) }
+                    val removeCd = stringResource(R.string.needs_remove_photo_cd)
+                    TextButton(onClick = { photo = null }, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = removeCd }) {
+                        Text(stringResource(R.string.needs_remove_photo))
                     }
                 }
             }
@@ -165,15 +206,18 @@ fun ActivityEditScreen(
                     scope.launch {
                         val e = existing
                         val r = if (e == null) {
-                            repo.createCustom(parentId, childId, title, text.ifBlank { title }, emoji, category.name)
+                            repo.createCustom(parentId, childId, title, text.ifBlank { title }, emoji, category.name, photo)
                         } else {
                             repo.updateCustom(
                                 parentId,
-                                e.copy(title = title, childText = text.ifBlank { title }, emoji = emoji, category = category.name),
+                                e.copy(title = title, childText = text.ifBlank { title }, emoji = emoji, category = category.name, photoUri = photo),
                             )
                         }
                         when (r) {
-                            is Outcome.Ok -> onDone()
+                            is Outcome.Ok -> {
+                                if (e?.photoUri != photo) releaseIfUnused(e?.photoUri)
+                                onDone()
+                            }
                             is Outcome.Error -> formError = r.message
                         }
                         saving = false
@@ -200,7 +244,7 @@ fun ActivityEditScreen(
                     confirmDelete = false
                     scope.launch {
                         when (val r = repo.deleteCustom(parentId, toDelete)) {
-                            is Outcome.Ok -> onDone()
+                            is Outcome.Ok -> { releaseIfUnused(toDelete.photoUri); onDone() }
                             is Outcome.Error -> formError = r.message
                         }
                     }

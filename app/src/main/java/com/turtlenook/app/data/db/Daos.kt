@@ -89,6 +89,9 @@ interface EmotionDao {
 
 @Dao
 interface ActivityDao {
+    @Query("SELECT COUNT(*) FROM calming_activity WHERE photo_uri = :uri")
+    suspend fun countByPhoto(uri: String): Int
+
     @Query("SELECT COUNT(*) FROM calming_activity WHERE seed_key = :seedKey")
     suspend fun countBySeedKey(seedKey: String): Int
 
