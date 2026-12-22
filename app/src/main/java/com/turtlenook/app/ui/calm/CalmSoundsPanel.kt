@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -71,15 +72,24 @@ fun CalmSoundsPanel(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(R.string.sound_starts_quiet), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
 
-        CalmSound.entries.chunked(2).forEach { pair ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pair.forEach { sound ->
-                    SoundTile(
-                        sound = sound,
-                        playing = current == sound,
-                        onToggle = { on -> if (on) player.play(sound) else player.stop() },
-                        modifier = Modifier.weight(1f),
-                    )
+        // Two groups: calming music first, then nature sounds.
+        listOf(
+            R.string.sound_group_music to CalmSound.entries.filter { it.isMusic },
+            R.string.sound_group_sounds to CalmSound.entries.filterNot { it.isMusic },
+        ).forEach { (titleRes, group) ->
+            SectionLabel(stringResource(titleRes))
+            group.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    pair.forEach { sound ->
+                        SoundTile(
+                            sound = sound,
+                            playing = current == sound,
+                            onToggle = { on -> if (on) player.play(sound) else player.stop() },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    // Keep a lone last tile half-width, like the others.
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }

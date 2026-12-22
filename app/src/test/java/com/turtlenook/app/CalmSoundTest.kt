@@ -1,6 +1,9 @@
 package com.turtlenook.app
 
 import com.turtlenook.app.ui.calm.ChimesGenerator
+import com.turtlenook.app.ui.calm.DreamyGenerator
+import com.turtlenook.app.ui.calm.LullabyGenerator
+import com.turtlenook.app.ui.calm.SoftPianoGenerator
 import com.turtlenook.app.ui.calm.OceanGenerator
 import com.turtlenook.app.ui.calm.RainGenerator
 import com.turtlenook.app.ui.calm.SoundGenerator
@@ -17,6 +20,9 @@ class CalmSoundTest {
         "ocean" to { OceanGenerator(2) },
         "whoosh" to { WhooshGenerator(3) },
         "chimes" to { ChimesGenerator(4) },
+        "lullaby" to { LullabyGenerator(5) },
+        "soft piano" to { SoftPianoGenerator(6) },
+        "dreamy" to { DreamyGenerator(7) },
     )
 
     /** 30 seconds of each sound: never clips, is never silent, and stays gentle on average. */
