@@ -19,8 +19,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CalmEventEntity::class,
         RoutineStepEntity::class,
         NeedButtonEntity::class,
+        FirstThenEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -33,6 +34,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun calmEventDao(): CalmEventDao
     abstract fun routineDao(): RoutineDao
     abstract fun needDao(): NeedDao
+    abstract fun firstThenDao(): FirstThenDao
 
     companion object {
         const val NAME = "turtlenook.db"
@@ -40,7 +42,7 @@ abstract class AppDatabase : RoomDatabase() {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME)
                 // Always add a real Migration when the schema changes, so families never lose data on update.
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                 .build()
 
         /** v2: comfort snack, video time limit, and the parent's chosen on-device videos. */
@@ -109,6 +111,19 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE `need_button` ADD COLUMN `need_group` TEXT NOT NULL DEFAULT 'BODY'")
                 db.execSQL("UPDATE `need_button` SET `need_group` = 'PEOPLE' WHERE `label` IN ('Help', 'Hug', 'Stop')")
                 db.execSQL("UPDATE `need_button` SET `need_group` = 'ANSWER' WHERE `label` IN ('Yes', 'No')")
+            }
+        }
+
+        /** v7: the "First, then" board. */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `first_then` (" +
+                        "`child_id` INTEGER NOT NULL, `first_label` TEXT NOT NULL, `first_emoji` TEXT NOT NULL, `first_photo` TEXT, " +
+                        "`then_label` TEXT NOT NULL, `then_emoji` TEXT NOT NULL, `then_photo` TEXT, `first_done` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`child_id`), " +
+                        "FOREIGN KEY(`child_id`) REFERENCES `child_profile`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
             }
         }
     }

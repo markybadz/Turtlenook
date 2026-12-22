@@ -261,3 +261,29 @@ data class NeedButtonEntity(
     /** [com.turtlenook.app.domain.NeedGroup] name. Added in v6. */
     @ColumnInfo(name = "need_group", defaultValue = "BODY") val group: String = "BODY",
 )
+
+/**
+ * The child's "First, then" board: one thing to do first and the thing that comes next, each with a
+ * picture (emoji or the parent's own photo). One row per child. Added in v7.
+ */
+@Entity(
+    tableName = "first_then",
+    foreignKeys = [ForeignKey(
+        entity = ChildProfileEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["child_id"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+)
+data class FirstThenEntity(
+    @PrimaryKey @ColumnInfo(name = "child_id") val childId: Long,
+    @ColumnInfo(name = "first_label") val firstLabel: String = "",
+    @ColumnInfo(name = "first_emoji") val firstEmoji: String = "🪥",
+    @ColumnInfo(name = "first_photo") val firstPhoto: String? = null,
+    @ColumnInfo(name = "then_label") val thenLabel: String = "",
+    @ColumnInfo(name = "then_emoji") val thenEmoji: String = "📖",
+    @ColumnInfo(name = "then_photo") val thenPhoto: String? = null,
+    @ColumnInfo(name = "first_done") val firstDone: Boolean = false,
+) {
+    val isSet: Boolean get() = firstLabel.isNotBlank() && thenLabel.isNotBlank()
+}

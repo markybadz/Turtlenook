@@ -11,6 +11,8 @@ import com.turtlenook.app.ui.share.TherapistReportScreen
 import com.turtlenook.app.ui.child.BedtimeScreen
 import com.turtlenook.app.ui.child.WaitTimerScreen
 import com.turtlenook.app.ui.needs.NeedsBoardScreen
+import com.turtlenook.app.ui.needs.FirstThenBoardScreen
+import com.turtlenook.app.ui.needs.FirstThenSetupScreen
 import com.turtlenook.app.ui.needs.NeedsSetupScreen
 import com.turtlenook.app.ui.parent.BedtimeRoutineScreen
 import kotlinx.coroutines.launch
@@ -78,6 +80,8 @@ object Routes {
     const val BEDTIME_SETUP = "bedtime_setup"
     const val NEEDS = "needs"
     const val NEEDS_SETUP = "needs_setup"
+    const val FIRST_THEN = "first_then"
+    const val FIRST_THEN_SETUP = "first_then_setup"
     const val WAIT = "wait"
 
     fun firstSensory(childId: Long) = "first_sensory/$childId"
@@ -213,6 +217,7 @@ fun TurtlenookApp(container: AppContainer) {
                     onBedtime = { navController.navigate(Routes.BEDTIME) },
                     onNeeds = { navController.navigate(Routes.NEEDS) },
                     onWait = { navController.navigate(Routes.WAIT) },
+                    onFirstThen = { navController.navigate(Routes.FIRST_THEN) },
                 )
             }
         }
@@ -358,6 +363,7 @@ fun TurtlenookApp(container: AppContainer) {
                     onReport = { navController.navigate(Routes.REPORT) },
                     onBedtime = { navController.navigate(Routes.BEDTIME_SETUP) },
                     onNeeds = { navController.navigate(Routes.NEEDS_SETUP) },
+                    onFirstThen = { navController.navigate(Routes.FIRST_THEN_SETUP) },
                     onAbout = { navController.navigate(Routes.ABOUT) },
                     onSettings = { navController.navigate(Routes.PARENT_SETTINGS) },
                     // Leaving Parent Mode always locks it again: the PIN is asked for next time.
@@ -446,6 +452,14 @@ fun TurtlenookApp(container: AppContainer) {
         composable(Routes.NEEDS_SETUP) {
             val s = ready ?: return@composable
             ParentTheme { NeedsSetupScreen(container, s.child.id, s.child.nickname, onBack = { navController.popBackStack() }) }
+        }
+        composable(Routes.FIRST_THEN) {
+            val s = ready ?: return@composable
+            FirstThenBoardScreen(container, s, onExit = { navController.popBackStack() })
+        }
+        composable(Routes.FIRST_THEN_SETUP) {
+            val s = ready ?: return@composable
+            ParentTheme { FirstThenSetupScreen(container, s.child.id, s.child.nickname, onBack = { navController.popBackStack() }) }
         }
         composable(Routes.WAIT) {
             val s = ready ?: return@composable
