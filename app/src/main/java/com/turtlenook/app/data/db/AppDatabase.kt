@@ -22,7 +22,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         FirstThenEntity::class,
         EpisodeEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -44,7 +44,7 @@ abstract class AppDatabase : RoomDatabase() {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME)
                 // Always add a real Migration when the schema changes, so families never lose data on update.
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                 .build()
 
         /** v2: comfort snack, video time limit, and the parent's chosen on-device videos. */
@@ -140,6 +140,13 @@ abstract class AppDatabase : RoomDatabase() {
                         "FOREIGN KEY(`child_id`) REFERENCES `child_profile`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_episode_child_id_created_at` ON `episode` (`child_id`, `created_at`)")
+            }
+        }
+
+        /** v9: parents can give their own activities a family photo. */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `calming_activity` ADD COLUMN `photo_uri` TEXT")
             }
         }
     }

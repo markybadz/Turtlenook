@@ -28,6 +28,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -109,6 +111,17 @@ fun BigTile(
 @Composable
 fun EmojiIcon(emoji: String, size: Int = 44) {
     Text(emoji, fontSize = size.sp, modifier = Modifier.clearAndSetSemantics { })
+}
+
+/** An activity's picture: the family's own photo when there is one, otherwise its emoji. */
+@Composable
+fun ActivityPicture(activity: com.turtlenook.app.data.db.CalmingActivityEntity, size: androidx.compose.ui.unit.Dp, emojiSize: Int) {
+    val photo = activity.photoUri
+    if (photo != null) {
+        UriImage(photo, Modifier.size(size).clip(RoundedCornerShape(size / 6))) { EmojiIcon(activity.emoji, emojiSize) }
+    } else {
+        EmojiIcon(activity.emoji, emojiSize)
+    }
 }
 
 @Composable

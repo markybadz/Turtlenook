@@ -36,7 +36,7 @@ fun CalmToolkitGrid(
     ) {
         header()
         items(activities, key = { it.id }) { a ->
-            BigTile(label = a.title, onClick = { onPick(a) }) { EmojiIcon(a.emoji, size = 48) }
+            BigTile(label = a.title, onClick = { onPick(a) }) { ActivityPicture(a, size = 64.dp, emojiSize = 48) }
         }
         footer()
     }

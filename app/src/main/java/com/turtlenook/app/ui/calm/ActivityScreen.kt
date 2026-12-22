@@ -73,6 +73,7 @@ import com.turtlenook.app.domain.BreathingPace
 import com.turtlenook.app.domain.CalmPalette
 import com.turtlenook.app.domain.InteractiveKind
 import com.turtlenook.app.ui.components.EmojiIcon
+import com.turtlenook.app.ui.components.ActivityPicture
 import com.turtlenook.app.ui.theme.ChildTheme
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -220,7 +221,7 @@ private fun PictureCard(
 ) {
     val text = childTextFor(activity, child, LocalContext.current.resources)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        EmojiIcon(activity.emoji, size = 120)
+        ActivityPicture(activity, size = 160.dp, emojiSize = 120)
         Text(text, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         if (activity.seedKey == MAKE_IT_QUIETER_KEY && onQuietChange != null) {
             QuietToggle(quiet, onQuietChange)

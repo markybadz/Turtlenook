@@ -285,6 +285,7 @@ class ActivityRepository(private val db: AppDatabase) {
         childText: String,
         emoji: String,
         category: String,
+        photoUri: String? = null,
     ): Outcome<Long> {
         Validation.activityTitleError(title)?.let { return Outcome.Error(it) }
         Validation.activityDescriptionError(childText)?.let { return Outcome.Error(it) }
@@ -297,6 +298,7 @@ class ActivityRepository(private val db: AppDatabase) {
                         childText = childText.trim(),
                         emoji = emoji,
                         category = category,
+                        photoUri = photoUri,
                     )
                 )
                 val items = dao.getPlanItems(childId)
@@ -315,6 +317,8 @@ class ActivityRepository(private val db: AppDatabase) {
             dao.update(activity.copy(title = activity.title.trim(), childText = activity.childText.trim()))
         }
     }
+
+    suspend fun photoStillUsed(uri: String): Boolean = dao.countByPhoto(uri) > 0
 
     suspend fun deleteCustom(parentId: Long, activity: CalmingActivityEntity): Outcome<Unit> {
         if (activity.ownerParentId != parentId) return Outcome.Error("Built-in activities can be switched off but not deleted.")
