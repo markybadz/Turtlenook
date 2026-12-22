@@ -373,10 +373,13 @@ class CalmSoundPlayer(context: Context) {
         const val PLAYLIST_TRACK_MS = 150_000L
         /** How often a recording's volume moves while it fades. */
         private const val FADE_STEP_MS = 40L
-        private val ATTRIBUTES: AudioAttributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_MEDIA)
-            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-            .build()
+        // Lazy, so unit tests on the JVM can use generatorFor without Android's audio classes.
+        private val ATTRIBUTES: AudioAttributes by lazy {
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build()
+        }
 
         fun generatorFor(sound: CalmSound, seed: Long = System.nanoTime()): SoundGenerator = when (sound) {
             CalmSound.RAIN -> RainGenerator(seed)
