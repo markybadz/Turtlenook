@@ -74,7 +74,7 @@ Before changing any table after release, add a Room `Migration` so families keep
 5. Open Bubble breathing, Glitter jar (tap to shake), Trace the loop. Turn on *Reduce motion* in Parent Mode and check they become still.
 6. Soft sound: hidden until Parent Mode → Sensory → "Allow soft sounds". It fades in quietly; leaving the screen stops it.
 7. "How I feel" → pick Angry → kind reply + "Find something calming". Pick Happy → no Calm Mode offer.
-8. Grown-ups → wrong PIN 5 times → 30-second lock. Correct PIN → Parent Mode.
+8. Parents/Guardian → wrong PIN 5 times → 30-second lock. Correct PIN → Parent Mode.
 9. Calming activities: switch some off, move one to the top, add "Fish tank". Calm Mode reflects the changes.
 10. Turn breathing off → Bubble breathing disappears from Calm Mode.
 11. Feelings history shows today's check-ins; delete one.

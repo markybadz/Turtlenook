@@ -63,7 +63,7 @@ internal fun VideoChooser(
             videos.isEmpty() -> {
                 EmojiIcon("📺", size = 110)
                 Text(
-                    "There are no videos here yet. A grown-up can add some.",
+                    "There are no videos here yet. A parent or guardian can add some.",
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                 )

@@ -21,7 +21,7 @@
     <!-- Child home -->
     <string name="home_greeting">Hi, %1$s</string>
     <string name="home_help">🛟 Help</string>
-    <string name="home_grown_ups">Grown-ups</string>
+    <string name="home_grown_ups">Parents/Guardian</string>
     <string name="home_calm">CALM</string>
     <string name="home_calm_cd">Calm Mode. Tap to open a quiet, calming space.</string>
     <string name="home_calm_hint">Tap when feelings get big</string>
@@ -35,7 +35,7 @@
     <string name="calm_title_safe">You are safe. Take your time.</string>
     <string name="calm_title_my_things">My calm things</string>
     <string name="calm_comfort_hint">🧸 %1$s can help too.</string>
-    <string name="calm_empty">No calming activities are switched on yet. A grown-up can add them in Parent Mode.</string>
+    <string name="calm_empty">No calming activities are switched on yet. A parent or guardian can add them in Parent Mode.</string>
     <string name="calm_more_ideas">More ideas</string>
     <string name="calm_exit_cd">I\'m done. Leave Calm Mode.</string>
     <string name="calm_dimmer">🌙 Dimmer</string>
@@ -52,7 +52,7 @@
     <string name="activity_take_your_time">Take as long as you need.</string>
     <string name="activity_comfort_object">Go and get %1$s. Hold it close.</string>
     <string name="activity_comfort_snack">You can have some %1$s.</string>
-    <string name="activity_video_error">That video could not play. A grown-up can check it.</string>
+    <string name="activity_video_error">That video could not play. A parent or guardian can check it.</string>
     <string name="activity_quiet_turn_on">🔇 Make the app quiet</string>
     <string name="activity_quiet_turn_off">🔊 Turn voice back on</string>
     <string name="activity_quiet_is_on">Quiet is on</string>
@@ -65,7 +65,7 @@
     <string name="glitter_shake_action">Shake the jar</string>
     <string name="glitter_cd">Glitter jar. Tap to shake it.</string>
     <string name="trace_eight_cd">A loop shaped like a sideways number eight, with a dot moving slowly around it</string>
-    <string name="sound_off">Sounds are switched off. A grown-up can turn them on.</string>
+    <string name="sound_off">Sounds are switched off. A parent or guardian can turn them on.</string>
     <string name="sound_stop">Stop the sound</string>
     <string name="sound_starts_quiet">Pick music or a sound if you want one. It starts very quietly.</string>
     <string name="sound_group_music">Calm music</string>
@@ -136,7 +136,7 @@
 
     <!-- Bedtime -->
     <string name="bedtime_title">Bedtime</string>
-    <string name="bedtime_empty">A grown-up can set up the bedtime steps.</string>
+    <string name="bedtime_empty">A parent or guardian can set up the bedtime steps.</string>
     <string name="bedtime_goodnight">Goodnight, %1$s.</string>
     <string name="bedtime_all_done">All the steps are done.</string>
     <string name="bedtime_back_step">Back a step</string>
@@ -151,7 +151,7 @@
 
     <!-- I need... board -->
     <string name="needs_title">I need…</string>
-    <string name="needs_empty">A grown-up can set up the buttons.</string>
+    <string name="needs_empty">A parent or guardian can set up the buttons.</string>
     <string name="needs_chosen">I picked this</string>
     <string name="needs_say_again">🔊  Say it again</string>
     <string name="needs_back">Back to buttons</string>
@@ -160,7 +160,7 @@
     <string name="needs_group_answer">Yes and no</string>
     <string name="needs_setup_group">Group on the board</string>
 
-    <!-- Grown-ups: bedtime routine setup -->
+    <!-- Parents/Guardian: bedtime routine setup -->
     <string name="routine_rename">Rename</string>
     <string name="routine_rename_cd">Rename %1$s</string>
     <string name="routine_rename_title">Rename this step</string>

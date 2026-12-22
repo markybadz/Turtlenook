@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Grown-ups (Parent Mode), onboarding and share screens. Child screens are in strings.xml. -->
+<!-- Parents/Guardian (Parent Mode), onboarding and share screens. Child screens are in strings.xml. -->
 <resources>
 
     <!-- Parent Mode home -->
@@ -34,7 +34,7 @@
     <string name="menu_settings_sub">Change PIN, erase data</string>
 
     <!-- PIN gate and erase -->
-    <string name="pin_title">Grown-ups only</string>
+    <string name="pin_title">Parents/Guardian only</string>
     <string name="pin_prompt">Enter your parent PIN</string>
     <string name="pin_wait">Too many tries. Please wait %1$s.</string>
     <string name="pin_wrong">That PIN is not right. %1$s left.</string>
@@ -258,7 +258,7 @@
     <!-- Lists -->
     <string-array name="sleep_tips">
         <item>Start the routine 15 to 30 minutes before bed and keep it under an hour.</item>
-        <item>Same steps, same order, every night, with every grown-up who does bedtime.</item>
+        <item>Same steps, same order, every night, with every parent or guardian who does bedtime.</item>
         <item>Do the steps in the bedroom where you can, apart from bath and teeth. If a bath winds your child up, move it earlier.</item>
         <item>A cool, quiet, dark room helps. A dim night light is fine. Steady white noise suits some children.</item>
         <item>Check pyjama and bedding textures, and whether your child prefers light or heavy covers.</item>
