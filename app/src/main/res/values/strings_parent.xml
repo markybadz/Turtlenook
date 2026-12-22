@@ -293,4 +293,12 @@
         <item quantity="one">%d try</item>
         <item quantity="other">%d tries</item>
     </plurals>
+    <string name="menu_firstthen">\"First, then\" board</string>
+    <string name="menu_firstthen_sub">One thing first, then the next, for %1$s</string>
+    <string name="firstthen_setup_title">First, then for %1$s</string>
+    <string name="firstthen_setup_intro">Pick what comes first and what comes next for %1$s, for example \"brush teeth\" then \"story\". Use a picture from the list or one of your own photos. Saving starts the board again from First.</string>
+    <string name="firstthen_label">Short words</string>
+    <string name="firstthen_err_missing">Please add words for both First and Then.</string>
+    <string name="firstthen_err_long">Keep each one under %1$d characters.</string>
+    <string name="firstthen_saved">Saved</string>
 </resources>

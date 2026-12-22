@@ -224,3 +224,18 @@ interface NeedDao {
     @Query("DELETE FROM need_button WHERE id = :id AND child_id = :childId")
     suspend fun delete(childId: Long, id: Long)
 }
+
+@Dao
+interface FirstThenDao {
+    @Query("SELECT * FROM first_then WHERE child_id = :childId")
+    fun observe(childId: Long): Flow<FirstThenEntity?>
+
+    @Upsert
+    suspend fun upsert(item: FirstThenEntity)
+
+    @Query("UPDATE first_then SET first_done = :done WHERE child_id = :childId")
+    suspend fun setDone(childId: Long, done: Boolean)
+
+    @Query("SELECT COUNT(*) FROM first_then WHERE first_photo = :uri OR then_photo = :uri")
+    suspend fun countByPhoto(uri: String): Int
+}

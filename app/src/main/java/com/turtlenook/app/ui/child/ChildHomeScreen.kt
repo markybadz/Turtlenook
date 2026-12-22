@@ -75,6 +75,7 @@ fun ChildHomeScreen(
     onBedtime: () -> Unit,
     onNeeds: () -> Unit,
     onWait: () -> Unit,
+    onFirstThen: () -> Unit,
 ) {
     val reduceMotion = rememberReduceMotion(state.sensory.reduceMotion)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -164,8 +165,15 @@ fun ChildHomeScreen(
                 ) { EmojiIcon("⏳", size = 44) }
             }
             BigTile(
-                label = stringResource(R.string.home_tile_bedtime),
+                label = stringResource(R.string.home_tile_firstthen),
                 modifier = Modifier.fillMaxWidth().gentleAppear(5, reduceMotion),
+                container = MaterialTheme.colorScheme.tertiaryContainer,
+                content = MaterialTheme.colorScheme.onTertiaryContainer,
+                onClick = onFirstThen,
+            ) { EmojiIcon("➡️", size = 44) }
+            BigTile(
+                label = stringResource(R.string.home_tile_bedtime),
+                modifier = Modifier.fillMaxWidth().gentleAppear(6, reduceMotion),
                 container = MaterialTheme.colorScheme.surfaceVariant,
                 content = MaterialTheme.colorScheme.onSurfaceVariant,
                 onClick = onBedtime,

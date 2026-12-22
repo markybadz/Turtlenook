@@ -11,6 +11,7 @@ import com.turtlenook.app.data.repository.ParentRepository
 import com.turtlenook.app.data.repository.PinLockoutStore
 import com.turtlenook.app.data.repository.RoutineRepository
 import com.turtlenook.app.data.repository.NeedRepository
+import com.turtlenook.app.data.repository.FirstThenRepository
 import com.turtlenook.app.ui.components.Speaker
 import com.turtlenook.app.ui.calm.CalmSoundPlayer
 import com.turtlenook.app.data.repository.SessionStore
@@ -32,6 +33,7 @@ class AppContainer(app: Application) {
     val calmEventRepository = CalmEventRepository(database)
     val routineRepository = RoutineRepository(database)
     val needRepository = NeedRepository(database)
+    val firstThenRepository = FirstThenRepository(database)
 
     /** Created on first use, so the voice engine only starts if a feature needs it. */
     val speaker by lazy { Speaker(app) }
