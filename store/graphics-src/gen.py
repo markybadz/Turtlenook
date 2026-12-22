@@ -101,7 +101,7 @@ screens.append(shot("Calm Mode, one tap away",
 f"""<div class="app">
 <div class="row"><div class="h">Hi, Mia</div>
 <div class="row" style="gap:12px"><span class="pill" style="background:#E7E5F3;color:#2E2C4A">Help</span>
-<span class="pill" style="background:#E3EDF1;color:#3E4B50">Grown-ups</span></div></div>
+<span class="pill" style="background:#E3EDF1;color:#3E4B50">Parents/Guardian</span></div></div>
 <div style="margin:70px auto 0;width:470px;height:470px;border-radius:50%;background:{TEAL};display:flex;flex-direction:column;
 align-items:center;justify-content:center;color:#fff;box-shadow:0 0 0 30px #D8EAF0">
 <div style="font-size:92px;font-weight:700;letter-spacing:4px">CALM</div></div>

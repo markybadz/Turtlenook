@@ -96,7 +96,7 @@ fun ChildHomeScreen(
                     onClick = onMeltdownGuide,
                     modifier = Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp),
                 ) { Text(stringResource(R.string.home_help), style = MaterialTheme.typography.labelLarge) }
-                // Grown-ups always goes through the PIN gate (see Routes.PIN).
+                // Parents/Guardian always goes through the PIN gate (see Routes.PIN).
                 TextButton(
                     onClick = onParent,
                     modifier = Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp),
