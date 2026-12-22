@@ -42,7 +42,7 @@ class PlanDaoTest {
         val plan = activities.observePlan(childId).first()
         assertTrue(plan.isNotEmpty())
         assertTrue(plan.any { it.enabled })
-        assertEquals(false, children.getSensory(childId).soundsEnabled) // sounds off by default
+        assertEquals(true, children.getSensory(childId).soundsEnabled) // sound choices shown by default; nothing plays until tapped
     }
 
     @Test fun customActivityIsFirstAndEnabled() = runBlocking {

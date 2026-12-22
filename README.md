@@ -26,7 +26,7 @@ Command line: `./gradlew assembleDebug` builds `app/build/outputs/apk/debug/app-
 | Welcome, non-medical disclaimer, parental consent | `ui/onboarding/OnboardingScreens.kt` |
 | Parent registration: name + PIN (PBKDF2-hashed, 5-try lockout) | `ParentSetupScreen`, `domain/PinHasher.kt`, `domain/PinLockout.kt`, `ui/parent/PinGateScreen.kt` |
 | Child profile (nickname, optional age, animal avatar, comfort object), several children supported | `ui/parent/ChildEditScreen.kt` |
-| Sensory preferences (sound, light, touch, colours, reduce motion, extra-quiet mode, breathing on/off and pace, sounds off by default) | `ui/parent/SensorySettingsScreen.kt` |
+| Sensory preferences (sound, light, touch, colours, reduce motion, extra-quiet mode, breathing on/off and pace, sounds on or off) | `ui/parent/SensorySettingsScreen.kt` |
 | **One-tap Calm Mode**: full-screen, bars hidden, screen kept on, dim toggle, comfort-object reminder, optional feelings row, child's own activities, "I'm done" always visible | `ui/calm/CalmModeScreen.kt` |
 | Calming activities: 20 built-in (bubble breathing, digital glitter jar, finger-trace loop, generated soft sound, picture cards), parent switches on/off, reorders, adds their own | `data/db/SeedActivities.kt`, `ui/calm/ActivityScreen.kt`, `ui/parent/ActivityManagerScreen.kt`, `ActivityEditScreen.kt` |
 | Emotion identification: 8 drawn feeling faces, child or parent-assisted (size + note), kind reply, Calm Mode offered not forced | `ui/child/EmotionCheckInScreen.kt`, `ui/components/FeelingFace.kt` |

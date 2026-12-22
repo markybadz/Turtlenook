@@ -91,7 +91,7 @@
     <string name="sensory_intro">Every child is different. Tell us a little about %1$s so Calm Mode fits them. You can change this any time.</string>
     <string name="sensory_sounds">Sounds</string>
     <string name="sensory_allow_sounds">Allow soft sounds in Calm Mode</string>
-    <string name="sensory_allow_sounds_sub">Off by default. Nothing plays unless you turn this on.</string>
+    <string name="sensory_allow_sounds_sub">Nothing plays until your child taps a sound. Switch off for children who find sounds too much.</string>
     <string name="sensory_light">Light &amp; colour</string>
     <string name="sensory_colours">Colours</string>
     <string name="sensory_touch">Touch</string>
